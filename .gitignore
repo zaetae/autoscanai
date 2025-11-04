@@ -5,11 +5,12 @@ __pycache__/
 *.pyd
 *.egg-info/
 
-# Virtual env
+# Venv
 .venv/
 
-# Data & outputs
+# Data & artifacts
 data/
+notebooks/data/
 outputs/
 runs/
 wandb/
@@ -21,7 +22,7 @@ wandb/
 *.tar.gz
 *.zip
 
-# OS/editor
+# OS / editor
 .DS_Store
 .ipynb_checkpoints/
 .vscode/
