@@ -565,7 +565,9 @@ class Brain3DReconstructor:
         image_path: Path,
         output_dir: Path,
         num_slices: int = 64,
-        save_intermediate: bool = True
+        save_intermediate: bool = True,
+        volume_backend: str = "heuristic",
+        volume_backend_kwargs: Optional[Dict] = None
     ) -> Dict[str, np.ndarray]:
         """
         Complete reconstruction pipeline from single MRI image.
@@ -575,6 +577,8 @@ class Brain3DReconstructor:
             output_dir: Directory for output files
             num_slices: Number of slices in 3D reconstruction
             save_intermediate: Save intermediate results
+            volume_backend: Volume generation backend ('heuristic' or 'diffusion')
+            volume_backend_kwargs: Additional kwargs for volume generator
             
         Returns:
             Dictionary containing all reconstructed volumes and masks
@@ -585,9 +589,16 @@ class Brain3DReconstructor:
         print(f"[INFO] Input image: {image_path}")
         print(f"[INFO] Output directory: {output_dir}")
         print(f"[INFO] Target slices: {num_slices}")
+        print(f"[INFO] Volume backend: {volume_backend}")
         print("-"*80)
         
         output_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Initialize volume generator
+        from slice_to_volume_generator import create_volume_generator
+        if volume_backend_kwargs is None:
+            volume_backend_kwargs = {}
+        volume_generator = create_volume_generator(volume_backend, **volume_backend_kwargs)
         
         # Step 1: Load and preprocess
         print("\n[STEP 1/6] Loading and preprocessing image...")
@@ -616,7 +627,7 @@ class Brain3DReconstructor:
         
         # Step 4: Reconstruct 3D brain volume
         print("\n[STEP 4/6] Reconstructing 3D brain volume...")
-        brain_volume = self.reconstruct_3d_volume(img_array, depth_map, num_slices)
+        brain_volume = volume_generator.generate(img_array, depth_map, num_slices)
         print(f"  ✓ Brain volume: {brain_volume.shape}")
         
         # Step 5: Create 3D tumor mask
