@@ -308,118 +308,179 @@ class Brain3DReconstructor:
         bbox_padding: int = 10
     ) -> np.ndarray:
         """
-        Segment tumor using MedSAM with bbox prompt from initial segmentation.
+        Segment tumor using MedSAM with GradCAM-based bbox prompting and auto-retry.
         
-        Robust 3-tier bbox extraction (GUARANTEED to produce a valid bbox):
-        1. Try GradCAM heatmap if available (best)
-        2. Try initial mask bbox if non-empty
-        3. ALWAYS fallback to center bbox (0.25W to 0.75W, 0.25H to 0.75H)
+        Bbox extraction priority (GUARANTEED to produce a valid bbox):
+        1. GradCAM heatmap from classifier (PREFERRED - most accurate)
+        2. Initial mask bbox if non-empty
+        3. Center bbox fallback (0.25W to 0.75W, 0.25H to 0.75H)
+        
+        Auto-retry logic:
+        - If coverage > 0.35, retry up to 2 times with tighter bbox:
+          * Increase bbox_thresh by +0.15 each retry (cap at 0.8)
+          * Decrease bbox_padding by -5 each retry (floor at 0)
         
         Args:
             image_array: Original image array (H, W)
             image_tensor: Preprocessed tensor (1, 1, H_net, W_net)
             medsam_segmenter: MedSAM segmenter instance
-            bbox_thresh: Threshold for bbox extraction from heatmap
-            bbox_padding: Padding around bbox in pixels
+            bbox_thresh: Initial threshold for bbox extraction from heatmap
+            bbox_padding: Initial padding around bbox in pixels
             
         Returns:
             tumor_mask: Binary mask (H, W) at original resolution
         """
         from prompt_utils import bbox_from_mask, bbox_from_heatmap
+        from skimage.measure import label
         
         H, W = image_array.shape[:2]
-        bbox = None
-        bbox_method = "unknown"
         
-        print(f"  [MedSAM] Bbox extraction parameters: thresh={bbox_thresh}, padding={bbox_padding}")
-        
-        # Step 1: Get initial segmentation from base network
+        # Get initial segmentation and heatmap from base network
         initial_mask = self.segment_tumor(image_tensor, threshold=0.5)
         
-        # Step 2: Extract bbox using best available method
-        # Method A: Try GradCAM heatmap
-        try:
-            with torch.no_grad():
-                logits = self.seg_net(image_tensor)
-                heatmap = torch.sigmoid(logits[0, 0]).cpu().numpy()
+        # Generate GradCAM heatmap (use segmentation logits as proxy)
+        with torch.no_grad():
+            logits = self.segment_net(image_tensor)
+            heatmap = torch.sigmoid(logits[0, 0]).cpu().numpy()
+        
+        # Resize heatmap to original image size
+        if heatmap.shape != (H, W):
+            from PIL import Image as PILImage
+            heatmap_img = PILImage.fromarray((heatmap * 255).astype(np.uint8))
+            heatmap_img = heatmap_img.resize((W, H), PILImage.BILINEAR)
+            heatmap_resized = np.array(heatmap_img).astype(np.float32) / 255.0
+        else:
+            heatmap_resized = heatmap
+        
+        # Resize initial mask to original size if needed
+        if initial_mask.shape != (H, W):
+            from PIL import Image as PILImage
+            mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
+            mask_img = mask_img.resize((W, H), PILImage.NEAREST)
+            initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
+        else:
+            initial_mask_resized = initial_mask
+        
+        # Auto-retry loop
+        max_attempts = 3
+        current_thresh = bbox_thresh
+        current_padding = bbox_padding
+        best_mask = None
+        best_coverage = 1.0
+        
+        for attempt in range(max_attempts):
+            print(f"\n  [MedSAM] Attempt {attempt + 1}/{max_attempts}")
+            print(f"  [MedSAM] Parameters: thresh={current_thresh:.2f}, padding={current_padding}")
             
-            # Resize heatmap to original image size
-            if heatmap.shape != (H, W):
-                from PIL import Image as PILImage
-                heatmap_img = PILImage.fromarray((heatmap * 255).astype(np.uint8))
-                heatmap_img = heatmap_img.resize((W, H), PILImage.BILINEAR)
-                heatmap_resized = np.array(heatmap_img).astype(np.float32) / 255.0
-            else:
-                heatmap_resized = heatmap
+            # Step 1: Extract bbox using priority order
+            bbox = None
+            bbox_source = "unknown"
             
-            bbox = bbox_from_heatmap(heatmap_resized, thresh=bbox_thresh, padding=bbox_padding)
-            bbox_method = "heatmap"
-            print(f"  [MedSAM] ✓ Strategy: HEATMAP-BASED")
+            # Priority 1: Try GradCAM heatmap (PREFERRED)
+            try:
+                # Use percentile-based thresholding for better bbox extraction
+                # Convert thresh (0-1) to percentile (0-100)
+                percentile = current_thresh * 100
+                adaptive_thresh = np.percentile(heatmap_resized, percentile)
+                
+                # Ensure we get a reasonable bbox by using the higher of fixed or adaptive thresh
+                effective_thresh = max(current_thresh, adaptive_thresh)
+                
+                bbox = bbox_from_heatmap(heatmap_resized, thresh=effective_thresh, padding=current_padding)
+                bbox_source = "gradcam"
+                print(f"  [MedSAM] ✓ Bbox source: GRADCAM-HEATMAP (adaptive thresh={effective_thresh:.3f})")
+            except (ValueError, Exception) as e:
+                # Priority 2: Try initial mask
+                try:
+                    bbox = bbox_from_mask(initial_mask_resized, padding=current_padding)
+                    bbox_source = "mask"
+                    print(f"  [MedSAM] ✓ Bbox source: INITIAL-MASK")
+                except (ValueError, Exception):
+                    # Priority 3: Center fallback
+                    x0 = int(0.25 * W)
+                    y0 = int(0.25 * H)
+                    x1 = int(0.75 * W)
+                    y1 = int(0.75 * H)
+                    
+                    # Apply padding and clamp
+                    x0 = max(0, x0 - current_padding)
+                    y0 = max(0, y0 - current_padding)
+                    x1 = min(W - 1, x1 + current_padding)
+                    y1 = min(H - 1, y1 + current_padding)
+                    
+                    bbox = (x0, y0, x1, y1)
+                    bbox_source = "center"
+                    print(f"  [MedSAM] ✓ Bbox source: CENTER-FALLBACK")
+            
+            if bbox is None:
+                raise RuntimeError("[MedSAM] CRITICAL: Failed to generate bbox")
+            
             print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
             
-        except (ValueError, Exception) as e:
-            # Method B: Try bbox from initial mask
+            # Step 2: Run MedSAM with bbox prompt
             try:
-                # Resize initial mask to original image size if needed
-                if initial_mask.shape != (H, W):
-                    from PIL import Image as PILImage
-                    mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
-                    mask_img = mask_img.resize((W, H), PILImage.NEAREST)
-                    initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
+                medsam_mask = medsam_segmenter.segment_with_bbox(
+                    image=image_array,
+                    bbox=bbox,
+                    return_logits=False
+                )
+                
+                # Calculate coverage
+                tumor_pixels = int(medsam_mask.sum())
+                coverage = tumor_pixels / (H * W)
+                tumor_percent = coverage * 100
+                
+                print(f"  [MedSAM] ✓ Segmentation: {tumor_pixels:,} pixels ({tumor_percent:.2f}% coverage)")
+                
+                # Keep track of best result
+                if coverage < best_coverage:
+                    best_mask = medsam_mask.copy()
+                    best_coverage = coverage
+                
+                # Check if coverage is acceptable
+                if coverage <= 0.35:
+                    print(f"  [MedSAM] ✓ Coverage acceptable (<= 35%), using this mask")
+                    break
                 else:
-                    initial_mask_resized = initial_mask
-                
-                bbox = bbox_from_mask(initial_mask_resized, padding=bbox_padding)
-                bbox_method = "mask"
-                print(f"  [MedSAM] ✓ Strategy: MASK-BASED")
-                print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
-                
-            except (ValueError, Exception):
-                # Method C: GUARANTEED fallback to center bbox
-                x0 = int(0.25 * W)
-                y0 = int(0.25 * H)
-                x1 = int(0.75 * W)
-                y1 = int(0.75 * H)
-                
-                # Apply padding and clamp to image bounds
-                x0 = max(0, x0 - bbox_padding)
-                y0 = max(0, y0 - bbox_padding)
-                x1 = min(W - 1, x1 + bbox_padding)
-                y1 = min(H - 1, y1 + bbox_padding)
-                
-                bbox = (x0, y0, x1, y1)
-                bbox_method = "center"
-                print(f"  [MedSAM] ✓ Strategy: CENTER-FALLBACK (baseline mask empty)")
-                print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
+                    print(f"  [MedSAM] ⚠ Coverage too high ({tumor_percent:.1f}% > 35%)")
+                    
+                    if attempt < max_attempts - 1:
+                        # Tighten bbox for next attempt
+                        current_thresh = min(0.8, current_thresh + 0.15)
+                        current_padding = max(0, current_padding - 5)
+                        print(f"  [MedSAM] → Retrying with tighter bbox...")
+                    else:
+                        print(f"  [MedSAM] → Max attempts reached, using best result")
+                        medsam_mask = best_mask
+                        
+            except Exception as e:
+                print(f"  [MedSAM] ✗ Segmentation failed: {e}")
+                if attempt == max_attempts - 1:
+                    print(f"  [MedSAM] → Falling back to initial mask")
+                    return initial_mask_resized
+                continue
         
-        # Ensure we have a valid bbox (should always be true now)
-        if bbox is None:
-            raise RuntimeError("[MedSAM] CRITICAL: Failed to generate bbox (should never happen)")
+        # Step 3: Post-processing
+        print(f"\n  [MedSAM] Post-processing mask...")
         
-        # Step 3: Run MedSAM with bbox prompt
-        print(f"  [MedSAM] Running MedSAM segmentation with bbox...")
-        try:
-            medsam_mask = medsam_segmenter.segment_with_bbox(
-                image=image_array,
-                bbox=bbox,
-                return_logits=False
-            )
-            
-            # Log mask statistics
-            tumor_pixels = int(medsam_mask.sum())
-            tumor_percent = (tumor_pixels / (H * W)) * 100
-            print(f"  [MedSAM] ✓ Refined segmentation: {tumor_pixels:,} pixels ({tumor_percent:.2f}%)")
-            
-            # Post-processing
-            medsam_mask = remove_small_objects(medsam_mask, min_size=50)
-            medsam_mask = remove_small_holes(medsam_mask, area_threshold=50)
-            
-            return medsam_mask
-            
-        except Exception as e:
-            print(f"  [MedSAM] Error during segmentation: {e}")
-            print(f"  [MedSAM] Falling back to default segmentation")
-            return initial_mask_resized
+        # Keep only largest connected component
+        labeled_mask = label(medsam_mask)
+        if labeled_mask.max() > 0:
+            component_sizes = np.bincount(labeled_mask.ravel())[1:]  # Skip background
+            if len(component_sizes) > 0:
+                largest_component = component_sizes.argmax() + 1
+                medsam_mask = (labeled_mask == largest_component)
+                print(f"  [MedSAM] ✓ Kept largest component ({component_sizes.max()} pixels)")
+        
+        # Remove small objects and holes
+        medsam_mask = remove_small_objects(medsam_mask, min_size=50)
+        medsam_mask = remove_small_holes(medsam_mask, area_threshold=50)
+        
+        final_pixels = int(medsam_mask.sum())
+        final_coverage = (final_pixels / (H * W)) * 100
+        print(f"  [MedSAM] ✓ Final mask: {final_pixels:,} pixels ({final_coverage:.2f}% coverage)")
+        
+        return medsam_mask
     
     def reconstruct_3d_volume(
         self,

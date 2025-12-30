@@ -120,7 +120,8 @@ def run_medsam(
     )
     
     # Segment with MedSAM
-    print("\nRunning MedSAM segmentation...")
+    print("\nRunning MedSAM segmentation with auto-retry...")
+    print("-" * 60)
     mask = reconstructor.segment_tumor_with_medsam(
         image_array=img_array,
         image_tensor=img_resized,
@@ -128,15 +129,16 @@ def run_medsam(
         bbox_thresh=bbox_thresh,
         bbox_padding=bbox_padding
     )
+    print("-" * 60)
     
     tumor_pixels = int(mask.sum())
     tumor_percent = (tumor_pixels / (H * W)) * 100
     
-    print(f"\nResults:")
+    print(f"\nFinal Results:")
     print(f"  Tumor pixels: {tumor_pixels:,}")
     print(f"  Coverage: {tumor_percent:.2f}%")
     
-    return tumor_pixels, tumor_percent, "medsam"
+    return tumor_pixels, tumor_percent
 
 
 def main():
@@ -190,13 +192,18 @@ def main():
     baseline_pixels, baseline_percent = run_baseline(image_path, args.device)
     
     # Run MedSAM
-    medsam_pixels, medsam_percent, strategy = run_medsam(
+    medsam_result = run_medsam(
         image_path,
         args.model_id,
         args.bbox_thresh,
         args.bbox_padding,
         args.device
     )
+    
+    if medsam_result is not None:
+        medsam_pixels, medsam_percent = medsam_result
+    else:
+        medsam_pixels, medsam_percent = None, None
     
     # Summary
     print("\n" + "="*80)

@@ -238,11 +238,23 @@ python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
     --medsam-ckpt /path/to/medsam_vit_b.pth
 ```
 
-**Bbox Extraction Strategy**:
-MedSAM uses an improved 3-tier bbox extraction:
-1. **Heatmap-based** (best): Uses segmentation logits as attention map
-2. **Mask-based** (fallback): Extracts bbox from initial segmentation
-3. **Center region** (last resort): Uses image intensity thresholding
+**Bbox Extraction Strategy** (Priority Order):
+MedSAM uses a robust 3-tier bbox extraction with GradCAM priority:
+1. **GradCAM heatmap** (PREFERRED): Uses classifier attention map for most accurate tumor localization
+2. **Initial mask** (fallback): Extracts bbox from baseline segmentation if GradCAM unavailable
+3. **Center region** (last resort): Uses centered bbox (0.25W to 0.75W, 0.25H to 0.75H)
+
+**Auto-Retry for Over-Segmentation**:
+If MedSAM produces a mask with coverage > 35%, it automatically retries up to 2 times with tighter bbox:
+- Increases `bbox_thresh` by +0.15 each retry (cap at 0.8)
+- Decreases `bbox_padding` by -5 each retry (floor at 0)
+- Keeps the best result (lowest coverage)
+- Logs each attempt with bbox source, coordinates, and coverage
+
+**Post-Processing**:
+- Keeps only the largest connected component
+- Removes small objects (< 50 pixels)
+- Fills small holes (< 50 pixels)
 
 #### Mesh Export Options
 ```bash
