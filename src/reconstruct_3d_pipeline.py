@@ -82,7 +82,11 @@ class ReconstructionPipeline:
         use_medsam: bool = False,
         medsam_ckpt: Optional[Path] = None,
         bbox_thresh: float = 0.5,
-        bbox_padding: int = 10
+        bbox_padding: int = 10,
+        spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
+        brain_iso_threshold: float = 0.3,
+        mesh_smooth_iters: int = 100,
+        mesh_decimate: Optional[float] = None
     ) -> Dict[str, Any]:
         """
         Run complete reconstruction and visualization pipeline.
@@ -244,7 +248,7 @@ class ReconstructionPipeline:
         # ====================================================================
         # PHASE 4: MESH EXPORT
         # ====================================================================
-        if export_mesh and recon_results['tumor_mask_3d'].any():
+        if export_mesh:
             print("\n" + "="*80)
             print("PHASE 4: EXPORTING 3D MESHES")
             print("="*80)
@@ -252,14 +256,20 @@ class ReconstructionPipeline:
             mesh_output = output_dir / "meshes"
             mesh_output.mkdir(exist_ok=True)
             
-            print("\n[EXPORT] Exporting tumor mesh as OBJ...")
-            self.visualizer.export_mesh(
-                recon_results['tumor_mask_3d'],
-                output_path=mesh_output / f"{image_stem}_tumor.obj",
-                format='obj',
-                smooth=True
+            # Export both brain and tumor meshes
+            self.visualizer.export_brain_and_tumor_meshes(
+                brain_volume=recon_results['brain_volume'],
+                tumor_mask=recon_results['tumor_mask_3d'],
+                output_dir=mesh_output,
+                stem=image_stem,
+                brain_iso_threshold=brain_iso_threshold,
+                smooth_iters=mesh_smooth_iters,
+                spacing=spacing,
+                decimate_target=mesh_decimate
             )
-            results['mesh_obj_path'] = mesh_output / f"{image_stem}_tumor.obj"
+            
+            results['brain_mesh_path'] = mesh_output / f"{image_stem}_brain.obj"
+            results['tumor_mesh_path'] = mesh_output / f"{image_stem}_tumor.obj"
         
         # ====================================================================
         # SUMMARY
@@ -464,6 +474,34 @@ Examples:
         help="Show interactive 3D viewer"
     )
     
+    # Mesh export options
+    parser.add_argument(
+        "--spacing",
+        type=float,
+        nargs=3,
+        default=[1.0, 1.0, 1.0],
+        metavar=("SX", "SY", "SZ"),
+        help="Voxel spacing in mm (default: 1.0 1.0 1.0)"
+    )
+    parser.add_argument(
+        "--brain-iso-threshold",
+        type=float,
+        default=0.3,
+        help="Iso-surface threshold for brain mesh (default: 0.3)"
+    )
+    parser.add_argument(
+        "--mesh-smooth-iters",
+        type=int,
+        default=100,
+        help="Number of mesh smoothing iterations (default: 100)"
+    )
+    parser.add_argument(
+        "--mesh-decimate",
+        type=float,
+        default=None,
+        help="Mesh decimation target 0.0-1.0 (e.g., 0.5 for 50%% reduction)"
+    )
+    
     args = parser.parse_args()
     
     # Validate input
@@ -502,7 +540,11 @@ Examples:
                 use_medsam=args.use_medsam,
                 medsam_ckpt=medsam_ckpt,
                 bbox_thresh=args.bbox_thresh,
-                bbox_padding=args.bbox_padding
+                bbox_padding=args.bbox_padding,
+                spacing=tuple(args.spacing),
+                brain_iso_threshold=args.brain_iso_threshold,
+                mesh_smooth_iters=args.mesh_smooth_iters,
+                mesh_decimate=args.mesh_decimate
             )
         else:  # quick mode
             results = pipeline.run_quick_reconstruction(
