@@ -310,6 +310,11 @@ class Brain3DReconstructor:
         """
         Segment tumor using MedSAM with bbox prompt from initial segmentation.
         
+        Uses improved bbox extraction:
+        1. Try GradCAM heatmap if available (best)
+        2. Fall back to initial mask bbox
+        3. Fall back to center region
+        
         Args:
             image_array: Original image array (H, W)
             image_tensor: Preprocessed tensor (1, 1, H_net, W_net)
@@ -320,32 +325,67 @@ class Brain3DReconstructor:
         Returns:
             tumor_mask: Binary mask (H, W) at original resolution
         """
-        from prompt_utils import bbox_from_mask
+        from prompt_utils import bbox_from_mask, bbox_from_heatmap, bbox_from_image_threshold
         
         # Step 1: Get initial segmentation from base network
         initial_mask = self.segment_tumor(image_tensor, threshold=0.5)
         
-        # Step 2: Extract bbox from initial mask
+        # Step 2: Extract bbox using best available method
+        bbox = None
+        bbox_method = "unknown"
+        
         try:
-            # Resize initial mask to original image size if needed
-            if initial_mask.shape != image_array.shape:
+            # Method A: Try GradCAM heatmap if we can generate it
+            # For now, we'll use the segmentation output as a heatmap proxy
+            # In a full implementation, you'd generate actual GradCAM
+            with torch.no_grad():
+                logits = self.seg_net(image_tensor)
+                heatmap = torch.sigmoid(logits[0, 0]).cpu().numpy()
+            
+            # Resize heatmap to original image size
+            if heatmap.shape != image_array.shape:
                 from PIL import Image as PILImage
-                mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
-                mask_img = mask_img.resize(
+                heatmap_img = PILImage.fromarray((heatmap * 255).astype(np.uint8))
+                heatmap_img = heatmap_img.resize(
                     (image_array.shape[1], image_array.shape[0]),
-                    PILImage.NEAREST
+                    PILImage.BILINEAR
                 )
-                initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
+                heatmap_resized = np.array(heatmap_img).astype(np.float32) / 255.0
             else:
-                initial_mask_resized = initial_mask
+                heatmap_resized = heatmap
             
-            bbox = bbox_from_mask(initial_mask_resized, padding=bbox_padding)
-            print(f"  [MedSAM] Extracted bbox: {bbox}")
+            bbox = bbox_from_heatmap(heatmap_resized, thresh=bbox_thresh, padding=bbox_padding)
+            bbox_method = "heatmap"
+            print(f"  [MedSAM] Using heatmap-based bbox: {bbox}")
             
-        except ValueError as e:
-            print(f"  [MedSAM] Warning: {e}")
-            print(f"  [MedSAM] Falling back to default segmentation")
-            return initial_mask_resized
+        except (ValueError, Exception) as e:
+            # Method B: Try bbox from initial mask
+            try:
+                # Resize initial mask to original image size if needed
+                if initial_mask.shape != image_array.shape:
+                    from PIL import Image as PILImage
+                    mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
+                    mask_img = mask_img.resize(
+                        (image_array.shape[1], image_array.shape[0]),
+                        PILImage.NEAREST
+                    )
+                    initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
+                else:
+                    initial_mask_resized = initial_mask
+                
+                bbox = bbox_from_mask(initial_mask_resized, padding=bbox_padding)
+                bbox_method = "mask"
+                print(f"  [MedSAM] Using mask-based bbox: {bbox}")
+                
+            except ValueError:
+                # Method C: Fallback to center region
+                bbox = bbox_from_image_threshold(image_array, percentile=90.0, padding=bbox_padding)
+                bbox_method = "fallback"
+                print(f"  [MedSAM] Using fallback center bbox: {bbox}")
+        
+        if bbox is None:
+            print(f"  [MedSAM] Failed to extract bbox, falling back to default segmentation")
+            return initial_mask_resized if 'initial_mask_resized' in locals() else initial_mask
         
         # Step 3: Run MedSAM with bbox prompt
         try:

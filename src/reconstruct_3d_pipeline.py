@@ -82,6 +82,7 @@ class ReconstructionPipeline:
         volume_backend_kwargs: Dict[str, Any] = None,
         use_medsam: bool = False,
         medsam_ckpt: Optional[Path] = None,
+        medsam_model_id: Optional[str] = None,
         bbox_thresh: float = 0.5,
         bbox_padding: int = 10,
         spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
@@ -128,10 +129,23 @@ class ReconstructionPipeline:
         # Initialize MedSAM if requested
         medsam_segmenter = None
         if use_medsam:
+            # Validate that at least one mode is specified
+            if medsam_ckpt is None and medsam_model_id is None:
+                raise ValueError(
+                    "MedSAM requires either --medsam-ckpt or --medsam-model-id.\n"
+                    "\n"
+                    "Option A - Local checkpoint:\n"
+                    "  --use-medsam --medsam-ckpt /path/to/medsam_vit_b.pth\n"
+                    "\n"
+                    "Option B - Hugging Face (recommended):\n"
+                    "  --use-medsam --medsam-model-id wanglab/medsam-vit-base\n"
+                )
+            
             from medsam_segmenter import create_medsam_segmenter
             try:
                 medsam_segmenter = create_medsam_segmenter(
                     checkpoint_path=medsam_ckpt,
+                    model_id=medsam_model_id,
                     device=self.device
                 )
             except RuntimeError as e:
@@ -430,7 +444,13 @@ Examples:
         "--medsam-ckpt",
         type=str,
         default=None,
-        help="Path to MedSAM checkpoint (medsam_vit_b.pth)"
+        help="Path to local MedSAM checkpoint (medsam_vit_b.pth)"
+    )
+    parser.add_argument(
+        "--medsam-model-id",
+        type=str,
+        default=None,
+        help="Hugging Face model ID (e.g., wanglab/medsam-vit-base)"
     )
     parser.add_argument(
         "--bbox-thresh",
@@ -540,6 +560,7 @@ Examples:
                 volume_backend_kwargs=volume_backend_kwargs,
                 use_medsam=args.use_medsam,
                 medsam_ckpt=medsam_ckpt,
+                medsam_model_id=args.medsam_model_id,
                 bbox_thresh=args.bbox_thresh,
                 bbox_padding=args.bbox_padding,
                 spacing=tuple(args.spacing),

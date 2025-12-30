@@ -191,23 +191,44 @@ python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
 ```
 
 #### MedSAM Segmentation
-```bash
-# Use MedSAM for refined tumor segmentation
-python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
-    --use-medsam \
-    --medsam-ckpt /path/to/medsam_vit_b.pth
 
-# Adjust bbox parameters
+MedSAM provides improved tumor boundary detection using bounding box prompts. Two loading modes are supported:
+
+**Option A: Hugging Face (Recommended - Works Out-of-the-Box)**
+```bash
+# Install transformers
+pip install transformers
+
+# Use MedSAM from Hugging Face
 python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
     --use-medsam \
-    --medsam-ckpt /path/to/medsam_vit_b.pth \
+    --medsam-model-id wanglab/medsam-vit-base
+
+# With custom bbox parameters
+python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
+    --use-medsam \
+    --medsam-model-id wanglab/medsam-vit-base \
     --bbox-thresh 0.5 \
     --bbox-padding 10
 ```
 
-**Note**: MedSAM checkpoint must be downloaded separately:
-- Download `medsam_vit_b.pth` from [MedSAM releases](https://github.com/bowang-lab/MedSAM/releases)
-- Requires `segment-anything` package: `pip install git+https://github.com/facebookresearch/segment-anything.git`
+**Option B: Local Checkpoint**
+```bash
+# Install segment-anything
+pip install git+https://github.com/facebookresearch/segment-anything.git
+
+# Download checkpoint from https://github.com/bowang-lab/MedSAM/releases
+# Then use local checkpoint
+python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
+    --use-medsam \
+    --medsam-ckpt /path/to/medsam_vit_b.pth
+```
+
+**Bbox Extraction Strategy**:
+MedSAM uses an improved 3-tier bbox extraction:
+1. **Heatmap-based** (best): Uses segmentation logits as attention map
+2. **Mask-based** (fallback): Extracts bbox from initial segmentation
+3. **Center region** (last resort): Uses image intensity thresholding
 
 #### Mesh Export Options
 ```bash
@@ -531,12 +552,12 @@ If you use this reconstruction system in your research, please cite:
 - **Easy Extension**: Add new backends by implementing `SliceToVolumeGenerator` interface
 - **CLI Control**: `--volume-backend heuristic|diffusion`
 
-### ✅ MedSAM Integration
-- **Improved Accuracy**: Optional MedSAM refinement for better tumor boundaries
-- **Bbox-Only Prompts**: Uses initial segmentation to extract bounding box
+### ✅ MedSAM Integration (v2.1)
+- **Hugging Face Support**: Out-of-the-box loading via `--medsam-model-id wanglab/medsam-vit-base`
+- **Local Checkpoint**: Legacy support for `medsam_vit_b.pth` via `--medsam-ckpt`
+- **Improved Bbox Extraction**: 3-tier strategy (heatmap → mask → fallback)
 - **Graceful Fallback**: Automatically falls back to default segmentation if MedSAM fails
-- **Clear Error Messages**: Helpful instructions if checkpoint or dependencies missing
-- **Target Checkpoint**: `medsam_vit_b.pth` (ViT-B backbone)
+- **Clear Error Messages**: Helpful instructions if dependencies missing
 
 ### ✅ Enhanced Mesh Export
 - **Voxel Spacing**: Real-world dimensions for accurate scaling (`--spacing sx sy sz`)
@@ -585,10 +606,16 @@ This software is for **research and educational purposes only**. It is **NOT** v
 ---
 
 **Last Updated**: December 2024  
-**Version**: 2.0.0  
+**Version**: 2.1.0  
 **Status**: Production Ready
 
 ## Changelog
+
+### Version 2.1.0 (December 2024)
+- ✅ **MedSAM Hugging Face support**: Out-of-the-box loading via `--medsam-model-id`
+- ✅ **Improved bbox extraction**: 3-tier strategy (heatmap → mask → fallback)
+- ✅ **Dual loading modes**: Support both HF and local checkpoint
+- ✅ **Smoke tests**: Added MedSAM integration tests with graceful skipping
 
 ### Version 2.0.0 (December 2024)
 - ✅ **Deterministic tumor extrusion**: Removed randomness, added Gaussian falloff
