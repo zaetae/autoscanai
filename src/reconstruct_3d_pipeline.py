@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 import argparse
 import time
-from typing import Dict, Any
+from typing import Dict, Any, Optional, Tuple
 
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -56,6 +56,7 @@ class ReconstructionPipeline:
         
         self.output_base_dir = Path(output_base_dir)
         self.output_base_dir.mkdir(parents=True, exist_ok=True)
+        self.device = device
         
         # Initialize components
         print("[INIT] Initializing 3D reconstructor...")

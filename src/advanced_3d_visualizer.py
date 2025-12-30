@@ -354,8 +354,8 @@ class Advanced3DVisualizer:
         plotter.open_gif(str(output_path))
         
         angle_step = 360 / n_frames
-        for _ in range(n_frames):
-            plotter.camera.azimuth(angle_step)
+        for i in range(n_frames):
+            plotter.camera.azimuth = i * angle_step
             plotter.write_frame()
         
         plotter.close()
@@ -413,13 +413,13 @@ class Advanced3DVisualizer:
             
             # Decimate if requested
             if decimate_target is not None and 0.0 < decimate_target < 1.0:
-                original_faces = mesh.n_faces
+                original_faces = mesh.n_cells
                 mesh = mesh.decimate(decimate_target)
-                print(f"[INFO] Decimated mesh: {original_faces} → {mesh.n_faces} faces ({decimate_target*100:.1f}% reduction)")
+                print(f"[INFO] Decimated mesh: {original_faces} → {mesh.n_cells} faces ({decimate_target*100:.1f}% reduction)")
             
             mesh.save(str(output_path))
             
-            print(f"[INFO] Exported mesh: {output_path} ({mesh.n_points} vertices, {mesh.n_faces} faces)")
+            print(f"[INFO] Exported mesh: {output_path} ({mesh.n_points} vertices, {mesh.n_cells} faces)")
         else:
             # Manual export for OBJ format
             if format.lower() == 'obj':
