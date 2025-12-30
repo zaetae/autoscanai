@@ -195,22 +195,36 @@ python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
 MedSAM provides improved tumor boundary detection using bounding box prompts. Two loading modes are supported:
 
 **Option A: Hugging Face (Recommended - Works Out-of-the-Box)**
-```bash
-# Install transformers
-pip install transformers
 
+**Installation**:
+```bash
+# Install MedSAM dependencies
+pip install -U transformers accelerate safetensors
+```
+
+**Basic Usage**:
+```bash
 # Use MedSAM from Hugging Face
 python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
+    --num-slices 32 \
     --use-medsam \
     --medsam-model-id wanglab/medsam-vit-base
+```
 
-# With custom bbox parameters
+**Recommended Settings** (for better tumor boundary detection):
+```bash
 python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
+    --num-slices 32 \
     --use-medsam \
     --medsam-model-id wanglab/medsam-vit-base \
-    --bbox-thresh 0.5 \
-    --bbox-padding 10
+    --bbox-thresh 0.30 \
+    --bbox-padding 15
 ```
+
+**Tuning Tips**:
+- If mask is **too large**: increase `--bbox-thresh` (e.g., 0.4-0.6) and reduce `--bbox-padding` (e.g., 5-10)
+- If mask is **too small**: decrease `--bbox-thresh` (e.g., 0.2-0.3) and increase `--bbox-padding` (e.g., 15-20)
+- Default values: `--bbox-thresh 0.5`, `--bbox-padding 10`
 
 **Option B: Local Checkpoint**
 ```bash

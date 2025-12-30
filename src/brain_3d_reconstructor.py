@@ -310,91 +310,105 @@ class Brain3DReconstructor:
         """
         Segment tumor using MedSAM with bbox prompt from initial segmentation.
         
-        Uses improved bbox extraction:
+        Robust 3-tier bbox extraction (GUARANTEED to produce a valid bbox):
         1. Try GradCAM heatmap if available (best)
-        2. Fall back to initial mask bbox
-        3. Fall back to center region
+        2. Try initial mask bbox if non-empty
+        3. ALWAYS fallback to center bbox (0.25W to 0.75W, 0.25H to 0.75H)
         
         Args:
             image_array: Original image array (H, W)
             image_tensor: Preprocessed tensor (1, 1, H_net, W_net)
             medsam_segmenter: MedSAM segmenter instance
-            bbox_thresh: Threshold for bbox extraction from initial mask
+            bbox_thresh: Threshold for bbox extraction from heatmap
             bbox_padding: Padding around bbox in pixels
             
         Returns:
             tumor_mask: Binary mask (H, W) at original resolution
         """
-        from prompt_utils import bbox_from_mask, bbox_from_heatmap, bbox_from_image_threshold
+        from prompt_utils import bbox_from_mask, bbox_from_heatmap
+        
+        H, W = image_array.shape[:2]
+        bbox = None
+        bbox_method = "unknown"
+        
+        print(f"  [MedSAM] Bbox extraction parameters: thresh={bbox_thresh}, padding={bbox_padding}")
         
         # Step 1: Get initial segmentation from base network
         initial_mask = self.segment_tumor(image_tensor, threshold=0.5)
         
         # Step 2: Extract bbox using best available method
-        bbox = None
-        bbox_method = "unknown"
-        
+        # Method A: Try GradCAM heatmap
         try:
-            # Method A: Try GradCAM heatmap if we can generate it
-            # For now, we'll use the segmentation output as a heatmap proxy
-            # In a full implementation, you'd generate actual GradCAM
             with torch.no_grad():
                 logits = self.seg_net(image_tensor)
                 heatmap = torch.sigmoid(logits[0, 0]).cpu().numpy()
             
             # Resize heatmap to original image size
-            if heatmap.shape != image_array.shape:
+            if heatmap.shape != (H, W):
                 from PIL import Image as PILImage
                 heatmap_img = PILImage.fromarray((heatmap * 255).astype(np.uint8))
-                heatmap_img = heatmap_img.resize(
-                    (image_array.shape[1], image_array.shape[0]),
-                    PILImage.BILINEAR
-                )
+                heatmap_img = heatmap_img.resize((W, H), PILImage.BILINEAR)
                 heatmap_resized = np.array(heatmap_img).astype(np.float32) / 255.0
             else:
                 heatmap_resized = heatmap
             
             bbox = bbox_from_heatmap(heatmap_resized, thresh=bbox_thresh, padding=bbox_padding)
             bbox_method = "heatmap"
-            print(f"  [MedSAM] Using heatmap-based bbox: {bbox}")
+            print(f"  [MedSAM] ✓ Strategy: HEATMAP-BASED")
+            print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
             
         except (ValueError, Exception) as e:
             # Method B: Try bbox from initial mask
             try:
                 # Resize initial mask to original image size if needed
-                if initial_mask.shape != image_array.shape:
+                if initial_mask.shape != (H, W):
                     from PIL import Image as PILImage
                     mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
-                    mask_img = mask_img.resize(
-                        (image_array.shape[1], image_array.shape[0]),
-                        PILImage.NEAREST
-                    )
+                    mask_img = mask_img.resize((W, H), PILImage.NEAREST)
                     initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
                 else:
                     initial_mask_resized = initial_mask
                 
                 bbox = bbox_from_mask(initial_mask_resized, padding=bbox_padding)
                 bbox_method = "mask"
-                print(f"  [MedSAM] Using mask-based bbox: {bbox}")
+                print(f"  [MedSAM] ✓ Strategy: MASK-BASED")
+                print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
                 
-            except ValueError:
-                # Method C: Fallback to center region
-                bbox = bbox_from_image_threshold(image_array, percentile=90.0, padding=bbox_padding)
-                bbox_method = "fallback"
-                print(f"  [MedSAM] Using fallback center bbox: {bbox}")
+            except (ValueError, Exception):
+                # Method C: GUARANTEED fallback to center bbox
+                x0 = int(0.25 * W)
+                y0 = int(0.25 * H)
+                x1 = int(0.75 * W)
+                y1 = int(0.75 * H)
+                
+                # Apply padding and clamp to image bounds
+                x0 = max(0, x0 - bbox_padding)
+                y0 = max(0, y0 - bbox_padding)
+                x1 = min(W - 1, x1 + bbox_padding)
+                y1 = min(H - 1, y1 + bbox_padding)
+                
+                bbox = (x0, y0, x1, y1)
+                bbox_method = "center"
+                print(f"  [MedSAM] ✓ Strategy: CENTER-FALLBACK (baseline mask empty)")
+                print(f"  [MedSAM] ✓ Bbox coords: x0={bbox[0]}, y0={bbox[1]}, x1={bbox[2]}, y1={bbox[3]}")
         
+        # Ensure we have a valid bbox (should always be true now)
         if bbox is None:
-            print(f"  [MedSAM] Failed to extract bbox, falling back to default segmentation")
-            return initial_mask_resized if 'initial_mask_resized' in locals() else initial_mask
+            raise RuntimeError("[MedSAM] CRITICAL: Failed to generate bbox (should never happen)")
         
         # Step 3: Run MedSAM with bbox prompt
+        print(f"  [MedSAM] Running MedSAM segmentation with bbox...")
         try:
             medsam_mask = medsam_segmenter.segment_with_bbox(
                 image=image_array,
                 bbox=bbox,
                 return_logits=False
             )
-            print(f"  [MedSAM] Refined segmentation: {int(medsam_mask.sum())} pixels")
+            
+            # Log mask statistics
+            tumor_pixels = int(medsam_mask.sum())
+            tumor_percent = (tumor_pixels / (H * W)) * 100
+            print(f"  [MedSAM] ✓ Refined segmentation: {tumor_pixels:,} pixels ({tumor_percent:.2f}%)")
             
             # Post-processing
             medsam_mask = remove_small_objects(medsam_mask, min_size=50)

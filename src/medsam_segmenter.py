@@ -251,7 +251,9 @@ class MedSAMSegmenter:
         if return_logits:
             return mask
         else:
-            return mask > 0.0
+            # Return boolean mask
+            binary_mask = mask > 0.0
+            return binary_mask.astype(bool)
     
     def _segment_with_bbox_local(self, image, bbox, return_logits):
         """
