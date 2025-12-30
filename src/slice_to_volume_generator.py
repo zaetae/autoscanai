@@ -128,76 +128,49 @@ class DiffusionVolumeGenerator(SliceToVolumeGenerator):
     If assets are missing, raises RuntimeError with clear instructions.
     """
     
-    def __init__(
-        self,
-        model_id: Optional[str] = None,
-        device: str = "cpu",
-        **kwargs
-    ):
+    def __init__(self, model_id: Optional[str] = None, device: str = "cpu", **kwargs):
         """
-        Initialize diffusion generator.
+        Initialize diffusion-based volume generator.
         
         Args:
-            model_id: Diffusion model identifier (e.g., HuggingFace model ID)
-            device: Device for inference ('cpu' or 'cuda')
-            **kwargs: Additional model configuration
-            
-        Raises:
-            RuntimeError: If model assets are not available
+            model_id: Hugging Face model ID for diffusion (e.g., stabilityai/stable-diffusion-2-1)
+            device: Device for inference ("cpu" or "cuda")
+            **kwargs: Additional parameters (strength_min, strength_max, guidance, steps, seed)
         """
         self.model_id = model_id
         self.device = device
-        self.model = None
+        self.kwargs = kwargs
+        self.slice_generator = None
         
-        # Check if model assets are available
+        # Check if model_id is provided
         if model_id is None:
             raise RuntimeError(
-                "DiffusionVolumeGenerator requires --diffusion_model_id to be specified.\n"
-                "Example: --volume_backend diffusion --diffusion_model_id <model_name>\n"
+                "DiffusionVolumeGenerator requires --diffusion-model-id to be specified.\n"
+                "Example: --volume-backend diffusion --diffusion-model-id stabilityai/stable-diffusion-2-1\n"
                 "\n"
-                "To use diffusion-based 3D generation, you need:\n"
-                "1. A trained diffusion model for medical image generation\n"
-                "2. Install diffusion dependencies: pip install diffusers transformers accelerate\n"
-                "3. Provide model checkpoint path or HuggingFace model ID\n"
+                "Install dependencies:\n"
+                "  pip install diffusers>=0.25.0 transformers>=4.35.0 accelerate>=0.25.0\n"
                 "\n"
-                "For now, use the default heuristic backend: --volume_backend heuristic"
+                "For heuristic backend (default): --volume-backend heuristic"
             )
         
-        # Try to load model
+        # Load diffusion slice generator
         self._load_model()
     
     def _load_model(self):
         """
-        Load diffusion model from checkpoint or HuggingFace.
-        
+        Load diffusion slice generator.
         Raises:
             RuntimeError: If model loading fails
         """
-        try:
-            # Try importing diffusion dependencies
-            from diffusers import DiffusionPipeline
-        except ImportError:
-            raise RuntimeError(
-                "Diffusion backend requires 'diffusers' package.\n"
-                "Install with: pip install diffusers transformers accelerate\n"
-                "\n"
-                "Alternatively, use the default heuristic backend: --volume_backend heuristic"
-            )
+        from diffusion_slice_generator import DiffusionSliceGenerator
         
-        # Placeholder for actual model loading
-        # In a real implementation, this would load a trained diffusion model
-        raise RuntimeError(
-            f"Diffusion model '{self.model_id}' not found or not yet implemented.\n"
-            "\n"
-            "The diffusion backend is a placeholder for future integration.\n"
-            "To generate 3D volumes, please use the heuristic backend:\n"
-            "  --volume_backend heuristic\n"
-            "\n"
-            "To implement diffusion-based generation:\n"
-            "1. Train or obtain a diffusion model for medical 3D generation\n"
-            "2. Implement model loading in DiffusionVolumeGenerator._load_model()\n"
-            "3. Implement inference in DiffusionVolumeGenerator.generate()\n"
+        print(f"[DiffusionVolume] Initializing diffusion backend...")
+        self.slice_generator = DiffusionSliceGenerator(
+            model_id=self.model_id,
+            device=self.device
         )
+        print(f"[DiffusionVolume] Ready for slice synthesis")
     
     def generate(
         self,
@@ -207,33 +180,75 @@ class DiffusionVolumeGenerator(SliceToVolumeGenerator):
         **kwargs
     ) -> np.ndarray:
         """
-        Generate 3D volume using diffusion model.
+        Generate 3D volume using diffusion-based slice synthesis.
+        
+        Synthesizes adjacent slices from the input slice using diffusion models.
+        The input slice is placed at the center, and synthetic slices are generated
+        outward with increasing variation.
         
         Args:
-            slice_2d: Input 2D MRI slice (H, W)
+            slice_2d: Input 2D MRI slice (H, W) normalized to [0, 1]
             depth_map: Optional depth map (not used by diffusion)
             num_slices: Number of slices in output volume
-            **kwargs: Model-specific parameters
+            **kwargs: Diffusion parameters (strength_min, strength_max, guidance, steps, seed)
             
         Returns:
-            volume_3d: Generated 3D volume (H, W, D)
-            
-        Raises:
-            RuntimeError: If model is not loaded
+            volume_3d: Generated 3D volume (H, W, D) normalized to [0, 1]
         """
-        if self.model is None:
-            raise RuntimeError("Diffusion model not loaded. This should not happen.")
+        from scipy.ndimage import gaussian_filter
         
-        # Placeholder for actual diffusion inference
-        # In a real implementation, this would:
-        # 1. Encode the 2D slice as conditioning
-        # 2. Run diffusion sampling to generate 3D volume
-        # 3. Post-process and return volume
+        if self.slice_generator is None:
+            raise RuntimeError("Diffusion slice generator not loaded.")
         
-        raise NotImplementedError(
-            "Diffusion-based generation not yet implemented. "
-            "Use --volume_backend heuristic instead."
+        print(f"\n[DiffusionVolume] Generating {num_slices}-slice volume...")
+        
+        # Extract diffusion parameters
+        strength_min = kwargs.get('strength_min', self.kwargs.get('strength_min', 0.15))
+        strength_max = kwargs.get('strength_max', self.kwargs.get('strength_max', 0.65))
+        guidance_scale = kwargs.get('guidance', self.kwargs.get('guidance', 4.0))
+        num_steps = kwargs.get('steps', self.kwargs.get('steps', 20))
+        seed = kwargs.get('seed', self.kwargs.get('seed', 0))
+        
+        # Create strength schedule (linear from min to max based on distance from center)
+        center_idx = num_slices // 2
+        strength_schedule = []
+        for i in range(num_slices):
+            distance = abs(i - center_idx)
+            max_distance = max(center_idx, num_slices - center_idx - 1)
+            if max_distance == 0:
+                strength = strength_min
+            else:
+                strength = strength_min + (strength_max - strength_min) * (distance / max_distance)
+            strength_schedule.append(strength)
+        
+        # Generate slices using diffusion
+        slices = self.slice_generator.generate_slices(
+            slice_2d=slice_2d,
+            num_slices=num_slices,
+            strength_schedule=strength_schedule,
+            guidance_scale=guidance_scale,
+            num_inference_steps=num_steps,
+            seed=seed
         )
+        
+        # Stack into 3D volume
+        H, W = slice_2d.shape
+        volume_3d = np.zeros((H, W, num_slices), dtype=np.float32)
+        
+        for i, slice_arr in enumerate(slices):
+            volume_3d[:, :, i] = slice_arr
+        
+        # Apply light Gaussian smoothing in z-direction for consistency
+        print(f"[DiffusionVolume] Applying smoothing for inter-slice consistency...")
+        volume_3d = gaussian_filter(volume_3d, sigma=(0, 0, 0.5))
+        
+        # Normalize to [0, 1]
+        volume_3d = (volume_3d - volume_3d.min()) / (volume_3d.max() - volume_3d.min() + 1e-8)
+        
+        print(f"[DiffusionVolume] ✓ Volume shape: {volume_3d.shape}")
+        print(f"[DiffusionVolume] ✓ Value range: [{volume_3d.min():.3f}, {volume_3d.max():.3f}]")
+        
+        return volume_3d
 
 
 def create_volume_generator(

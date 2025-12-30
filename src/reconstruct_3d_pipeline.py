@@ -433,6 +433,36 @@ Examples:
         default=None,
         help="Diffusion model ID (required if --volume-backend diffusion)"
     )
+    parser.add_argument(
+        "--diffusion-strength-min",
+        type=float,
+        default=0.15,
+        help="Minimum diffusion strength for center slices (default: 0.15)"
+    )
+    parser.add_argument(
+        "--diffusion-strength-max",
+        type=float,
+        default=0.65,
+        help="Maximum diffusion strength for edge slices (default: 0.65)"
+    )
+    parser.add_argument(
+        "--diffusion-guidance",
+        type=float,
+        default=4.0,
+        help="Classifier-free guidance scale (default: 4.0)"
+    )
+    parser.add_argument(
+        "--diffusion-steps",
+        type=int,
+        default=20,
+        help="Number of diffusion denoising steps (default: 20)"
+    )
+    parser.add_argument(
+        "--diffusion-seed",
+        type=int,
+        default=0,
+        help="Random seed for diffusion generation (default: 0)"
+    )
     
     # MedSAM segmentation options
     parser.add_argument(
@@ -540,8 +570,14 @@ Examples:
     
     # Prepare volume backend kwargs
     volume_backend_kwargs = {}
-    if args.volume_backend == "diffusion" and args.diffusion_model_id:
-        volume_backend_kwargs['model_id'] = args.diffusion_model_id
+    if args.volume_backend == "diffusion":
+        if args.diffusion_model_id:
+            volume_backend_kwargs['model_id'] = args.diffusion_model_id
+        volume_backend_kwargs['strength_min'] = args.diffusion_strength_min
+        volume_backend_kwargs['strength_max'] = args.diffusion_strength_max
+        volume_backend_kwargs['guidance'] = args.diffusion_guidance
+        volume_backend_kwargs['steps'] = args.diffusion_steps
+        volume_backend_kwargs['seed'] = args.diffusion_seed
     
     # Prepare MedSAM checkpoint path
     medsam_ckpt = Path(args.medsam_ckpt) if args.medsam_ckpt else None

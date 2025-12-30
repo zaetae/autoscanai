@@ -21,6 +21,9 @@ transformers>=4.35.0
 accelerate>=0.25.0
 safetensors>=0.4.0
 
+# Diffusion backend for slice synthesis
+diffusers>=0.25.0
+
 # Optional but recommended
 jupyter>=1.0.0
 ipython>=7.0.0

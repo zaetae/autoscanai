@@ -180,14 +180,66 @@ python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline --interactive
 ```
 
 #### Volume Generation Backends
-```bash
-# Default heuristic backend (depth-based)
-python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline --volume-backend heuristic
 
-# Diffusion backend (requires model - placeholder for future)
+**Heuristic Backend (Default)**:
+```bash
+# Depth-based volume generation (fast, deterministic)
+python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline --volume-backend heuristic
+```
+
+**Diffusion Backend (Experimental - DEMO Quality)**:
+
+⚠️ **WARNING**: The diffusion backend generates **SYNTHETIC** slices for demo purposes. Do NOT use for clinical decisions.
+
+**Installation**:
+```bash
+# Install diffusion dependencies
+pip install diffusers>=0.25.0 transformers>=4.35.0 accelerate>=0.25.0
+```
+
+**Basic Usage**:
+```bash
+# Generate volume using diffusion synthesis
 python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
     --volume-backend diffusion \
-    --diffusion-model-id <model_name>
+    --diffusion-model-id stabilityai/stable-diffusion-2-1 \
+    --num-slices 16
+```
+
+**Advanced Parameters**:
+```bash
+# Fine-tune diffusion generation
+python src/reconstruct_3d_pipeline.py image.jpg --full-pipeline \
+    --volume-backend diffusion \
+    --diffusion-model-id stabilityai/stable-diffusion-2-1 \
+    --num-slices 16 \
+    --diffusion-strength-min 0.15 \
+    --diffusion-strength-max 0.65 \
+    --diffusion-guidance 4.0 \
+    --diffusion-steps 20 \
+    --diffusion-seed 0
+```
+
+**Parameters Explained**:
+- `--diffusion-strength-min`: Variation for center slices (0.0-1.0, default: 0.15)
+- `--diffusion-strength-max`: Variation for edge slices (0.0-1.0, default: 0.65)
+- `--diffusion-guidance`: Classifier-free guidance scale (higher = more prompt adherence, default: 4.0)
+- `--diffusion-steps`: Denoising steps (more = better quality but slower, default: 20)
+- `--diffusion-seed`: Random seed for reproducibility (default: 0)
+
+**Recommended Models**:
+- `stabilityai/stable-diffusion-2-1` (general purpose, no auth required)
+- `runwayml/stable-diffusion-v1-5` (alternative)
+
+**Output**: When using diffusion backend, a JSON metadata file is saved alongside the NIfTI volume with generation parameters and a synthetic volume warning.
+
+**Smoke Test**:
+```bash
+# Quick test with minimal slices
+python scripts/smoke_diffusion_volume.py \
+    --image uploads/BT-MRI_Test_GL_2.jpg \
+    --model-id stabilityai/stable-diffusion-2-1 \
+    --num-slices 8
 ```
 
 #### MedSAM Segmentation
