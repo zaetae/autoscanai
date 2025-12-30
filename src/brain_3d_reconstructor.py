@@ -299,6 +299,74 @@ class Brain3DReconstructor:
         
         return mask
     
+    def segment_tumor_with_medsam(
+        self,
+        image_array: np.ndarray,
+        image_tensor: torch.Tensor,
+        medsam_segmenter,
+        bbox_thresh: float = 0.5,
+        bbox_padding: int = 10
+    ) -> np.ndarray:
+        """
+        Segment tumor using MedSAM with bbox prompt from initial segmentation.
+        
+        Args:
+            image_array: Original image array (H, W)
+            image_tensor: Preprocessed tensor (1, 1, H_net, W_net)
+            medsam_segmenter: MedSAM segmenter instance
+            bbox_thresh: Threshold for bbox extraction from initial mask
+            bbox_padding: Padding around bbox in pixels
+            
+        Returns:
+            tumor_mask: Binary mask (H, W) at original resolution
+        """
+        from prompt_utils import bbox_from_mask
+        
+        # Step 1: Get initial segmentation from base network
+        initial_mask = self.segment_tumor(image_tensor, threshold=0.5)
+        
+        # Step 2: Extract bbox from initial mask
+        try:
+            # Resize initial mask to original image size if needed
+            if initial_mask.shape != image_array.shape:
+                from PIL import Image as PILImage
+                mask_img = PILImage.fromarray((initial_mask * 255).astype(np.uint8))
+                mask_img = mask_img.resize(
+                    (image_array.shape[1], image_array.shape[0]),
+                    PILImage.NEAREST
+                )
+                initial_mask_resized = (np.array(mask_img) > 127).astype(bool)
+            else:
+                initial_mask_resized = initial_mask
+            
+            bbox = bbox_from_mask(initial_mask_resized, padding=bbox_padding)
+            print(f"  [MedSAM] Extracted bbox: {bbox}")
+            
+        except ValueError as e:
+            print(f"  [MedSAM] Warning: {e}")
+            print(f"  [MedSAM] Falling back to default segmentation")
+            return initial_mask_resized
+        
+        # Step 3: Run MedSAM with bbox prompt
+        try:
+            medsam_mask = medsam_segmenter.segment_with_bbox(
+                image=image_array,
+                bbox=bbox,
+                return_logits=False
+            )
+            print(f"  [MedSAM] Refined segmentation: {int(medsam_mask.sum())} pixels")
+            
+            # Post-processing
+            medsam_mask = remove_small_objects(medsam_mask, min_size=50)
+            medsam_mask = remove_small_holes(medsam_mask, area_threshold=50)
+            
+            return medsam_mask
+            
+        except Exception as e:
+            print(f"  [MedSAM] Error during segmentation: {e}")
+            print(f"  [MedSAM] Falling back to default segmentation")
+            return initial_mask_resized
+    
     def reconstruct_3d_volume(
         self,
         slice_2d: np.ndarray,
@@ -567,7 +635,11 @@ class Brain3DReconstructor:
         num_slices: int = 64,
         save_intermediate: bool = True,
         volume_backend: str = "heuristic",
-        volume_backend_kwargs: Optional[Dict] = None
+        volume_backend_kwargs: Optional[Dict] = None,
+        use_medsam: bool = False,
+        medsam_segmenter = None,
+        bbox_thresh: float = 0.5,
+        bbox_padding: int = 10
     ) -> Dict[str, np.ndarray]:
         """
         Complete reconstruction pipeline from single MRI image.
@@ -579,6 +651,10 @@ class Brain3DReconstructor:
             save_intermediate: Save intermediate results
             volume_backend: Volume generation backend ('heuristic' or 'diffusion')
             volume_backend_kwargs: Additional kwargs for volume generator
+            use_medsam: Use MedSAM for segmentation refinement
+            medsam_segmenter: MedSAM segmenter instance (required if use_medsam=True)
+            bbox_thresh: Threshold for bbox extraction from initial mask
+            bbox_padding: Padding around bbox in pixels
             
         Returns:
             Dictionary containing all reconstructed volumes and masks
@@ -612,15 +688,25 @@ class Brain3DReconstructor:
         
         # Step 3: Segment tumor
         print("\n[STEP 3/6] Segmenting tumor region...")
-        tumor_mask_2d_network = self.segment_tumor(img_tensor)
-        
-        # Resize tumor mask to match original image dimensions
-        if tumor_mask_2d_network.shape != img_array.shape:
-            tumor_img = Image.fromarray((tumor_mask_2d_network * 255).astype(np.uint8))
-            tumor_img = tumor_img.resize((img_array.shape[1], img_array.shape[0]), Image.NEAREST)
-            tumor_mask_2d = (np.array(tumor_img) > 127).astype(bool)
+        if use_medsam and medsam_segmenter is not None:
+            print("  [MedSAM] Using MedSAM for refined segmentation...")
+            tumor_mask_2d = self.segment_tumor_with_medsam(
+                image_array=img_array,
+                image_tensor=img_tensor,
+                medsam_segmenter=medsam_segmenter,
+                bbox_thresh=bbox_thresh,
+                bbox_padding=bbox_padding
+            )
         else:
-            tumor_mask_2d = tumor_mask_2d_network
+            tumor_mask_2d_network = self.segment_tumor(img_tensor)
+            
+            # Resize tumor mask to match original image dimensions
+            if tumor_mask_2d_network.shape != img_array.shape:
+                tumor_img = Image.fromarray((tumor_mask_2d_network * 255).astype(np.uint8))
+                tumor_img = tumor_img.resize((img_array.shape[1], img_array.shape[0]), Image.NEAREST)
+                tumor_mask_2d = (np.array(tumor_img) > 127).astype(bool)
+            else:
+                tumor_mask_2d = tumor_mask_2d_network
         
         tumor_pixels = int(tumor_mask_2d.sum())
         print(f"  ✓ Tumor segmented: {tumor_pixels} pixels")

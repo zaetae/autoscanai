@@ -78,7 +78,11 @@ class ReconstructionPipeline:
         export_mesh: bool = True,
         interactive: bool = False,
         volume_backend: str = "heuristic",
-        volume_backend_kwargs: Dict[str, Any] = None
+        volume_backend_kwargs: Dict[str, Any] = None,
+        use_medsam: bool = False,
+        medsam_ckpt: Optional[Path] = None,
+        bbox_thresh: float = 0.5,
+        bbox_padding: int = 10
     ) -> Dict[str, Any]:
         """
         Run complete reconstruction and visualization pipeline.
@@ -90,6 +94,12 @@ class ReconstructionPipeline:
             create_animations: Create animated GIFs
             export_mesh: Export 3D mesh files
             interactive: Show interactive 3D viewer
+            volume_backend: Volume generation backend
+            volume_backend_kwargs: Additional kwargs for volume generator
+            use_medsam: Use MedSAM for segmentation
+            medsam_ckpt: Path to MedSAM checkpoint
+            bbox_thresh: Threshold for bbox extraction
+            bbox_padding: Padding around bbox
             
         Returns:
             Dictionary with paths to all generated files
@@ -110,6 +120,20 @@ class ReconstructionPipeline:
         
         results = {}
         
+        # Initialize MedSAM if requested
+        medsam_segmenter = None
+        if use_medsam:
+            from medsam_segmenter import create_medsam_segmenter
+            try:
+                medsam_segmenter = create_medsam_segmenter(
+                    checkpoint_path=medsam_ckpt,
+                    device=self.device
+                )
+            except RuntimeError as e:
+                print(f"\n[WARNING] MedSAM initialization failed: {e}")
+                print("[WARNING] Falling back to default segmentation\n")
+                use_medsam = False
+        
         # ====================================================================
         # PHASE 1: 3D RECONSTRUCTION
         # ====================================================================
@@ -126,7 +150,11 @@ class ReconstructionPipeline:
             num_slices=num_slices,
             save_intermediate=True,
             volume_backend=volume_backend,
-            volume_backend_kwargs=volume_backend_kwargs
+            volume_backend_kwargs=volume_backend_kwargs,
+            use_medsam=use_medsam,
+            medsam_segmenter=medsam_segmenter,
+            bbox_thresh=bbox_thresh,
+            bbox_padding=bbox_padding
         )
         
         results['brain_volume_path'] = reconstruction_output / f"{image_stem}_brain_3d.nii.gz"
@@ -381,6 +409,31 @@ Examples:
         help="Diffusion model ID (required if --volume-backend diffusion)"
     )
     
+    # MedSAM segmentation options
+    parser.add_argument(
+        "--use-medsam",
+        action="store_true",
+        help="Use MedSAM for improved tumor segmentation"
+    )
+    parser.add_argument(
+        "--medsam-ckpt",
+        type=str,
+        default=None,
+        help="Path to MedSAM checkpoint (medsam_vit_b.pth)"
+    )
+    parser.add_argument(
+        "--bbox-thresh",
+        type=float,
+        default=0.5,
+        help="Threshold for bbox extraction from initial mask (default: 0.5)"
+    )
+    parser.add_argument(
+        "--bbox-padding",
+        type=int,
+        default=10,
+        help="Padding around bbox in pixels (default: 10)"
+    )
+    
     # Output options
     parser.add_argument(
         "--output",
@@ -431,6 +484,9 @@ Examples:
     if args.volume_backend == "diffusion" and args.diffusion_model_id:
         volume_backend_kwargs['model_id'] = args.diffusion_model_id
     
+    # Prepare MedSAM checkpoint path
+    medsam_ckpt = Path(args.medsam_ckpt) if args.medsam_ckpt else None
+    
     # Run pipeline
     try:
         if args.full_pipeline:
@@ -442,7 +498,11 @@ Examples:
                 export_mesh=not args.no_mesh_export,
                 interactive=args.interactive,
                 volume_backend=args.volume_backend,
-                volume_backend_kwargs=volume_backend_kwargs
+                volume_backend_kwargs=volume_backend_kwargs,
+                use_medsam=args.use_medsam,
+                medsam_ckpt=medsam_ckpt,
+                bbox_thresh=args.bbox_thresh,
+                bbox_padding=args.bbox_padding
             )
         else:  # quick mode
             results = pipeline.run_quick_reconstruction(
