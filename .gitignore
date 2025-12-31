@@ -22,6 +22,18 @@ wandb/
 *.tar.gz
 *.zip
 
+# App uploads and results
+uploads/
+static/uploads/
+static/outputs/
+static/results/
+results/app_outputs/
+results/3d_reconstruction/
+*.obj
+*.stl
+*.ply
+*.gif
+
 # OS / editor
 .DS_Store
 .ipynb_checkpoints/

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoScanAI - Brain MRI Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 5px;
+        }
+
+        .disclaimer strong {
+            color: #856404;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #e9ecef;
+        }
+
+        .options-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .option-group input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .option-group select,
+        .option-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .download-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px;
+        }
+
+        .download-link:hover {
+            background: #764ba2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AutoScanAI</h1>
+            <p>Brain MRI Analysis & 3D Reconstruction</p>
+        </div>
+
+        <div class="disclaimer">
+            <strong>⚠️ IMPORTANT DISCLAIMER:</strong> This is a research and visualization tool ONLY. 
+            It is NOT approved for clinical diagnosis or treatment decisions. 
+            Always consult qualified healthcare professionals for medical advice.
+        </div>
+
+        <div class="content">
+            <div class="upload-section">
+                <h2>Upload MRI Scan</h2>
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    <div style="font-size: 3em;">📁</div>
+                    <p style="font-size: 1.2em; margin: 10px 0;">Click to upload or drag & drop</p>
+                    <p style="color: #666;">Supported: JPG, PNG</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png" onchange="handleFileSelect(event)">
+                <div id="filePreview" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="options-section">
+                <h2>Analysis Options</h2>
+                
+                <div class="option-group">
+                    <label>
+                        <input type="checkbox" id="useMedsam">
+                        Use MedSAM (Better tumor boundary detection)
+                    </label>
+                    <small style="color: #666;">Recommended for unclear tumor boundaries. Slightly slower.</small>
+                </div>
+
+                <div class="option-group">
+                    <label for="volumeBackend">3D Volume Generation:</label>
+                    <select id="volumeBackend">
+                        <option value="heuristic">Fast (Heuristic) - Recommended</option>
+                        <option value="diffusion">Demo (Diffusion) - Synthetic, for visualization only</option>
+                    </select>
+                    <small style="color: #666;">Heuristic is faster and deterministic. Diffusion creates synthetic slices for demo.</small>
+                </div>
+
+                <div class="option-group">
+                    <label for="numSlices">Number of Slices:</label>
+                    <input type="number" id="numSlices" value="16" min="4" max="32" step="4">
+                    <small style="color: #666;">More slices = better 3D model but slower processing</small>
+                </div>
+
+                <div class="option-group">
+                    <label>
+                        <input type="checkbox" id="exportMeshes" checked>
+                        Export 3D Meshes (.obj files)
+                    </label>
+                </div>
+
+                <button class="btn" onclick="analyzeImage()" id="analyzeBtn" disabled>
+                    Analyze MRI Scan
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing MRI scan... This may take 1-2 minutes.</p>
+                <p style="color: #666; margin-top: 10px;">Using ResNet-50 CNN for tumor segmentation...</p>
+            </div>
+
+            <div class="results-section" id="results">
+                <!-- Results will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('filePreview').innerHTML = `
+                        <img src="${e.target.result}" class="image-preview" style="max-height: 300px;">
+                        <p><strong>Selected:</strong> ${selectedFile.name}</p>
+                    `;
+                    document.getElementById('analyzeBtn').disabled = false;
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        }
+
+        async function analyzeImage() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('use_medsam', document.getElementById('useMedsam').checked);
+            formData.append('volume_backend', document.getElementById('volumeBackend').value);
+            formData.append('num_slices', document.getElementById('numSlices').value);
+            formData.append('export_meshes', document.getElementById('exportMeshes').checked);
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+
+                // Display results
+                displayResults(data);
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            let html = '<h2>Analysis Results</h2>';
+
+            // Status
+            if (data.status === 'success') {
+                html += '<div class="success-box"><strong>✓ Analysis Complete</strong></div>';
+            } else if (data.status === 'partial') {
+                html += '<div class="warning-box"><strong>⚠ Partial Success</strong> - Some features degraded</div>';
+            } else {
+                html += '<div class="warning-box"><strong>✗ Analysis Failed</strong></div>';
+            }
+
+            // Warnings
+            if (data.warnings && data.warnings.length > 0) {
+                html += '<div class="result-card"><h3>Warnings</h3>';
+                data.warnings.forEach(warning => {
+                    html += `<div class="warning-box">${warning}</div>`;
+                });
+                html += '</div>';
+            }
+
+            // Model Info
+            if (data.model_info) {
+                html += '<div class="result-card">';
+                html += '<h3>Model Information</h3>';
+                html += `<p><strong>Primary Model:</strong> ${data.model_info.primary_model}</p>`;
+                html += `<p><strong>Segmentation:</strong> ${data.explainability.segmentation_source}</p>`;
+                html += `<p><strong>Volume Backend:</strong> ${data.explainability.volume_source}</p>`;
+                html += `<p><strong>Device:</strong> ${data.performance.device_used}</p>`;
+                html += `<p><strong>Processing Time:</strong> ${(data.performance.inference_time_ms / 1000).toFixed(2)}s</p>`;
+                html += '</div>';
+            }
+
+            // Output Images
+            if (data.output_files) {
+                html += '<div class="result-card"><h3>2D Visualizations</h3>';
+                if (data.output_files.tumor_mask_2d) {
+                    html += `<p><strong>Tumor Mask:</strong></p>`;
+                    html += `<img src="${data.output_files.tumor_mask_2d}" class="image-preview">`;
+                }
+                if (data.output_files.gradcam_heatmap) {
+                    html += `<p><strong>GradCAM Attention Map:</strong></p>`;
+                    html += `<img src="${data.output_files.gradcam_heatmap}" class="image-preview">`;
+                }
+                html += '</div>';
+
+                // Downloads
+                html += '<div class="result-card"><h3>Download Files</h3>';
+                for (const [key, url] of Object.entries(data.output_files)) {
+                    if (url.endsWith('.nii.gz') || url.endsWith('.obj') || url.endsWith('.json')) {
+                        const filename = url.split('/').pop();
+                        html += `<a href="${url}" class="download-link" download>${filename}</a>`;
+                    }
+                }
+                html += '</div>';
+            }
+
+            // Disclaimer
+            html += `<div class="disclaimer"><strong>${data.disclaimer}</strong></div>`;
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

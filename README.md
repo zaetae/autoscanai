@@ -1,2 +1,261 @@
 # AutoScanAI
-Deep Learning for Tumor Detection and Segmentation
+Deep Learning for Brain Tumor Detection, Classification, and Reference 3D Visualization
+
+---
+
+## 🌐 Web Application (NEW!)
+
+**Interactive web interface with ResNet-50 + optional MedSAM + 3D reconstruction**
+
+### Quick Start
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Start Flask server
+python app.py
+
+# Open browser
+# Navigate to: http://localhost:5001
+```
+
+### Features
+
+- 🧠 **ResNet-50 Primary Model** - Proven CNN for tumor segmentation
+- 🎯 **Optional MedSAM Refinement** - Better boundary detection
+- 📊 **Dual Volume Backends**:
+  - Heuristic (default) - Fast, deterministic
+  - Diffusion (demo) - Synthetic AI-generated slices
+- 🔍 **Explainable AI** - GradCAM attention maps, bbox provenance
+- 💾 **Export Formats** - NIfTI volumes, OBJ meshes
+- ⚠️ **Safety First** - Prominent disclaimers, graceful fallbacks
+
+### API Example
+
+```bash
+curl -X POST http://localhost:5001/api/analyze \
+  -F "file=@uploads/scan.jpg" \
+  -F "use_medsam=true" \
+  -F "volume_backend=heuristic" \
+  -F "num_slices=16" \
+  | python3 -m json.tool
+```
+
+**Full Documentation:** [docs/FLASK_APP_GUIDE.md](docs/FLASK_APP_GUIDE.md)
+
+---
+
+## 🆕 Reference 3D Brain + Tumor Visualization
+
+**Scientific Approach:** We render an anatomically realistic reference 3D brain from an atlas template, and we infer a 3D tumor blob by projecting a tumor mask derived from the uploaded 2D slice into the atlas volume. This is a visualization/reference feature, not patient-specific volumetric reconstruction.
+
+### Quick Start
+```bash
+pip install -r requirements.txt
+python src/run_reference_3d_from_2d.py path/to/mri_slice.jpg
+```
+
+### Features
+- 🧠 **Atlas-Based Brain Reference** - Anatomically accurate 3D brain template
+- 🎯 **GradCAM Tumor Localization** - AI attention-based tumor detection
+- 📊 **Multi-View Visualization** - Interactive 3D rendering with PyVista
+- 🎬 **Animated Rotations** - GIF exports for presentations
+- 💾 **Medical Formats** - NIfTI volumes for clinical software (3D Slicer, ITK-SNAP)
+
+### Important Note
+This 3D feature creates a **reference visualization** by projecting 2D tumor information onto a standard brain atlas. For true patient-specific 3D reconstruction, a full 3D MRI scan (multiple slices) is required. See [docs/FUTURE_WORK_3D.md](docs/FUTURE_WORK_3D.md) for our roadmap.
+
+---
+
+## 🔬 External Validation (Kaggle Datasets)
+
+Evaluate the calibrated ResNet50 model on external Kaggle brain MRI datasets to measure generalization and calibration performance.
+
+### Quick Start
+
+**Single Dataset Evaluation:**
+```bash
+python src/eval_external.py \
+    --data_root /path/to/kaggle/dataset \
+    --tag kaggle_dataset_1 \
+    --format folders \
+    --label_map_json configs/label_maps/example_capitalized.json
+```
+
+**Multiple Datasets (Suite):**
+```bash
+python scripts/run_external_suite.py \
+    --config configs/external_eval_suite.json
+```
+
+### Supported Dataset Formats
+
+1. **Folder-based** (ImageFolder style):
+   ```
+   dataset_root/
+   ├── glioma/
+   │   ├── image1.jpg
+   │   └── image2.jpg
+   ├── meningioma/
+   ├── pituitary/
+   └── notumor/
+   ```
+
+2. **CSV-based**:
+   ```
+   dataset_root/
+   ├── images/
+   │   ├── img001.jpg
+   │   └── img002.jpg
+   └── labels.csv  # columns: filename, label
+   ```
+
+### Label Mapping
+
+Create a JSON file to map external labels to our 4 standard classes:
+
+**Example: `configs/label_maps/my_dataset.json`**
+```json
+{
+  "Glioma": "glioma",
+  "Meningioma": "meningioma",
+  "Pituitary": "pituitary",
+  "No Tumor": "notumor",
+  "Normal": "notumor"
+}
+```
+
+**Standard classes:** `glioma`, `meningioma`, `pituitary`, `notumor`
+
+**Note:** Samples with unmapped labels are automatically skipped and counted in the report.
+
+### Output Package
+
+Each evaluation produces a comprehensive results package:
+
+```
+results/external/<tag>/
+├── metrics.json           # Complete metrics (accuracy, ECE, per-class)
+├── confusion_matrix.png   # Confusion matrix visualization
+├── reliability.png        # Reliability diagram with ECE
+├── predictions.csv        # Per-sample predictions + confidence + entropy
+└── README.txt            # Human-readable summary
+```
+
+**Summary across all datasets:**
+```
+results/external/summary.csv  # One row per dataset
+```
+
+### Example Commands
+
+**Evaluate single dataset:**
+```bash
+# Auto-detect format
+python src/eval_external.py \
+    --data_root /path/to/dataset \
+    --tag my_dataset \
+    --format auto
+
+# With custom label mapping
+python src/eval_external.py \
+    --data_root /path/to/dataset \
+    --tag my_dataset \
+    --format folders \
+    --label_map_json configs/label_maps/my_mapping.json
+
+# CSV format
+python src/eval_external.py \
+    --data_root /path/to/dataset \
+    --tag my_dataset \
+    --format csv \
+    --csv_path /path/to/labels.csv
+```
+
+**Run full suite:**
+```bash
+# Edit configs/external_eval_suite.json with your dataset paths
+python scripts/run_external_suite.py \
+    --config configs/external_eval_suite.json \
+    --batch_size 64 \
+    --num_workers 4
+```
+
+### Metrics Computed
+
+- **Accuracy**: Overall and per-class
+- **ECE (Expected Calibration Error)**: Calibration quality (15 bins)
+- **Confusion Matrix**: With counts and visualization
+- **Reliability Diagram**: Confidence vs accuracy plot
+- **Confidence**: Mean prediction confidence
+- **Entropy**: Mean predictive entropy (uncertainty)
+- **Per-sample predictions**: Full CSV with all predictions
+
+### Creating a Config File
+
+**Example: `configs/my_eval_suite.json`**
+```json
+{
+  "description": "My external validation suite",
+  "datasets": [
+    {
+      "tag": "kaggle_dataset_1",
+      "data_root": "/path/to/dataset1",
+      "format": "folders",
+      "label_map": {
+        "glioma": "glioma",
+        "meningioma": "meningioma",
+        "pituitary": "pituitary",
+        "notumor": "notumor"
+      }
+    },
+    {
+      "tag": "kaggle_dataset_2",
+      "data_root": "/path/to/dataset2",
+      "format": "csv",
+      "csv_path": "/path/to/dataset2/labels.csv",
+      "label_map": {
+        "Glioma": "glioma",
+        "Meningioma": "meningioma",
+        "Pituitary": "pituitary",
+        "No Tumor": "notumor"
+      }
+    }
+  ]
+}
+```
+
+### Skip Behavior
+
+If a dataset contains classes that cannot be mapped to our 4 standard classes:
+- Those samples are **automatically skipped**
+- Skipped count is reported in `metrics.json` and `README.txt`
+- Only mapped samples are evaluated
+
+**Example:**
+```
+Dataset has classes: glioma, meningioma, pituitary, notumor, astrocytoma
+Label map only defines: glioma, meningioma, pituitary, notumor
+Result: astrocytoma samples are skipped
+```
+
+### Model Used
+
+- **Checkpoint**: `models/autoscanai_resnet50_multidomain_aug_ft_calibrated.pth`
+- **Architecture**: ResNet50 with 1-channel input (grayscale), 4-class output
+- **Calibration**: Temperature scaling applied (T printed during evaluation)
+- **Preprocessing**: Grayscale → Resize(224) → Normalize(mean=[0.485], std=[0.229])
+
+### Requirements
+
+All dependencies are already in `requirements.txt`. Key packages:
+- `torch`, `torchvision`
+- `pandas`, `numpy`
+- `matplotlib`, `seaborn`
+- `scikit-learn`
+- `tqdm`
+
+---
+
+## Core Features: Tumor Detection and Classification
