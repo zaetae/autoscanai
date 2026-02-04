@@ -13,7 +13,7 @@ from calibration_utils import compute_ece, plot_reliability_diagram
 
 
 # ----------------- PATHS -----------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 
 DATA_ROOT        = ROOT / "data" / "abouali_brain_tumor"
 BT_ROOT          = DATA_ROOT / "BT-MRI Dataset" / "BT-MRI Dataset"

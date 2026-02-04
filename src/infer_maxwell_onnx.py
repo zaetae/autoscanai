@@ -13,7 +13,7 @@ from torchvision.models import resnet18
 import onnxruntime as ort
 
 # ---------- Paths ----------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 MODELS_DIR = ROOT / "models"
 
 CKPT_PATH  = MODELS_DIR / "autoscanai_resnet18_maxwell_aug_ft_calibrated.pth"

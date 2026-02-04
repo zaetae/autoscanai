@@ -472,6 +472,74 @@ def test_performance():
         return False
 
 
+def test_anisotropic_spacing_preservation():
+    """Test 8: Verify anisotropic spacing is preserved through save_nifti"""
+    print("\n" + "="*80)
+    print("TEST 8: Anisotropic Spacing Preservation")
+    print("="*80)
+
+    try:
+        import nibabel as nib
+        import tempfile
+        from brain_3d_reconstructor import Brain3DReconstructor
+
+        # Create reconstructor
+        rec = Brain3DReconstructor(device='cpu')
+
+        # Create synthetic volume
+        test_volume = np.random.rand(32, 32, 16).astype(np.float32)
+
+        # Define anisotropic spacing (typical MRI: 0.5mm x 0.5mm x 2.5mm slice thickness)
+        aniso_spacing = (0.5, 0.5, 2.5)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = Path(tmpdir) / 'test_aniso.nii.gz'
+
+            # Save with anisotropic spacing
+            rec.save_nifti(test_volume, out_path, spacing=aniso_spacing)
+
+            # Load and verify
+            img = nib.load(str(out_path))
+            affine = img.affine
+            zooms = img.header.get_zooms()[:3]
+
+            # Check affine diagonal matches spacing
+            affine_diag = tuple(np.abs(np.diag(affine)[:3]))
+
+            print(f"  Input spacing: {aniso_spacing}")
+            print(f"  Affine diagonal: {affine_diag}")
+            print(f"  Header zooms: {zooms}")
+
+            # Verify spacing matches (within floating point tolerance)
+            spacing_match = np.allclose(affine_diag, aniso_spacing, rtol=1e-5)
+            zooms_match = np.allclose(zooms, aniso_spacing, rtol=1e-5)
+
+            if spacing_match and zooms_match:
+                print("✓ Anisotropic spacing correctly preserved in NIfTI output")
+                print("✓ Affine matrix correctly encodes voxel dimensions")
+
+                # Verify it's NOT identity
+                is_identity = np.allclose(affine, np.eye(4))
+                if not is_identity:
+                    print("✓ Affine is NOT identity (clinical correctness)")
+                    return True
+                else:
+                    print("✗ Affine is identity despite spacing provided")
+                    return False
+            else:
+                print(f"✗ Spacing mismatch:")
+                print(f"  Expected: {aniso_spacing}")
+                print(f"  Got affine: {affine_diag}")
+                print(f"  Got zooms: {zooms}")
+                return False
+
+    except Exception as e:
+        print(f"\n✗ Anisotropic spacing test failed: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+
 def main():
     """Run all tests"""
     print("\n" + "="*80)
@@ -480,9 +548,9 @@ def main():
     print("\nThis will test all components of the 3D reconstruction system.")
     print("Tests use synthetic data and temporary files in /tmp/autoscan_test/")
     print("\n" + "="*80)
-    
+
     results = {}
-    
+
     # Run tests
     results['imports'] = test_imports()
     results['neural_networks'] = test_neural_networks()
@@ -491,6 +559,7 @@ def main():
     results['visualizer'] = test_visualizer()
     results['pipeline'] = test_full_pipeline()
     results['performance'] = test_performance()
+    results['anisotropic_spacing'] = test_anisotropic_spacing_preservation()
     
     # Summary
     print("\n" + "="*80)

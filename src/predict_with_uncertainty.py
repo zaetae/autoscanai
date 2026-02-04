@@ -1,6 +1,21 @@
 # src/predict_with_uncertainty_maxwell.py
+#
+# DEPRECATION NOTICE (2026-01-26):
+# This module is superseded by uncertainty_utils.py (for app integration)
+# and uncertainty_quantification.py (for advanced uncertainty estimation).
+# Kept for backward compatibility. New code should import from:
+#   - uncertainty_utils.predictive_entropy (for basic entropy)
+#   - uncertainty_quantification.estimate_uncertainty (for full uncertainty)
 
 from __future__ import annotations
+import warnings
+
+warnings.warn(
+    "predict_with_uncertainty is deprecated. Use uncertainty_utils or "
+    "uncertainty_quantification instead.",
+    DeprecationWarning,
+    stacklevel=2
+)
 from pathlib import Path
 from typing import Union, Dict
 
@@ -13,7 +28,7 @@ import torchvision.transforms as T
 from torchvision.models import resnet18
 
 # ------------ Paths & settings ------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 MODELS_DIR = ROOT / "models"
 CKPT_CAL = MODELS_DIR / "autoscanai_resnet18_maxwell_aug_ft_calibrated.pth"
 

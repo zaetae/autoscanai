@@ -30,7 +30,7 @@ from torchvision.datasets import ImageFolder
 from torchvision.models import resnet50
 
 # ----------------- SETTINGS -----------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 
 DATA_MAXWELL = ROOT / "data" / "maxwell_brain_tumor" / "multi_class_dataset"
 MODELS_DIR   = ROOT / "models"

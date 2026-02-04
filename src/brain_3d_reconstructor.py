@@ -16,7 +16,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from pathlib import Path
-from typing import Tuple, Optional, Dict
+from typing import Tuple, Optional, Dict, Any
 from PIL import Image
 import nibabel as nib
 from scipy.ndimage import gaussian_filter, binary_closing, binary_opening
@@ -25,6 +25,18 @@ from skimage.morphology import remove_small_objects, remove_small_holes
 import warnings
 
 warnings.filterwarnings('ignore')
+
+# Try to import advanced localization modules
+try:
+    from localization_integration import (
+        LocalizationConfig,
+        PipelineLocalizer
+    )
+    from stage1_loader import build_resnet50_gray4, load_resnet50_checkpoint
+    from stage2_robustness import RobustBrainMaskExtractor
+    ADVANCED_LOCALIZATION_AVAILABLE = True
+except ImportError:
+    ADVANCED_LOCALIZATION_AVAILABLE = False
 
 
 # ============================================================================
@@ -216,7 +228,7 @@ class Brain3DReconstructor:
     
     def _load_pretrained_weights(self):
         """Load pretrained model weights if they exist"""
-        root = Path("/Users/zeinebturki/AutoScanAI")
+        root = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
         depth_path = root / "models" / "depth_estimator.pth"
         segment_path = root / "models" / "tumor_segmentor.pth"
         
@@ -253,26 +265,159 @@ class Brain3DReconstructor:
         
         return img_array, tensor
     
-    def estimate_depth_map(self, image_tensor: torch.Tensor) -> np.ndarray:
+    def estimate_depth_map(self, image_tensor: torch.Tensor, use_heuristic: bool = True) -> np.ndarray:
         """
-        Estimate depth map from 2D MRI slice using neural network.
-        
+        Estimate depth map from 2D MRI slice.
+
+        By default uses heuristic depth estimation based on brain structure,
+        which produces better results than the untrained neural network.
+
         Args:
             image_tensor: Input tensor (1, 1, H, W)
-            
+            use_heuristic: If True, use structure-based heuristic instead of network
+
         Returns:
             depth_map: Depth values (H, W) in range [0, 1]
         """
+        if use_heuristic:
+            # Use heuristic depth estimation based on brain structure
+            return self._estimate_depth_heuristic(image_tensor)
+
+        # Neural network depth estimation (requires trained weights)
         with torch.no_grad():
             depth = self.depth_net(image_tensor)
-        
+
         depth_map = depth.squeeze().cpu().numpy()
-        
+
         # Apply Gaussian smoothing for better continuity
         depth_map = gaussian_filter(depth_map, sigma=2.0)
-        
+
+        return depth_map
+
+    def _estimate_depth_heuristic(self, image_tensor: torch.Tensor) -> np.ndarray:
+        """
+        Heuristic depth estimation based on brain structure.
+
+        Creates a depth map where:
+        - Brain center (based on intensity centroid) is at depth 0.5
+        - Depth varies smoothly from center to edges (ellipsoidal model)
+        - High-intensity regions (potential tumors) get slight depth bias
+
+        This produces much better 3D reconstruction than untrained network.
+
+        Args:
+            image_tensor: Input tensor (1, 1, H, W)
+
+        Returns:
+            depth_map: Depth values (H, W) in range [0, 1]
+        """
+        # Extract image array
+        img = image_tensor.squeeze().cpu().numpy()
+        H, W = img.shape
+
+        # Normalize to [0, 1]
+        img_min, img_max = img.min(), img.max()
+        if img_max > img_min:
+            img_norm = (img - img_min) / (img_max - img_min)
+        else:
+            img_norm = np.zeros_like(img)
+
+        # Create brain mask using Otsu threshold
+        from skimage.filters import threshold_otsu
+        try:
+            thresh = threshold_otsu(img_norm)
+        except ValueError:
+            thresh = 0.1
+        brain_mask = img_norm > thresh
+
+        # Find brain centroid (intensity-weighted)
+        if brain_mask.any():
+            y_coords, x_coords = np.mgrid[0:H, 0:W]
+            masked_intensity = img_norm * brain_mask
+
+            total_intensity = masked_intensity.sum()
+            if total_intensity > 0:
+                cy = (y_coords * masked_intensity).sum() / total_intensity
+                cx = (x_coords * masked_intensity).sum() / total_intensity
+            else:
+                cy, cx = H / 2, W / 2
+        else:
+            cy, cx = H / 2, W / 2
+
+        # Create ellipsoidal depth model centered on brain
+        # Depth = 0.5 at center, decreases toward edges
+        y_grid, x_grid = np.ogrid[0:H, 0:W]
+
+        # Compute normalized distance from center
+        # Use ellipsoidal model where axial (y) has different scaling than horizontal (x)
+        # This mimics brain's shape (wider than tall in axial view)
+        dy = (y_grid - cy) / (H / 2)
+        dx = (x_grid - cx) / (W / 2)
+
+        # Ellipsoidal distance (brain is roughly ellipsoidal)
+        dist = np.sqrt(dx**2 + (dy * 0.8)**2)  # 0.8 accounts for brain shape
+
+        # Convert distance to depth: center = 0.5, edges = 0 or 1
+        # Use cosine profile for smooth transition
+        depth_map = 0.5 + 0.4 * np.cos(np.clip(dist, 0, 1) * np.pi)
+
+        # Modulate by intensity: brighter regions are slightly "deeper" (more central)
+        # This helps place tumors (often brighter) toward center
+        intensity_bias = 0.1 * (img_norm - 0.5)
+        depth_map = depth_map + intensity_bias
+
+        # Ensure depth is in [0, 1]
+        depth_map = np.clip(depth_map, 0, 1).astype(np.float32)
+
+        # Apply smoothing for continuity
+        depth_map = gaussian_filter(depth_map, sigma=3.0)
+
+        # Final normalization
+        d_min, d_max = depth_map.min(), depth_map.max()
+        if d_max > d_min:
+            depth_map = (depth_map - d_min) / (d_max - d_min)
+
         return depth_map
     
+    def compute_tumor_depth_from_gradcam(
+        self,
+        gradcam_heatmap: np.ndarray,
+        depth_map: np.ndarray,
+        tumor_mask: np.ndarray
+    ) -> float:
+        """
+        Compute optimal tumor depth using GradCAM intensity-weighted centroid.
+
+        Uses the GradCAM heatmap to weight the depth estimation, so the tumor
+        is placed at the depth where the model's attention is strongest.
+
+        Args:
+            gradcam_heatmap: GradCAM heatmap (H, W), values 0-1
+            depth_map: Estimated depth map (H, W), values 0-1
+            tumor_mask: Binary tumor mask (H, W)
+
+        Returns:
+            tumor_depth: Depth value 0-1 where tumor should be centered
+        """
+        if not tumor_mask.any():
+            return 0.5  # Default to center
+
+        # Use GradCAM intensity as weights for depth estimation
+        # This places tumor at depth where model attention is highest
+        masked_cam = gradcam_heatmap * tumor_mask
+        masked_depth = depth_map * tumor_mask
+
+        # Intensity-weighted depth
+        cam_sum = masked_cam.sum()
+        if cam_sum > 0:
+            # Weight depth by CAM intensity within tumor region
+            weighted_depth = (masked_depth * masked_cam).sum() / cam_sum
+        else:
+            # Fallback: simple mean depth within tumor
+            weighted_depth = masked_depth[tumor_mask].mean()
+
+        return float(np.clip(weighted_depth, 0.1, 0.9))
+
     def segment_tumor(self, image_tensor: torch.Tensor, threshold=0.5) -> np.ndarray:
         """
         Segment tumor region using neural network.
@@ -479,9 +624,133 @@ class Brain3DReconstructor:
         final_pixels = int(medsam_mask.sum())
         final_coverage = (final_pixels / (H * W)) * 100
         print(f"  [MedSAM] ✓ Final mask: {final_pixels:,} pixels ({final_coverage:.2f}% coverage)")
-        
+
         return medsam_mask
-    
+
+    def segment_tumor_with_advanced_localization(
+        self,
+        image_array: np.ndarray,
+        image_tensor: torch.Tensor,
+        localization_config: Optional[Dict[str, Any]] = None,
+        output_dir: Optional[Path] = None
+    ) -> Tuple[np.ndarray, Dict[str, Any]]:
+        """
+        Segment tumor using advanced localization pipeline with GradCAM++ and fallback.
+
+        This method provides:
+        1. GradCAM++ based localization (better than plain GradCAM)
+        2. Optional preprocessing enhancement (CLAHE, median filter)
+        3. Automatic fallback segmentation when CAM fails
+        4. Reliability scoring and metadata
+
+        Args:
+            image_array: Original image as numpy array (H, W)
+            image_tensor: Preprocessed tensor (1, 1, H, W)
+            localization_config: Configuration dict with keys:
+                - enable_enhancement: bool (default: False)
+                - clahe_clip_limit: float (default: 2.0)
+                - clahe_tile_grid: tuple (default: (8, 8))
+                - median_kernel: int (default: 0)
+                - fallback_enable: bool (default: True)
+                - fallback_method: str (default: 'otsu_morph')
+                - cam_method: str (default: 'gradcam++')
+            output_dir: Optional directory for debug outputs
+
+        Returns:
+            tumor_mask: 2D binary mask (H, W)
+            metadata: Dict with localization metadata including:
+                - method, reliability, bbox, centroid, area_px
+                - fallback_used, fallback_method
+                - enhancement_applied
+        """
+        if not ADVANCED_LOCALIZATION_AVAILABLE:
+            print("  [WARNING] Advanced localization not available, using default segmentation")
+            return self.segment_tumor(image_tensor), {'method': 'network', 'fallback_used': False}
+
+        # Build config
+        config = LocalizationConfig()
+        if localization_config:
+            # Preprocessing settings
+            config.preprocess_enable_enhancement = localization_config.get('enable_enhancement', False)
+            config.preprocess_clahe_clip_limit = localization_config.get('clahe_clip_limit', 2.0)
+            config.preprocess_clahe_tile_grid = localization_config.get('clahe_tile_grid', (8, 8))
+            config.preprocess_median_kernel = localization_config.get('median_kernel', 0)
+            # Fallback settings
+            config.fallback_enable = localization_config.get('fallback_enable', True)
+            config.fallback_method = localization_config.get('fallback_method', 'otsu_morph')
+            config.fallback_min_reliability_threshold = localization_config.get('fallback_reliability_threshold', 0.3)
+            # CAM settings
+            config.cam_method = localization_config.get('cam_method', 'gradcam++')
+
+        # Load classifier model if not already loaded
+        if not hasattr(self, '_classifier_model') or self._classifier_model is None:
+            print("  [LOCALIZATION] Loading ResNet-50 classifier...")
+            models_dir = Path(__file__).parent.parent / "models"
+            ckpt_path = models_dir / "autoscanai_resnet50_multidomain_aug_ft_calibrated.pth"
+
+            if not ckpt_path.exists():
+                # Try alternate paths
+                for alt_name in ["autoscanai_resnet50_maxwell_aug_ft_calibrated.pth",
+                                "autoscanai_resnet50_kaggle_best.pth"]:
+                    alt_path = models_dir / alt_name
+                    if alt_path.exists():
+                        ckpt_path = alt_path
+                        break
+
+            if not ckpt_path.exists():
+                print(f"  [WARNING] No classifier checkpoint found at {ckpt_path}")
+                print("  [WARNING] Falling back to default segmentation")
+                return self.segment_tumor(image_tensor), {'method': 'network', 'fallback_used': False}
+
+            try:
+                self._classifier_model, _, _, _, _, _ = load_resnet50_checkpoint(
+                    ckpt_path, self.device, "classifier", verbose=False
+                )
+                self._classifier_model.eval()
+                print(f"  [LOCALIZATION] ✓ Loaded classifier from {ckpt_path.name}")
+            except Exception as e:
+                print(f"  [WARNING] Failed to load classifier: {e}")
+                return self.segment_tumor(image_tensor), {'method': 'network', 'fallback_used': False}
+
+        # Create pipeline localizer
+        class_names = ["glioma", "meningioma", "notumor", "pituitary"]
+        localizer = PipelineLocalizer(
+            model=self._classifier_model,
+            class_names=class_names,
+            device=str(self.device),
+            config=config,
+            verbose=True
+        )
+
+        # Convert image to RGB for localization (expects 3-channel)
+        if len(image_array.shape) == 2:
+            # Normalize to [0, 255] uint8
+            if image_array.max() <= 1.0:
+                image_rgb = (image_array * 255).astype(np.uint8)
+            else:
+                image_rgb = image_array.astype(np.uint8)
+            image_rgb = np.stack([image_rgb] * 3, axis=-1)
+        else:
+            image_rgb = image_array
+
+        # Run localization
+        result, tumor_mask, metadata = localizer.run(
+            input_tensor=image_tensor,
+            original_image=image_rgb,
+            output_dir=output_dir,
+            method=config.cam_method
+        )
+
+        # Resize mask to match original image if needed
+        H, W = image_array.shape[:2]
+        if tumor_mask.shape != (H, W):
+            from PIL import Image as PILImage
+            mask_img = PILImage.fromarray((tumor_mask * 255).astype(np.uint8))
+            mask_img = mask_img.resize((W, H), PILImage.NEAREST)
+            tumor_mask = (np.array(mask_img) > 127).astype(bool)
+
+        return tumor_mask, metadata
+
     def reconstruct_3d_volume(
         self,
         slice_2d: np.ndarray,
@@ -541,59 +810,147 @@ class Brain3DReconstructor:
         tumor_mask_2d: np.ndarray,
         depth_map: np.ndarray,
         num_slices: int = 64,
-        tumor_depth_ratio: float = 0.4
+        tumor_depth_ratio: float = 0.4,
+        use_sdf: bool = True,
+        use_perpixel_depth: bool = False,
+        brain_volume: Optional[np.ndarray] = None,
+        enforce_brain_containment: bool = False,
+        brain_iso_threshold: float = 0.3,
+        regularize_tumor: bool = False,
+        regularization_strength: str = "medium",
+        spacing: Optional[Tuple[float, float, float]] = None,
+        slice_index: Optional[int] = None
     ) -> np.ndarray:
         """
         Create 3D tumor mask from 2D segmentation using depth information.
-        
+
+        CHANGE (Phase 1): Added SDF-based extrusion option (default: True).
+        The old Gaussian approach produces axis-aligned ellipsoids regardless
+        of the actual tumor shape. An irregular 2D boundary becomes a smooth
+        3D blob, losing clinically relevant shape features.
+
+        The SDF approach:
+        1. Computes signed distance field from tumor boundary
+        2. Erodes contour based on Z-distance, preserving shape
+        3. Irregular shapes produce irregular 3D volumes
+
+        CHANGE (Phase 2): Added per-pixel depth anchoring option.
+        When use_perpixel_depth=True, each pixel gets its own z-center from
+        the depth map instead of collapsing to a single scalar z0. This makes
+        the 3D tumor follow depth contours (tilt/curvature).
+
+        CHANGE (Phase 2, Commit 2): Added cross-slice regularization and
+        brain containment. When regularize_tumor=True, applies post-processing
+        to reduce slice-to-slice discontinuities. When enforce_brain_containment=True
+        and brain_volume is provided, clips tumor to stay inside brain tissue.
+
         Args:
             tumor_mask_2d: 2D tumor mask (H, W)
             depth_map: Depth map (H_depth, W_depth)
             num_slices: Number of slices in 3D volume
             tumor_depth_ratio: Ratio of volume depth occupied by tumor
-            
+            use_sdf: Use SDF-based extrusion (default: True)
+                    Set to False for legacy Gaussian behavior.
+            use_perpixel_depth: Use per-pixel depth anchoring (default: False)
+                    When True, tumor follows depth map contours.
+            brain_volume: Optional 3D brain volume for deriving brain mask.
+                    Required if enforce_brain_containment=True.
+            enforce_brain_containment: Clip tumor to brain interior (default: False)
+            brain_iso_threshold: Threshold for brain mask derivation (default: 0.3)
+            regularize_tumor: Apply cross-slice regularization (default: False)
+            regularization_strength: Regularization strength: "light", "medium",
+                    or "strong" (default: "medium")
+            spacing: Voxel spacing (sx, sy, sz) in mm. Required for clinically
+                    correct physical extent. If None, uses heuristic with warning.
+            slice_index: Explicit Z-slice index for tumor center. If provided,
+                    overrides depth_map-based estimation. Use this with GradCAM-based
+                    depth estimation for better tumor placement.
+
         Returns:
             tumor_mask_3d: 3D tumor mask (H, W, D)
         """
         H, W = tumor_mask_2d.shape
-        
+
         # Resize depth map to match tumor mask dimensions if needed
         if depth_map.shape != (H, W):
             depth_img = Image.fromarray((depth_map * 255).astype(np.uint8))
             depth_img = depth_img.resize((W, H), Image.BILINEAR)
             depth_map = np.array(depth_img).astype(np.float32) / 255.0
-        
-        mask_3d_float = np.zeros((H, W, num_slices), dtype=np.float32)
-        
+
+        # Handle empty mask
         if not tumor_mask_2d.any():
-            return mask_3d_float.astype(bool)
-        
-        # Calculate tumor center in depth using depth map
-        tumor_depth = float(depth_map[tumor_mask_2d].mean())
-        z0 = tumor_depth * (num_slices - 1)
-        z0 = float(np.clip(z0, 0.0, float(num_slices - 1)))
-        
+            return np.zeros((H, W, num_slices), dtype=bool)
+
+        # Derive brain mask from brain volume if containment is requested
+        brain_mask_3d = None
+        if enforce_brain_containment and brain_volume is not None:
+            if brain_volume.shape == (H, W, num_slices):
+                brain_mask_3d = brain_volume > brain_iso_threshold
+            else:
+                # Try to resize brain volume to match
+                print(f"[Brain3DReconstructor] Warning: brain_volume shape {brain_volume.shape} "
+                      f"doesn't match target ({H}, {W}, {num_slices}), skipping containment")
+
+        # Use SDF-based extrusion if available and enabled
+        if use_sdf:
+            try:
+                from sdf_tumor_extruder import SDFTumorExtruder
+                extruder = SDFTumorExtruder(
+                    max_depth_extent=tumor_depth_ratio,
+                    min_depth_slices=3,
+                    erosion_mode="sdf",
+                    use_perpixel_depth=use_perpixel_depth,
+                    use_regularization=regularize_tumor,
+                    regularization_strength=regularization_strength,
+                    enforce_containment=enforce_brain_containment
+                )
+                return extruder.extrude(
+                    tumor_mask_2d=tumor_mask_2d,
+                    depth_map=depth_map,
+                    num_slices=num_slices,
+                    spacing=spacing,
+                    tumor_depth_ratio=tumor_depth_ratio,
+                    brain_mask_3d=brain_mask_3d,
+                    slice_index=slice_index  # GradCAM-based Z-placement
+                )
+            except ImportError:
+                print("[Brain3DReconstructor] Warning: sdf_tumor_extruder not available, using Gaussian fallback")
+
+        # Legacy Gaussian extrusion (kept for backward compatibility)
+        # FLAW: This produces ellipsoids regardless of actual tumor shape.
+        # The mean depth collapses all spatial information to one scalar,
+        # and the Gaussian profile is applied uniformly to the entire 2D mask.
+        mask_3d_float = np.zeros((H, W, num_slices), dtype=np.float32)
+
+        # Calculate tumor center in depth
+        # Use slice_index if provided (from GradCAM), otherwise use depth map
+        if slice_index is not None:
+            z0 = float(np.clip(slice_index, 0.0, float(num_slices - 1)))
+        else:
+            tumor_depth = float(depth_map[tumor_mask_2d].mean())
+            z0 = tumor_depth * (num_slices - 1)
+            z0 = float(np.clip(z0, 0.0, float(num_slices - 1)))
+
         # Gaussian profile in Z (deterministic)
         # tumor_depth_ratio controls approximate support across Z
         sigma_z = max(1.0, (tumor_depth_ratio * num_slices) / 2.0)
-        
+
         base = tumor_mask_2d.astype(np.float32)
-        
+
         # Create 3D mask with deterministic Gaussian falloff in Z
         for z in range(num_slices):
             # Gaussian weight: w[z] = exp(-((z - z0)^2) / (2*sigma_z^2))
             w = np.exp(-((z - z0) ** 2) / (2.0 * (sigma_z ** 2)))
             mask_3d_float[:, :, z] = base * w
-        
+
         # Smooth the 3D mask (float), then threshold to boolean
         mask_3d_float = gaussian_filter(mask_3d_float, sigma=[1.0, 1.0, 1.5])
         mask_3d = mask_3d_float > 0.3
-        
+
         # Clean up with morphological operations
-        from scipy.ndimage import binary_closing, binary_opening
         mask_3d = binary_closing(mask_3d, iterations=2)
         mask_3d = binary_opening(mask_3d, iterations=1)
-        
+
         return mask_3d
     
     def apply_tumor_to_volume(
@@ -639,36 +996,55 @@ class Brain3DReconstructor:
     def generate_high_quality_mesh(
         self,
         mask_3d: np.ndarray,
-        smoothing_iterations: int = 10
+        smoothing_iterations: int = 10,
+        spacing: Optional[Tuple[float, float, float]] = None
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
         Generate high-quality 3D mesh from binary mask using marching cubes.
-        
+
         Args:
             mask_3d: Binary 3D mask (H, W, D)
             smoothing_iterations: Number of Laplacian smoothing iterations
-            
+            spacing: Voxel spacing (sx, sy, sz) in mm. If provided, vertex
+                    coordinates will be in physical units (mm).
+
         Returns:
-            vertices: Mesh vertices (N, 3)
+            vertices: Mesh vertices (N, 3) in mm if spacing provided, else voxels
             faces: Mesh faces (M, 3)
         """
         if not mask_3d.any():
+            warnings.warn(
+                "[MESH WARNING] Empty mask provided to generate_high_quality_mesh. "
+                "Returning empty mesh.",
+                UserWarning
+            )
             return np.zeros((0, 3)), np.zeros((0, 3))
-        
-        # Apply marching cubes
+
+        # Use spacing if provided, otherwise default to 1.0
+        mesh_spacing = spacing if spacing is not None else (1.0, 1.0, 1.0)
+
+        if spacing is None:
+            warnings.warn(
+                "[MESH WARNING] No spacing provided to generate_high_quality_mesh. "
+                "Using voxel coordinates. For mm-correct mesh, provide spacing.",
+                UserWarning
+            )
+
+        # Apply marching cubes with spacing
         try:
             vertices, faces, normals, values = marching_cubes(
                 mask_3d.astype(np.float32),
                 level=0.5,
+                spacing=mesh_spacing,
                 step_size=1
             )
         except Exception as e:
             print(f"[WARN] Marching cubes failed: {e}")
             return np.zeros((0, 3)), np.zeros((0, 3))
-        
+
         # Apply Laplacian smoothing
         vertices = self._laplacian_smooth(vertices, faces, iterations=smoothing_iterations)
-        
+
         return vertices, faces
     
     def _laplacian_smooth(
@@ -724,26 +1100,45 @@ class Brain3DReconstructor:
         volume: np.ndarray,
         output_path: Path,
         affine: Optional[np.ndarray] = None,
+        spacing: Optional[Tuple[float, float, float]] = None,
         metadata: Optional[Dict] = None
     ):
         """
         Save 3D volume as NIfTI file with optional JSON metadata.
-        
+
         Args:
             volume: 3D volume (H, W, D)
             output_path: Output file path
-            affine: Affine transformation matrix (default: identity)
+            affine: Affine transformation matrix. If None and spacing is provided,
+                    creates diagonal affine from spacing. If both None, uses identity
+                    (with warning - clinical applications should provide affine/spacing).
+            spacing: Voxel spacing (sx, sy, sz) in mm. Used to create affine if
+                     affine is not provided.
             metadata: Optional metadata dict to save as JSON
         """
         if affine is None:
-            affine = np.eye(4, dtype=np.float32)
-        
+            if spacing is not None:
+                # Create diagonal affine from spacing
+                affine = np.diag([spacing[0], spacing[1], spacing[2], 1.0]).astype(np.float32)
+            else:
+                # Fallback to identity with warning
+                affine = np.eye(4, dtype=np.float32)
+                warnings.warn(
+                    "[CLINICAL WARNING] save_nifti() called without affine or spacing. "
+                    "Output NIfTI will have identity affine (1mm isotropic spacing). "
+                    "This may cause incorrect spatial calibration in clinical viewers. "
+                    "For clinical use, always provide affine from source DICOM/NIfTI.",
+                    UserWarning
+                )
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        
+
         img = nib.Nifti1Image(volume.astype(np.float32), affine)
         nib.save(img, str(output_path))
-        
-        print(f"[INFO] Saved NIfTI: {output_path} | Shape: {volume.shape}")
+
+        # Extract spacing from affine for logging
+        voxel_spacing = tuple(np.abs(np.diag(affine)[:3]))
+        print(f"[INFO] Saved NIfTI: {output_path} | Shape: {volume.shape} | Spacing: {voxel_spacing}")
         
         # Save metadata if provided
         if metadata is not None:
@@ -759,16 +1154,28 @@ class Brain3DReconstructor:
         output_dir: Path,
         num_slices: int = 64,
         save_intermediate: bool = True,
-        volume_backend: str = "heuristic",
+        volume_backend: str = "atlas",
         volume_backend_kwargs: Optional[Dict] = None,
         use_medsam: bool = False,
         medsam_segmenter = None,
         bbox_thresh: float = 0.5,
-        bbox_padding: int = 10
+        bbox_padding: int = 10,
+        perpixel_depth: bool = False,
+        regularize_tumor: bool = False,
+        regularization_strength: str = "medium",
+        enforce_containment: bool = False,
+        brain_iso_threshold: float = 0.3,
+        spacing: Optional[Tuple[float, float, float]] = None,
+        # New advanced localization options
+        use_advanced_localization: bool = False,
+        localization_config: Optional[Dict[str, Any]] = None,
+        # GradCAM-based depth estimation
+        use_gradcam_depth: bool = True,
+        gradcam_heatmap: Optional[np.ndarray] = None
     ) -> Dict[str, np.ndarray]:
         """
         Complete reconstruction pipeline from single MRI image.
-        
+
         Args:
             image_path: Path to input MRI image
             output_dir: Directory for output files
@@ -780,9 +1187,18 @@ class Brain3DReconstructor:
             medsam_segmenter: MedSAM segmenter instance (required if use_medsam=True)
             bbox_thresh: Threshold for bbox extraction from initial mask
             bbox_padding: Padding around bbox in pixels
-            
+            spacing: Voxel spacing (sx, sy, sz) in mm. Required for clinically
+                     correct output NIfTI files. If None, identity affine is used
+                     with a warning.
+            use_advanced_localization: Use GradCAM++ pipeline with fallback (default: False)
+            localization_config: Configuration for advanced localization:
+                - enable_enhancement: bool (preprocessing)
+                - clahe_clip_limit: float
+                - fallback_enable: bool
+                - fallback_method: str
+
         Returns:
-            Dictionary containing all reconstructed volumes and masks
+            Dictionary containing all reconstructed volumes and masks, plus 'spacing'
         """
         print("\n" + "="*80)
         print("3D BRAIN AND TUMOR RECONSTRUCTION PIPELINE")
@@ -813,7 +1229,32 @@ class Brain3DReconstructor:
         
         # Step 3: Segment tumor
         print("\n[STEP 3/6] Segmenting tumor region...")
-        if use_medsam and medsam_segmenter is not None:
+        localization_metadata = {}
+        segmentation_source = 'network'
+
+        if use_advanced_localization and ADVANCED_LOCALIZATION_AVAILABLE:
+            print("  [LOCALIZATION] Using advanced GradCAM++ pipeline...")
+            tumor_mask_2d, localization_metadata = self.segment_tumor_with_advanced_localization(
+                image_array=img_array,
+                image_tensor=img_tensor,
+                localization_config=localization_config,
+                output_dir=output_dir
+            )
+            segmentation_source = 'localization_pipeline'
+
+            # Log localization details
+            method = localization_metadata.get('method', 'unknown')
+            fallback_used = localization_metadata.get('fallback_used', False)
+            fallback_method = localization_metadata.get('fallback_method', None)
+            enhancement = localization_metadata.get('enhancement_applied', False)
+            reliability = localization_metadata.get('reliability', 0.0)
+
+            print(f"  [LOCALIZATION] Method: {method}")
+            print(f"  [LOCALIZATION] Enhancement: {'applied' if enhancement else 'disabled'}")
+            print(f"  [LOCALIZATION] Fallback: {fallback_method if fallback_used else 'not used'}")
+            print(f"  [LOCALIZATION] Reliability: {reliability:.3f}")
+
+        elif use_medsam and medsam_segmenter is not None:
             print("  [MedSAM] Using MedSAM for refined segmentation...")
             tumor_mask_2d = self.segment_tumor_with_medsam(
                 image_array=img_array,
@@ -822,9 +1263,10 @@ class Brain3DReconstructor:
                 bbox_thresh=bbox_thresh,
                 bbox_padding=bbox_padding
             )
+            segmentation_source = 'medsam'
         else:
             tumor_mask_2d_network = self.segment_tumor(img_tensor)
-            
+
             # Resize tumor mask to match original image dimensions
             if tumor_mask_2d_network.shape != img_array.shape:
                 tumor_img = Image.fromarray((tumor_mask_2d_network * 255).astype(np.uint8))
@@ -832,18 +1274,75 @@ class Brain3DReconstructor:
                 tumor_mask_2d = (np.array(tumor_img) > 127).astype(bool)
             else:
                 tumor_mask_2d = tumor_mask_2d_network
-        
+            segmentation_source = 'network'
+
         tumor_pixels = int(tumor_mask_2d.sum())
         print(f"  ✓ Tumor segmented: {tumor_pixels} pixels")
-        
+        print(f"  ✓ Segmentation source: {segmentation_source}")
+
+        # Compute optimal tumor slice index using GradCAM if available
+        tumor_slice_index = None
+        if use_gradcam_depth and tumor_mask_2d.any():
+            # Try to get GradCAM heatmap
+            cam_heatmap = gradcam_heatmap  # May be passed as parameter
+
+            # If not passed, try to get from localization metadata
+            if cam_heatmap is None and 'heatmap' in localization_metadata:
+                cam_heatmap = localization_metadata.get('heatmap')
+
+            # If we have a heatmap, use it for depth estimation
+            if cam_heatmap is not None:
+                # Resize heatmap to match tumor mask if needed
+                if cam_heatmap.shape != tumor_mask_2d.shape:
+                    from skimage.transform import resize as sk_resize
+                    cam_heatmap = sk_resize(
+                        cam_heatmap, tumor_mask_2d.shape,
+                        order=1, preserve_range=True
+                    )
+
+                # Compute GradCAM-weighted depth
+                tumor_depth_frac = self.compute_tumor_depth_from_gradcam(
+                    cam_heatmap, depth_map, tumor_mask_2d
+                )
+                tumor_slice_index = int(tumor_depth_frac * (num_slices - 1))
+                print(f"  ✓ GradCAM depth estimate: slice {tumor_slice_index}/{num_slices} "
+                      f"(depth={tumor_depth_frac:.3f})")
+            else:
+                print("  ℹ GradCAM heatmap not available, using depth map for Z-placement")
+
         # Step 4: Reconstruct 3D brain volume
         print("\n[STEP 4/6] Reconstructing 3D brain volume...")
-        brain_volume = volume_generator.generate(img_array, depth_map, num_slices)
+        brain_volume = volume_generator.generate(
+            img_array, depth_map, num_slices,
+            target_spacing=spacing
+        )
         print(f"  ✓ Brain volume: {brain_volume.shape}")
         
         # Step 5: Create 3D tumor mask
         print("\n[STEP 5/6] Creating 3D tumor mask...")
-        tumor_mask_3d = self.extrude_tumor_mask_3d(tumor_mask_2d, depth_map, num_slices)
+
+        # Build extrusion kwargs - include slice_index if computed from GradCAM
+        extrude_kwargs = dict(
+            use_perpixel_depth=perpixel_depth,
+            brain_volume=brain_volume if enforce_containment else None,
+            enforce_brain_containment=enforce_containment,
+            brain_iso_threshold=brain_iso_threshold,
+            regularize_tumor=regularize_tumor,
+            regularization_strength=regularization_strength,
+            spacing=spacing
+        )
+
+        # If we computed GradCAM-based slice index, use it for better Z-placement
+        if tumor_slice_index is not None:
+            extrude_kwargs['slice_index'] = tumor_slice_index
+            print(f"  ✓ Using GradCAM-based Z-placement at slice {tumor_slice_index}")
+
+        tumor_mask_3d = self.extrude_tumor_mask_3d(
+            tumor_mask_2d,
+            depth_map,
+            num_slices,
+            **extrude_kwargs
+        )
         tumor_voxels = int(tumor_mask_3d.sum())
         print(f"  ✓ Tumor mask 3D: {tumor_voxels} voxels")
         
@@ -877,15 +1376,17 @@ class Brain3DReconstructor:
                           "DO NOT use for clinical diagnosis or treatment decisions."
             }
         
-        # Save volumes
+        # Save volumes with correct spatial metadata
         self.save_nifti(
             brain_with_tumor,
             output_dir / f"{stem}_brain_3d.nii.gz",
+            spacing=spacing,
             metadata=metadata
         )
         self.save_nifti(
             tumor_mask_3d.astype(np.uint8),
-            output_dir / f"{stem}_tumor_mask_3d.nii.gz"
+            output_dir / f"{stem}_tumor_mask_3d.nii.gz",
+            spacing=spacing
         )
         
         if save_intermediate:
@@ -913,7 +1414,10 @@ class Brain3DReconstructor:
             'tumor_mask_3d': tumor_mask_3d,
             'tumor_mask_2d': tumor_mask_2d,
             'depth_map': depth_map,
-            'original_image': img_array
+            'original_image': img_array,
+            'spacing': spacing,
+            'segmentation_source': segmentation_source,
+            'localization_metadata': localization_metadata
         }
 
 
@@ -935,7 +1439,7 @@ def main():
     parser.add_argument(
         "--output_dir",
         type=str,
-        default="/Users/zeinebturki/AutoScanAI/data/mri_3d_advanced",
+        default="/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/mri_3d_advanced",
         help="Output directory for reconstructed volumes"
     )
     parser.add_argument(

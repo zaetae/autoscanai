@@ -1,6 +1,6 @@
 {
   "tag": "abouali_motion_resnet50",
-  "data_root": "/Users/zeinebturki/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Patient Motion Artifact Dataset",
+  "data_root": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Patient Motion Artifact Dataset",
   "metrics": {
     "accuracy": 0.5384615384615384,
     "ece": 0.20369493961334229,

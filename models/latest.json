@@ -1,4 +1,4 @@
 {
-  "best": "/Users/zeinebturki/AutoScanAI/models/autoscanai_resnet18_best.pth",
-  "last": "/Users/zeinebturki/AutoScanAI/models/autoscanai_resnet18_last.pth"
+  "best": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/models/autoscanai_resnet18_best.pth",
+  "last": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/models/autoscanai_resnet18_last.pth"
 }

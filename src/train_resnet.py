@@ -13,6 +13,13 @@ import torchvision.transforms as T
 from torchvision.transforms import InterpolationMode
 from torchvision.datasets import ImageFolder
 from torchvision.models import resnet18
+
+# Metrics logging
+try:
+    from metrics_logger import MetricsLogger, create_run_name
+    HAS_METRICS_LOGGER = True
+except ImportError:
+    HAS_METRICS_LOGGER = False
 class RandomGaussianNoise:
     def __init__(self, p=0.5, std=0.05):
         self.p = p
@@ -116,6 +123,23 @@ best_val = float("inf")
 best_path = MODELS_DIR / "autoscanai_resnet18_best.pth"
 no_improve = 0
 
+# Initialize metrics logger
+metrics_logger = None
+if HAS_METRICS_LOGGER:
+    run_name = create_run_name(backbone='resnet18', prefix='base')
+    metrics_logger = MetricsLogger(run_name=run_name)
+    metrics_logger.set_config({
+        'backbone': 'resnet18',
+        'img_size': IMG_SIZE,
+        'batch_size': BATCH_TRAIN,
+        'epochs': EPOCHS,
+        'lr': LR,
+        'weight_decay': WEIGHT_DEC,
+        'patience': PATIENCE,
+        'seed': SEED,
+    })
+    print(f"Logging metrics to: {metrics_logger.csv_file}")
+
 for epoch in range(1, EPOCHS + 1):
     model.train()
     epoch_loss = 0.0
@@ -138,8 +162,21 @@ for epoch in range(1, EPOCHS + 1):
 
     val_loss, val_acc = evaluate(test_loader)
     train_loss = epoch_loss / len(train_ds)
+    current_lr = scheduler.get_last_lr()[0] if hasattr(scheduler, 'get_last_lr') else LR
 
     print(f"\nEpoch {epoch}: train_loss={train_loss:.4f} | val_loss={val_loss:.4f} | val_acc={val_acc*100:.2f}%")
+
+    # Log metrics to CSV
+    if metrics_logger is not None:
+        # Note: train_acc not computed in basic loop, use placeholder
+        metrics_logger.log_epoch(
+            epoch=epoch,
+            train_loss=train_loss,
+            val_loss=val_loss,
+            train_acc=0.0,  # Not computed in this script
+            val_acc=val_acc,
+            lr=current_lr,
+        )
 
     # Early stopping
     if val_loss < best_val:
@@ -172,4 +209,10 @@ torch.save({
     "epoch": epoch,
 }, final_path)
 print(f"Saved final to {final_path}")
+
+# Finalize metrics logging
+if metrics_logger is not None:
+    metrics_logger.finalize(best_metrics={'best_val_loss': best_val})
+    print(f"Metrics saved to: {metrics_logger.csv_file}")
+
 print("Done.")

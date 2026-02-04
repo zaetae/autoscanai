@@ -1,4 +1,4 @@
-# /Users/zeinebturki/AutoScanAI/src/test_crossdomain.py
+# /data/users/zaineb/projects/AutoScanAI2/AutoScanAI/src/test_crossdomain.py
 import matplotlib.pyplot as plt
 import numpy as np
 

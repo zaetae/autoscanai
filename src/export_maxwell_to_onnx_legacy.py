@@ -3,7 +3,7 @@ from torch import nn
 from torchvision.models import resnet18
 from pathlib import Path
 
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 MODELS_DIR = ROOT / "models"
 
 CKPT = MODELS_DIR / "autoscanai_resnet18_maxwell_aug_ft_calibrated.pth"

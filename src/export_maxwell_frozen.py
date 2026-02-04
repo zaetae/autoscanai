@@ -3,7 +3,7 @@ import torch
 from pathlib import Path
 from maxwell_export_model import MaxwellExportModel
 
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 MODELS = ROOT / "models"
 
 CKPT = MODELS / "autoscanai_resnet18_maxwell_aug_ft_calibrated.pth"

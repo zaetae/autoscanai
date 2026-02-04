@@ -1,6 +1,6 @@
 {
   "tag": "abouali_noisy_resnet50",
-  "data_root": "/Users/zeinebturki/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Noisy Dataset",
+  "data_root": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Noisy Dataset",
   "metrics": {
     "accuracy": 0.8491353607632678,
     "ece": 0.02809448167681694,

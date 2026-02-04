@@ -18,7 +18,7 @@ from sklearn.metrics import (
 
 import matplotlib.pyplot as plt
 
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 DATA_MAXWELL = ROOT / "data" / "maxwell_brain_tumor" / "multi_class_dataset"
 SPLIT_PATH   = ROOT / "data" / "splits" / "maxwell_splits.json"
 CKPT_PATH    = ROOT / "models" / "autoscanai_resnet18_best.pth"

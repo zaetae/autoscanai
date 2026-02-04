@@ -7,12 +7,12 @@ Usage examples:
 
   # 1) Abouali "Original" dataset
   python src/eval_resnet50_crossdomain.py \
-    --data_root "/Users/zeinebturki/AutoScanAI/data/abouali_brain_tumor/Original Datasets/Original Dataset" \
+    --data_root "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/abouali_brain_tumor/Original Datasets/Original Dataset" \
     --tag "abouali_original"
 
   # 2) Abouali blurred dataset
   python src/eval_resnet50_crossdomain.py \
-    --data_root "/Users/zeinebturki/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Blurred Dataset" \
+    --data_root "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/abouali_brain_tumor/Challenging Datasets/Challenging Datasets/Blurred Dataset" \
     --tag "abouali_blurred"
 
   # 3) Abouali noisy dataset
@@ -40,13 +40,12 @@ from torchvision.models import resnet50
 from calibration_utils import compute_ece
 
 # ---------- Paths ----------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 MODELS_DIR = ROOT / "models"
 RESULTS_DIR = ROOT / "results" / "crossdomain"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-CKPT_MAXWELL50_CAL = MODELS_DIR / "autoscanai_resnet50_maxwell_aug_ft_calibrated.pth"
-
+CKPT_MAXWELL50_CAL = MODELS_DIR / "autoscanai_resnet50_multidomain_aug_ft_calibrated.pth"
 IMG_SIZE = 224
 BATCH = 64
 

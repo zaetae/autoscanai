@@ -19,7 +19,7 @@ from motion_utils import detect_and_correct_motion
 
 
 # --------------- PATHS & SETTINGS ---------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 
 DATA_MOTION = ROOT / "data" / "abouali_brain_tumor" / \
     "Challenging Datasets" / "Challenging Datasets" / \

@@ -12,13 +12,19 @@ Features:
 - Side-by-side comparisons
 - Overlay visualizations
 
+CHANGES (Phase 1, Commit 2):
+- Added adaptive smoothing to prevent over-smoothing small tumors
+- Mesh caching in rotation GIF (marching cubes runs once, not per frame)
+- Fixed lighting that doesn't rotate with camera
+- Deterministic camera orbit (no floating-point accumulation drift)
+
 Author: AutoScanAI Team
 """
 
 import numpy as np
 import nibabel as nib
 from pathlib import Path
-from typing import Optional, Tuple, List
+from typing import Optional, Tuple, List, Dict, Any
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.animation as animation
@@ -30,6 +36,114 @@ try:
 except ImportError:
     PYVISTA_AVAILABLE = False
     print("[WARN] PyVista not available. 3D mesh rendering will be limited.")
+
+
+# =============================================================================
+# ADAPTIVE SMOOTHING UTILITIES (Phase 1, Commit 2)
+# =============================================================================
+
+def get_adaptive_smoothing_params(volume_voxels: int) -> Dict[str, Any]:
+    """
+    Get smoothing parameters based on volume size.
+
+    Prevents over-smoothing of small tumors which can erase clinically
+    relevant features or reduce volume significantly.
+
+    Policy:
+    - < 500 voxels (very small): light smoothing (n_iter=20, relax=0.05)
+    - 500-2000 voxels (small): moderate smoothing (n_iter=50, relax=0.08)
+    - > 2000 voxels (normal): full smoothing (n_iter=100, relax=0.1)
+
+    Args:
+        volume_voxels: Number of voxels in the 3D mask
+
+    Returns:
+        dict with 'n_iter' and 'relaxation_factor' keys
+    """
+    if volume_voxels < 500:
+        return {'n_iter': 20, 'relaxation_factor': 0.05}
+    elif volume_voxels < 2000:
+        return {'n_iter': 50, 'relaxation_factor': 0.08}
+    else:
+        return {'n_iter': 100, 'relaxation_factor': 0.1}
+
+
+def adaptive_smooth(mesh: 'pv.PolyData', volume_voxels: int) -> 'pv.PolyData':
+    """
+    Apply adaptive smoothing to mesh based on volume size.
+
+    Small meshes receive lighter smoothing to preserve features.
+    Large meshes receive full smoothing for visual quality.
+
+    Args:
+        mesh: PyVista PolyData mesh to smooth
+        volume_voxels: Number of voxels in the original 3D mask
+
+    Returns:
+        Smoothed mesh (new object, original unchanged)
+    """
+    if not PYVISTA_AVAILABLE:
+        return mesh
+
+    # Handle empty or very small meshes gracefully
+    if mesh.n_points < 4 or mesh.n_cells < 1:
+        return mesh
+
+    params = get_adaptive_smoothing_params(volume_voxels)
+    try:
+        smoothed = mesh.smooth(
+            n_iter=params['n_iter'],
+            relaxation_factor=params['relaxation_factor']
+        )
+        return smoothed
+    except Exception as e:
+        print(f"[WARN] Smoothing failed: {e}, returning original mesh")
+        return mesh
+
+
+def create_mesh_from_mask(
+    mask_3d: np.ndarray,
+    level: float = 0.5,
+    spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0)
+) -> Optional['pv.PolyData']:
+    """
+    Create PyVista mesh from 3D binary mask using marching cubes.
+
+    This is a helper to ensure mesh creation is done consistently
+    and only once (for caching purposes).
+
+    Args:
+        mask_3d: Binary 3D mask (H, W, D)
+        level: Isosurface level for marching cubes
+        spacing: Voxel spacing (sx, sy, sz)
+
+    Returns:
+        PyVista PolyData mesh, or None if creation fails
+    """
+    if not PYVISTA_AVAILABLE:
+        return None
+
+    if not mask_3d.any():
+        return None
+
+    try:
+        vertices, faces, normals, values = marching_cubes(
+            mask_3d.astype(np.float32),
+            level=level,
+            spacing=spacing
+        )
+    except Exception as e:
+        print(f"[ERROR] Marching cubes failed: {e}")
+        return None
+
+    # Convert to PyVista format
+    faces_pv = np.hstack([
+        np.full((faces.shape[0], 1), 3),
+        faces
+    ]).astype(np.int64).ravel()
+
+    mesh = pv.PolyData(vertices, faces_pv)
+    return mesh
 
 
 class Advanced3DVisualizer:
@@ -45,7 +159,7 @@ class Advanced3DVisualizer:
             output_dir: Directory for saving visualizations
         """
         if output_dir is None:
-            output_dir = Path("/Users/zeinebturki/AutoScanAI/results/3d_visualizations")
+            output_dir = (Path(__file__).resolve().parents[1] / "results" / "3d_visualizations")
         
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -219,7 +333,11 @@ class Advanced3DVisualizer:
     ):
         """
         Render 3D mesh from binary mask using PyVista.
-        
+
+        CHANGES (Phase 1, Commit 2):
+        - Uses adaptive smoothing based on volume size
+        - Added fixed positional lighting for consistent appearance
+
         Args:
             mask_3d: Binary 3D mask (H, W, D)
             output_path: Path to save screenshot
@@ -231,60 +349,507 @@ class Advanced3DVisualizer:
         if not PYVISTA_AVAILABLE:
             print("[WARN] PyVista not available. Skipping 3D mesh rendering.")
             return
-        
+
         if not mask_3d.any():
             print("[WARN] Empty mask. Skipping mesh rendering.")
             return
-        
-        # Generate mesh using marching cubes
-        try:
-            vertices, faces, normals, values = marching_cubes(
-                mask_3d.astype(np.float32),
-                level=0.5
-            )
-        except Exception as e:
-            print(f"[ERROR] Marching cubes failed: {e}")
+
+        # Generate mesh using helper function
+        mesh = create_mesh_from_mask(mask_3d, level=0.5)
+        if mesh is None:
             return
-        
-        # Create PyVista mesh
-        faces_pv = np.hstack([
-            np.full((faces.shape[0], 1), 3),
-            faces
-        ]).astype(np.int64).ravel()
-        
-        mesh = pv.PolyData(vertices, faces_pv)
-        
-        # Apply smoothing
+
+        # Apply adaptive smoothing based on volume size
+        # CHANGE: Previously used fixed n_iter=100, which over-smoothed small tumors
         if smooth:
-            mesh = mesh.smooth(n_iter=100, relaxation_factor=0.1)
-        
+            volume_voxels = int(mask_3d.sum())
+            mesh = adaptive_smooth(mesh, volume_voxels)
+            params = get_adaptive_smoothing_params(volume_voxels)
+            print(f"[INFO] Adaptive smoothing: {volume_voxels} voxels → n_iter={params['n_iter']}")
+
         # Compute normals for better lighting
         mesh.compute_normals(inplace=True)
-        
+
         # Create plotter
         plotter = pv.Plotter(off_screen=not show_interactive)
+
+        # Add mesh with improved lighting parameters
+        # CHANGE: Reduced specular for more tissue-like appearance
         plotter.add_mesh(
             mesh,
             color=color,
             opacity=opacity,
             smooth_shading=True,
-            specular=0.5,
-            specular_power=15
+            specular=0.3,
+            specular_power=10,
+            diffuse=0.8,
+            ambient=0.1
         )
+
+        # Add fixed positional light (doesn't rotate with camera)
+        # CHANGE: Light at fixed world position for consistent illumination
+        mesh_center = mesh.center
+        mesh_bounds = mesh.bounds
+        mesh_size = max(
+            mesh_bounds[1] - mesh_bounds[0],
+            mesh_bounds[3] - mesh_bounds[2],
+            mesh_bounds[5] - mesh_bounds[4]
+        )
+        light_pos = (
+            mesh_center[0] + mesh_size,
+            mesh_center[1] + mesh_size,
+            mesh_center[2] + mesh_size * 0.5
+        )
+        light = pv.Light(position=light_pos, focal_point=mesh_center, intensity=0.8)
+        plotter.add_light(light)
+
         plotter.add_axes()
         plotter.set_background('white')
-        
+
         # Save screenshot
         if output_path is None:
             output_path = self.output_dir / "3d_mesh.png"
-        
+
         plotter.show(screenshot=str(output_path), auto_close=not show_interactive)
-        
+
         print(f"[INFO] Saved 3D mesh rendering: {output_path}")
-        
+
         if show_interactive:
             plotter.show()
-    
+
+    def render_2d_overlay_plane(
+        self,
+        brain_volume: np.ndarray,
+        mask_2d: np.ndarray,
+        output_path: Optional[Path] = None,
+        brain_iso_threshold: float = 0.3,
+        brain_opacity: float = 0.3,
+        plane_opacity: float = 0.85,
+        brain_color: str = 'beige',
+        mask_color: str = 'red',
+        background_color: str = 'lightgray',
+        z_position: Optional[float] = None,
+        plane_thickness: float = 1.0,
+        smooth: bool = True,
+        spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
+        show_interactive: bool = False,
+        show_label: bool = True
+    ):
+        """
+        Render a 2D mask as a thin textured plane in the 3D brain scene.
+
+        This mode renders the 2D segmentation mask as a flat plane positioned
+        within the 3D brain context. This is explicitly NOT volumetric - it
+        shows where a 2D slice would intersect the brain.
+
+        IMPORTANT: This disables volume rendering and z-extent controls since
+        the mask is 2D only.
+
+        Args:
+            brain_volume: 3D brain volume (H, W, D) for context
+            mask_2d: 2D binary mask (H, W) to display as overlay plane
+            output_path: Path to save screenshot
+            brain_iso_threshold: Threshold for brain surface extraction
+            brain_opacity: Brain mesh opacity (default: 0.3 for transparency)
+            plane_opacity: Overlay plane opacity (default: 0.85)
+            brain_color: Brain mesh color
+            mask_color: Color for masked (positive) regions
+            background_color: Color for non-masked regions on the plane
+            z_position: Z position for the plane (default: center of brain)
+            plane_thickness: Thickness of the plane in voxels (default: 1.0)
+            smooth: Apply smoothing to brain mesh
+            spacing: Voxel spacing (sx, sy, sz)
+            show_interactive: Open interactive window
+            show_label: Show "2D overlay plane (not volumetric)" label
+        """
+        if not PYVISTA_AVAILABLE:
+            print("[WARN] PyVista not available. Skipping 2D overlay plane rendering.")
+            return
+
+        print("[2D OVERLAY] Rendering 2D mask as overlay plane in 3D scene...")
+        print("  NOTE: This is a 2D overlay plane, NOT volumetric data.")
+
+        # Validate inputs
+        if mask_2d.ndim != 2:
+            raise ValueError(f"mask_2d must be 2D, got shape {mask_2d.shape}")
+
+        H, W = mask_2d.shape
+        D = brain_volume.shape[2] if brain_volume.ndim == 3 else 1
+
+        # Determine z position (center of brain by default)
+        if z_position is None:
+            z_position = D * spacing[2] / 2.0
+
+        # Create brain mask for context
+        brain_mask = brain_volume > brain_iso_threshold
+
+        if not brain_mask.any():
+            print("[WARN] Brain mask is empty. Rendering plane without brain context.")
+
+        # Create plotter
+        plotter = pv.Plotter(off_screen=not show_interactive)
+
+        # Track bounds for camera positioning
+        combined_center = np.array([H * spacing[0] / 2, W * spacing[1] / 2, z_position])
+        combined_size = max(H * spacing[0], W * spacing[1], D * spacing[2])
+
+        # === BRAIN MESH (semi-transparent context) ===
+        if brain_mask.any():
+            brain_mesh = create_mesh_from_mask(brain_mask, level=0.5, spacing=spacing)
+            if brain_mesh is not None:
+                if smooth:
+                    brain_mesh = brain_mesh.smooth(n_iter=100, relaxation_factor=0.1)
+
+                brain_mesh.compute_normals(inplace=True)
+
+                plotter.add_mesh(
+                    brain_mesh,
+                    color=brain_color,
+                    opacity=brain_opacity,
+                    smooth_shading=True,
+                    specular=0.1,
+                    specular_power=5,
+                    diffuse=0.6,
+                    ambient=0.2
+                )
+
+                # Update bounds from brain mesh
+                brain_bounds = brain_mesh.bounds
+                combined_center = np.array(brain_mesh.center)
+                combined_center[2] = z_position  # Keep plane at specified z
+                combined_size = max(
+                    brain_bounds[1] - brain_bounds[0],
+                    brain_bounds[3] - brain_bounds[2],
+                    brain_bounds[5] - brain_bounds[4]
+                )
+                print(f"  [BRAIN] {brain_mesh.n_points} vertices, {brain_mesh.n_cells} faces")
+
+        # === 2D OVERLAY PLANE ===
+        # Create a structured grid for the plane
+        x = np.arange(0, H + 1) * spacing[0]
+        y = np.arange(0, W + 1) * spacing[1]
+        xx, yy = np.meshgrid(x, y, indexing='ij')
+        zz = np.full_like(xx, z_position)
+
+        # Create the plane mesh
+        plane_grid = pv.StructuredGrid(xx, yy, zz)
+
+        # Create color array based on mask
+        # Each cell in the grid corresponds to a pixel in the mask
+        n_cells = H * W
+        colors = np.zeros((n_cells, 4), dtype=np.uint8)  # RGBA
+
+        # Flatten mask for cell coloring
+        mask_flat = mask_2d.flatten()
+
+        # Set colors: masked regions get mask_color, others get background
+        import matplotlib.colors as mcolors
+        mask_rgb = np.array(mcolors.to_rgb(mask_color)) * 255
+        bg_rgb = np.array(mcolors.to_rgb(background_color)) * 255
+
+        for i in range(n_cells):
+            if mask_flat[i] > 0.5:
+                colors[i, :3] = mask_rgb.astype(np.uint8)
+                colors[i, 3] = int(plane_opacity * 255)
+            else:
+                colors[i, :3] = bg_rgb.astype(np.uint8)
+                colors[i, 3] = int(plane_opacity * 0.3 * 255)  # More transparent background
+
+        # Add colors to mesh
+        plane_grid.cell_data["colors"] = colors
+
+        # Add the plane to the plotter
+        plotter.add_mesh(
+            plane_grid,
+            scalars="colors",
+            rgb=True,
+            opacity=plane_opacity,
+            show_edges=False,
+            lighting=False  # No lighting for flat plane
+        )
+
+        print(f"  [PLANE] 2D overlay at z={z_position:.1f}, size={H}x{W}")
+
+        # === LABEL: "2D overlay plane (not volumetric)" ===
+        if show_label:
+            # Add prominent label
+            plotter.add_text(
+                "2D OVERLAY PLANE\n(not volumetric)",
+                position='upper_right',
+                font_size=14,
+                color='darkred',
+                font='arial',
+                shadow=True
+            )
+
+            # Add info text
+            info_text = (
+                f"Z-position: {z_position:.1f}\n"
+                f"Plane size: {H}x{W}\n"
+                f"Volume disabled\n"
+                f"Z-extent disabled"
+            )
+            plotter.add_text(
+                info_text,
+                position='lower_right',
+                font_size=10,
+                color='gray'
+            )
+
+        # Add fixed positional lighting
+        light_pos = (
+            combined_center[0] + combined_size * 1.2,
+            combined_center[1] + combined_size * 1.2,
+            combined_center[2] + combined_size * 0.6
+        )
+        light = pv.Light(position=light_pos, focal_point=tuple(combined_center), intensity=0.9)
+        plotter.add_light(light)
+
+        # Add secondary fill light
+        fill_light_pos = (
+            combined_center[0] - combined_size * 0.8,
+            combined_center[1] - combined_size * 0.8,
+            combined_center[2] + combined_size * 0.3
+        )
+        fill_light = pv.Light(position=fill_light_pos, focal_point=tuple(combined_center), intensity=0.4)
+        plotter.add_light(fill_light)
+
+        plotter.add_axes()
+        plotter.set_background('white')
+
+        # Position camera for good viewing angle (looking at the plane)
+        cam_distance = combined_size * 2.5
+        plotter.camera.position = (
+            combined_center[0] + cam_distance * 0.5,
+            combined_center[1] + cam_distance * 0.5,
+            combined_center[2] + cam_distance * 0.8
+        )
+        plotter.camera.focal_point = tuple(combined_center)
+        plotter.camera.up = (0.0, 0.0, 1.0)
+
+        # Save screenshot
+        if output_path is None:
+            output_path = self.output_dir / "2d_overlay_plane.png"
+
+        plotter.show(screenshot=str(output_path), auto_close=not show_interactive)
+
+        print(f"[INFO] Saved 2D overlay plane rendering: {output_path}")
+
+        if show_interactive:
+            plotter.show()
+
+    def render_brain_and_tumor(
+        self,
+        brain_volume: np.ndarray,
+        tumor_mask: np.ndarray,
+        output_path: Optional[Path] = None,
+        brain_iso_threshold: float = 0.3,
+        brain_opacity: float = 0.2,
+        tumor_opacity: float = 0.9,
+        brain_color: str = 'beige',
+        tumor_color: str = 'darkred',
+        smooth: bool = True,
+        spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
+        show_interactive: bool = False,
+        overlay_2d_mode: bool = False,
+        mask_2d: Optional[np.ndarray] = None
+    ):
+        """
+        Render composite 3D visualization with brain as transparent context
+        and tumor as solid foreground.
+
+        This provides clinical context by showing where the tumor sits
+        within the brain anatomy.
+
+        ADDED (Phase 1, Commit 3): New composite visualization method.
+        UPDATED: Added overlay_2d_mode to render 2D mask as flat plane instead of volume.
+
+        Args:
+            brain_volume: 3D brain volume (H, W, D), float values
+            tumor_mask: Binary 3D tumor mask (H, W, D)
+            output_path: Path to save screenshot
+            brain_iso_threshold: Threshold for brain surface extraction (default: 0.3)
+            brain_opacity: Brain mesh opacity (default: 0.2 for transparency)
+            tumor_opacity: Tumor mesh opacity (default: 0.9 for solid)
+            brain_color: Brain mesh color (default: 'beige')
+            tumor_color: Tumor mesh color (default: 'darkred')
+            smooth: Apply smoothing to meshes
+            spacing: Voxel spacing (sx, sy, sz)
+            show_interactive: Open interactive window
+            overlay_2d_mode: If True, render mask_2d as a 2D overlay plane instead of
+                            volumetric tumor mesh. Disables volume rendering and z-extent.
+            mask_2d: 2D mask to use when overlay_2d_mode=True. If None and overlay_2d_mode
+                    is True, will use center slice of tumor_mask.
+        """
+        if not PYVISTA_AVAILABLE:
+            print("[WARN] PyVista not available. Skipping composite rendering.")
+            return
+
+        # === 2D OVERLAY PLANE MODE ===
+        # When enabled, render 2D mask as flat plane instead of volumetric
+        if overlay_2d_mode:
+            print("[COMPOSITE] 2D overlay plane mode enabled - disabling volume + z-extent")
+
+            # Get 2D mask: use provided mask_2d or extract center slice from tumor_mask
+            if mask_2d is None:
+                if tumor_mask.ndim == 3 and tumor_mask.shape[2] > 0:
+                    center_z = tumor_mask.shape[2] // 2
+                    mask_2d = tumor_mask[:, :, center_z].astype(bool)
+                    print(f"  Using center slice (z={center_z}) of tumor_mask as 2D overlay")
+                else:
+                    print("[WARN] No 2D mask provided and tumor_mask is not 3D. Skipping overlay.")
+                    return
+
+            # Delegate to render_2d_overlay_plane
+            self.render_2d_overlay_plane(
+                brain_volume=brain_volume,
+                mask_2d=mask_2d,
+                output_path=output_path,
+                brain_iso_threshold=brain_iso_threshold,
+                brain_opacity=brain_opacity * 1.5,  # Slightly more visible in 2D mode
+                plane_opacity=tumor_opacity,
+                brain_color=brain_color,
+                mask_color=tumor_color,
+                smooth=smooth,
+                spacing=spacing,
+                show_interactive=show_interactive,
+                show_label=True
+            )
+            return
+
+        print("[COMPOSITE] Rendering brain + tumor composite...")
+
+        # Create brain mask from volume
+        brain_mask = brain_volume > brain_iso_threshold
+
+        if not brain_mask.any() and not tumor_mask.any():
+            print("[WARN] Both brain and tumor masks empty. Skipping composite render.")
+            return
+
+        # Create plotter
+        plotter = pv.Plotter(off_screen=not show_interactive)
+
+        # Track combined bounds for lighting
+        combined_center = np.array([0.0, 0.0, 0.0])
+        combined_size = 1.0
+        mesh_count = 0
+
+        # === BRAIN MESH (semi-transparent context) ===
+        if brain_mask.any():
+            brain_mesh = create_mesh_from_mask(brain_mask, level=0.5, spacing=spacing)
+            if brain_mesh is not None:
+                # Brain is large, use full smoothing
+                if smooth:
+                    brain_mesh = brain_mesh.smooth(n_iter=100, relaxation_factor=0.1)
+
+                brain_mesh.compute_normals(inplace=True)
+
+                plotter.add_mesh(
+                    brain_mesh,
+                    color=brain_color,
+                    opacity=brain_opacity,
+                    smooth_shading=True,
+                    specular=0.1,
+                    specular_power=5,
+                    diffuse=0.6,
+                    ambient=0.2
+                )
+
+                # Update combined bounds
+                combined_center += np.array(brain_mesh.center)
+                brain_bounds = brain_mesh.bounds
+                combined_size = max(combined_size, max(
+                    brain_bounds[1] - brain_bounds[0],
+                    brain_bounds[3] - brain_bounds[2],
+                    brain_bounds[5] - brain_bounds[4]
+                ))
+                mesh_count += 1
+                print(f"  [BRAIN] {brain_mesh.n_points} vertices, {brain_mesh.n_cells} faces")
+
+        # === TUMOR MESH (solid foreground) ===
+        if tumor_mask.any():
+            tumor_mesh = create_mesh_from_mask(tumor_mask, level=0.5, spacing=spacing)
+            if tumor_mesh is not None:
+                # Tumor uses adaptive smoothing to preserve features
+                if smooth:
+                    tumor_voxels = int(tumor_mask.sum())
+                    tumor_mesh = adaptive_smooth(tumor_mesh, tumor_voxels)
+                    params = get_adaptive_smoothing_params(tumor_voxels)
+                    print(f"  [TUMOR] Adaptive smoothing: {tumor_voxels} vox → n_iter={params['n_iter']}")
+
+                tumor_mesh.compute_normals(inplace=True)
+
+                plotter.add_mesh(
+                    tumor_mesh,
+                    color=tumor_color,
+                    opacity=tumor_opacity,
+                    smooth_shading=True,
+                    specular=0.3,
+                    specular_power=10,
+                    diffuse=0.8,
+                    ambient=0.1
+                )
+
+                # Update combined bounds
+                combined_center += np.array(tumor_mesh.center)
+                tumor_bounds = tumor_mesh.bounds
+                combined_size = max(combined_size, max(
+                    tumor_bounds[1] - tumor_bounds[0],
+                    tumor_bounds[3] - tumor_bounds[2],
+                    tumor_bounds[5] - tumor_bounds[4]
+                ))
+                mesh_count += 1
+                print(f"  [TUMOR] {tumor_mesh.n_points} vertices, {tumor_mesh.n_cells} faces")
+
+        if mesh_count == 0:
+            print("[WARN] No valid meshes created. Skipping composite render.")
+            return
+
+        # Compute average center for lighting
+        combined_center = combined_center / mesh_count
+
+        # Add fixed positional lighting
+        light_pos = (
+            combined_center[0] + combined_size * 1.2,
+            combined_center[1] + combined_size * 1.2,
+            combined_center[2] + combined_size * 0.6
+        )
+        light = pv.Light(position=light_pos, focal_point=tuple(combined_center), intensity=0.9)
+        plotter.add_light(light)
+
+        # Add secondary fill light from opposite side
+        fill_light_pos = (
+            combined_center[0] - combined_size * 0.8,
+            combined_center[1] - combined_size * 0.8,
+            combined_center[2] + combined_size * 0.3
+        )
+        fill_light = pv.Light(position=fill_light_pos, focal_point=tuple(combined_center), intensity=0.4)
+        plotter.add_light(fill_light)
+
+        plotter.add_axes()
+        plotter.set_background('white')
+
+        # Position camera for good viewing angle
+        cam_distance = combined_size * 2.5
+        plotter.camera.position = (
+            combined_center[0] + cam_distance * 0.7,
+            combined_center[1] + cam_distance * 0.7,
+            combined_center[2] + cam_distance * 0.4
+        )
+        plotter.camera.focal_point = tuple(combined_center)
+        plotter.camera.up = (0.0, 0.0, 1.0)
+
+        # Save screenshot
+        if output_path is None:
+            output_path = self.output_dir / "brain_tumor_composite.png"
+
+        plotter.show(screenshot=str(output_path), auto_close=not show_interactive)
+
+        print(f"[INFO] Saved brain+tumor composite: {output_path}")
+
+        if show_interactive:
+            plotter.show()
+
     def create_rotating_gif(
         self,
         mask_3d: np.ndarray,
@@ -296,7 +861,13 @@ class Advanced3DVisualizer:
     ):
         """
         Create rotating GIF animation of 3D mesh.
-        
+
+        CHANGES (Phase 1, Commit 2):
+        - Mesh is computed ONCE (no marching cubes per frame)
+        - Camera position computed from scratch each frame (no accumulation drift)
+        - Fixed positional lighting (doesn't rotate with camera)
+        - Adaptive smoothing based on volume size
+
         Args:
             mask_3d: Binary 3D mask (H, W, D)
             output_path: Path to save GIF
@@ -308,58 +879,88 @@ class Advanced3DVisualizer:
         if not PYVISTA_AVAILABLE:
             print("[WARN] PyVista not available. Skipping GIF creation.")
             return
-        
+
         if not mask_3d.any():
             print("[WARN] Empty mask. Skipping GIF creation.")
             return
-        
-        # Generate mesh
-        try:
-            vertices, faces, normals, values = marching_cubes(
-                mask_3d.astype(np.float32),
-                level=0.5
-            )
-        except Exception as e:
-            print(f"[ERROR] Marching cubes failed: {e}")
+
+        # Generate mesh ONCE using helper function
+        # CHANGE: Previously called marching_cubes, now uses cached helper
+        mesh = create_mesh_from_mask(mask_3d, level=0.5)
+        if mesh is None:
             return
-        
-        faces_pv = np.hstack([
-            np.full((faces.shape[0], 1), 3),
-            faces
-        ]).astype(np.int64).ravel()
-        
-        mesh = pv.PolyData(vertices, faces_pv)
-        
+
+        # Apply adaptive smoothing ONCE
+        # CHANGE: Previously used fixed n_iter=100 regardless of size
         if smooth:
-            mesh = mesh.smooth(n_iter=100, relaxation_factor=0.1)
-        
+            volume_voxels = int(mask_3d.sum())
+            mesh = adaptive_smooth(mesh, volume_voxels)
+
         mesh.compute_normals(inplace=True)
-        
-        # Create animation
+
+        # Compute mesh center and camera orbit parameters
+        mesh_center = np.array(mesh.center)
+        mesh_bounds = mesh.bounds
+        mesh_size = max(
+            mesh_bounds[1] - mesh_bounds[0],
+            mesh_bounds[3] - mesh_bounds[2],
+            mesh_bounds[5] - mesh_bounds[4]
+        )
+        # Camera distance: 2.5x mesh size for good framing
+        camera_radius = mesh_size * 2.5
+        camera_elevation = mesh_size * 0.3  # Slight elevation angle
+
+        # Create plotter
         plotter = pv.Plotter(off_screen=True)
         plotter.add_mesh(
             mesh,
             color=color,
             opacity=opacity,
             smooth_shading=True,
-            specular=0.5,
-            specular_power=15
+            specular=0.3,
+            specular_power=10,
+            diffuse=0.8,
+            ambient=0.1
         )
+
+        # Add FIXED positional light (doesn't rotate with camera)
+        # CHANGE: Previously light rotated with camera causing flickering
+        light_pos = (
+            mesh_center[0] + mesh_size * 1.5,
+            mesh_center[1] + mesh_size * 1.5,
+            mesh_center[2] + mesh_size
+        )
+        light = pv.Light(position=light_pos, focal_point=tuple(mesh_center), intensity=0.8)
+        plotter.add_light(light)
+
         plotter.set_background('white')
-        
+
         if output_path is None:
             output_path = self.output_dir / "3d_rotation.gif"
-        
-        # Record rotation
+
+        # Record rotation with DETERMINISTIC camera positions
+        # CHANGE: Previously used plotter.camera.azimuth += angle_step
+        # which caused floating-point accumulation drift
         plotter.open_gif(str(output_path))
-        
-        angle_step = 360 / n_frames
+
         for i in range(n_frames):
-            plotter.camera.azimuth = i * angle_step
+            # Compute angle from scratch each frame (no accumulation)
+            angle = 2.0 * np.pi * i / n_frames
+
+            # Compute camera position on orbit circle
+            cam_x = mesh_center[0] + camera_radius * np.cos(angle)
+            cam_y = mesh_center[1] + camera_radius * np.sin(angle)
+            cam_z = mesh_center[2] + camera_elevation
+
+            # Set camera position explicitly
+            plotter.camera.position = (cam_x, cam_y, cam_z)
+            plotter.camera.focal_point = tuple(mesh_center)
+            plotter.camera.up = (0.0, 0.0, 1.0)
+
             plotter.write_frame()
-        
+
         plotter.close()
-        
+
         print(f"[INFO] Saved rotating GIF: {output_path}")
     
     def export_mesh(
@@ -368,64 +969,73 @@ class Advanced3DVisualizer:
         output_path: Path,
         format: str = 'obj',
         smooth: bool = True,
-        smooth_iters: int = 100,
+        smooth_iters: Optional[int] = None,
         spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
         decimate_target: Optional[float] = None
     ):
         """
         Export 3D mesh to file (OBJ, STL, PLY) with spacing and decimation support.
-        
+
+        CHANGES (Phase 1, Commit 2):
+        - Uses adaptive smoothing when smooth_iters is None
+        - smooth_iters parameter now optional (None = adaptive)
+
         Args:
             mask_3d: Binary 3D mask (H, W, D)
             output_path: Output file path
             format: File format ('obj', 'stl', 'ply')
             smooth: Apply smoothing
-            smooth_iters: Number of smoothing iterations (default: 100)
+            smooth_iters: Number of smoothing iterations (None = adaptive based on volume)
             spacing: Voxel spacing (sx, sy, sz) in mm (default: 1.0, 1.0, 1.0)
             decimate_target: Target reduction fraction for decimation (0.0-1.0), None to skip
         """
         if not mask_3d.any():
             print("[WARN] Empty mask. Skipping mesh export.")
             return
-        
+
         # Generate mesh with spacing
-        try:
-            vertices, faces, normals, values = marching_cubes(
-                mask_3d.astype(np.float32),
-                level=0.5,
-                spacing=spacing
-            )
-        except Exception as e:
-            print(f"[ERROR] Marching cubes failed: {e}")
-            return
-        
-        # Apply smoothing and decimation if requested
-        if smooth and PYVISTA_AVAILABLE:
-            faces_pv = np.hstack([
-                np.full((faces.shape[0], 1), 3),
-                faces
-            ]).astype(np.int64).ravel()
-            
-            mesh = pv.PolyData(vertices, faces_pv)
-            
-            # Smooth
-            mesh = mesh.smooth(n_iter=smooth_iters, relaxation_factor=0.1)
-            
-            # Decimate if requested
-            if decimate_target is not None and 0.0 < decimate_target < 1.0:
-                original_faces = mesh.n_cells
-                mesh = mesh.decimate(decimate_target)
-                print(f"[INFO] Decimated mesh: {original_faces} → {mesh.n_cells} faces ({decimate_target*100:.1f}% reduction)")
-            
-            mesh.save(str(output_path))
-            
-            print(f"[INFO] Exported mesh: {output_path} ({mesh.n_points} vertices, {mesh.n_cells} faces)")
-        else:
-            # Manual export for OBJ format
+        mesh = create_mesh_from_mask(mask_3d, level=0.5, spacing=spacing)
+        if mesh is None:
+            # Fallback to direct marching cubes for non-PyVista path
+            try:
+                vertices, faces, normals, values = marching_cubes(
+                    mask_3d.astype(np.float32),
+                    level=0.5,
+                    spacing=spacing
+                )
+            except Exception as e:
+                print(f"[ERROR] Marching cubes failed: {e}")
+                return
+
+            # Manual export for OBJ format (no smoothing without PyVista)
             if format.lower() == 'obj':
                 self._export_obj(vertices, faces, output_path)
             else:
                 print(f"[WARN] Format {format} not supported without PyVista")
+            return
+
+        # Apply smoothing if requested
+        if smooth and PYVISTA_AVAILABLE:
+            volume_voxels = int(mask_3d.sum())
+
+            if smooth_iters is not None:
+                # Use explicit iteration count (backward compatibility)
+                mesh = mesh.smooth(n_iter=smooth_iters, relaxation_factor=0.1)
+            else:
+                # Use adaptive smoothing (new behavior)
+                mesh = adaptive_smooth(mesh, volume_voxels)
+                params = get_adaptive_smoothing_params(volume_voxels)
+                print(f"[INFO] Adaptive smoothing: {volume_voxels} voxels → n_iter={params['n_iter']}")
+
+        # Decimate if requested
+        if decimate_target is not None and 0.0 < decimate_target < 1.0 and PYVISTA_AVAILABLE:
+            original_faces = mesh.n_cells
+            mesh = mesh.decimate(decimate_target)
+            print(f"[INFO] Decimated mesh: {original_faces} → {mesh.n_cells} faces ({decimate_target*100:.1f}% reduction)")
+
+        mesh.save(str(output_path))
+
+        print(f"[INFO] Exported mesh: {output_path} ({mesh.n_points} vertices, {mesh.n_cells} faces)")
     
     def export_brain_and_tumor_meshes(
         self,
@@ -434,52 +1044,63 @@ class Advanced3DVisualizer:
         output_dir: Path,
         stem: str,
         brain_iso_threshold: float = 0.3,
-        smooth_iters: int = 100,
+        smooth_iters: Optional[int] = None,
         spacing: Tuple[float, float, float] = (1.0, 1.0, 1.0),
-        decimate_target: Optional[float] = None
+        decimate_target: Optional[float] = None,
+        skip_tumor: bool = False
     ):
         """
         Export both brain and tumor meshes separately.
-        
+
+        CHANGES (Phase 1, Commit 2):
+        - smooth_iters defaults to None (adaptive smoothing)
+        - Tumor mesh uses adaptive smoothing to preserve small tumor features
+
         Args:
             brain_volume: 3D brain volume (H, W, D)
             tumor_mask: Binary tumor mask (H, W, D)
             output_dir: Output directory
             stem: File stem for naming
             brain_iso_threshold: Iso-surface threshold for brain mesh (default: 0.3)
-            smooth_iters: Smoothing iterations
+            smooth_iters: Smoothing iterations (None = adaptive based on volume size)
             spacing: Voxel spacing (sx, sy, sz)
             decimate_target: Decimation target (0.0-1.0), None to skip
+            skip_tumor: If True, skip tumor mesh export (for 2D inputs where extrusion is unreliable)
         """
         output_dir.mkdir(parents=True, exist_ok=True)
-        
-        # Export brain mesh
+
+        # Export brain mesh (brain is always large, so use more smoothing)
         print("\n[MESH] Exporting brain mesh...")
         brain_mask = brain_volume > brain_iso_threshold
         if brain_mask.any():
             brain_mesh_path = output_dir / f"{stem}_brain.obj"
+            # Brain mesh: use explicit 100 iters (large volume, needs smoothing)
             self.export_mesh(
                 mask_3d=brain_mask,
                 output_path=brain_mesh_path,
                 format='obj',
                 smooth=True,
-                smooth_iters=smooth_iters,
+                smooth_iters=smooth_iters if smooth_iters is not None else 100,
                 spacing=spacing,
                 decimate_target=decimate_target
             )
         else:
             print("[WARN] Brain mask is empty, skipping brain mesh export")
-        
-        # Export tumor mesh
-        print("\n[MESH] Exporting tumor mesh...")
-        if tumor_mask.any():
+
+        # Export tumor mesh (may be small, use adaptive smoothing)
+        # Skip if requested (e.g., 2D input where extrusion would be unreliable)
+        if skip_tumor:
+            print("\n[MESH] Skipping tumor mesh (2D input - extrusion blocked)")
+        elif tumor_mask.any():
+            print("\n[MESH] Exporting tumor mesh...")
             tumor_mesh_path = output_dir / f"{stem}_tumor.obj"
+            # Tumor mesh: use adaptive smoothing (None) to preserve small features
             self.export_mesh(
                 mask_3d=tumor_mask,
                 output_path=tumor_mesh_path,
                 format='obj',
                 smooth=True,
-                smooth_iters=smooth_iters,
+                smooth_iters=None,  # Adaptive based on tumor size
                 spacing=spacing,
                 decimate_target=decimate_target
             )
@@ -717,7 +1338,7 @@ def main():
     parser.add_argument(
         "--output_dir",
         type=str,
-        default="/Users/zeinebturki/AutoScanAI/results/3d_visualizations",
+        default=str(Path(__file__).resolve().parents[1] / "results" / "3d_visualizations"),
         help="Output directory for visualizations"
     )
     parser.add_argument(

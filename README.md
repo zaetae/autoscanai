@@ -3,11 +3,13 @@ Deep Learning for Brain Tumor Detection, Classification, and Reference 3D Visual
 
 ---
 
-## 🌐 Web Application (NEW!)
+## 🌐 Web Applications (NEW!)
 
-**Interactive web interface with ResNet-50 + optional MedSAM + 3D reconstruction**
+**Two interactive interfaces available:**
 
-### Quick Start
+### Flask Web App (API + UI)
+
+**Single-page upload interface with REST API**
 
 ```bash
 # Install dependencies
@@ -19,6 +21,40 @@ python app.py
 # Open browser
 # Navigate to: http://localhost:5001
 ```
+
+### Streamlit App (Two-Stage Pipeline)
+
+**Interactive app with classification + optional 3D reconstruction**
+
+```bash
+# Install base dependencies
+pip install -r requirements.txt
+pip install streamlit
+
+# Optional: For MedSAM refinement (HuggingFace mode)
+pip install transformers accelerate safetensors
+
+# Optional: For diffusion backend (demo mode - generates synthetic slices)
+pip install diffusers transformers accelerate safetensors
+
+# Start Streamlit app
+streamlit run app_streamlit.py
+
+# Browser opens automatically at http://localhost:8501
+```
+
+**Two-Stage Pipeline:**
+1. **Stage 1: Classification** - ResNet-18 ensemble with motion detection, Grad-CAM, triage, and LLM explanation
+2. **Stage 2: 3D Reconstruction** - Optional ResNet-50 segmentation + volume generation with AutoScanOrchestrator
+
+**Configuration Options:**
+- `use_medsam`: Enable MedSAM refinement (requires transformers)
+- `medsam_model_id`: HuggingFace model (default: wanglab/medsam-vit-base)
+- `medsam_ckpt`: Optional local checkpoint path
+- `volume_backend`: heuristic (default, fast) or diffusion (demo, synthetic)
+- `num_slices`: 4-32 slices (default: 16)
+- `bbox_thresh`: Bounding box threshold (default: 0.30)
+- `bbox_padding`: Padding around bbox (default: 15)
 
 ### Features
 

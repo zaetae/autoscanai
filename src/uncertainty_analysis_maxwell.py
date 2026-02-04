@@ -17,7 +17,7 @@ from calibration_utils import compute_ece, plot_reliability_diagram
 
 
 # ----------------- PATHS & SETTINGS -----------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 
 DATA_MAXWELL = ROOT / "data" / "maxwell_brain_tumor" / "multi_class_dataset"
 SPLIT_FILE   = ROOT / "data" / "splits" / "maxwell_splits.json"

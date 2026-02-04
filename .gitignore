@@ -29,6 +29,7 @@ static/outputs/
 static/results/
 results/app_outputs/
 results/3d_reconstruction/
+results/streamlit_runs/
 *.obj
 *.stl
 *.ply

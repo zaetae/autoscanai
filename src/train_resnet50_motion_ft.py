@@ -16,7 +16,7 @@ from torchvision.models import resnet50
 
 
 # ----------------- SETTINGS -----------------
-ROOT = Path("/Users/zeinebturki/AutoScanAI")
+ROOT = Path("/data/users/zaineb/projects/AutoScanAI2/AutoScanAI")
 
 DATA_MOTION = ROOT / "data" / "abouali_brain_tumor" / \
     "Challenging Datasets" / "Challenging Datasets" / \

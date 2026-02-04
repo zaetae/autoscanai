@@ -1,6 +1,6 @@
 {
   "tag": "abouali_clean_resnet50",
-  "data_root": "/Users/zeinebturki/AutoScanAI/data/abouali_brain_tumor/BT-MRI Dataset/BT-MRI Dataset/Testing",
+  "data_root": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/abouali_brain_tumor/BT-MRI Dataset/BT-MRI Dataset/Testing",
   "metrics": {
     "accuracy": 0.916094584286804,
     "ece": 0.026477506384253502,
