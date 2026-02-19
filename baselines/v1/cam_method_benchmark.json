@@ -1,0 +1,59 @@
+{
+  "methods": [
+    "gradcam",
+    "gradcampp",
+    "layercam",
+    "scorecam"
+  ],
+  "total_images": 1311,
+  "aggregate": {
+    "gradcam": {
+      "compactness": 0.20326792189550164,
+      "center_alignment": 0.8428008704399532,
+      "brain_overlap": 0.6124509452678075,
+      "peakiness": 0.2472778904875185,
+      "composite": 0.5129667125007241
+    },
+    "gradcampp": {
+      "compactness": 0.09745514751459752,
+      "center_alignment": 0.8774968855662394,
+      "brain_overlap": 0.5312431436756656,
+      "peakiness": 0.1572248533376096,
+      "composite": 0.45325683655733356
+    },
+    "layercam": {
+      "compactness": 0.09739736796799014,
+      "center_alignment": 0.877553395399426,
+      "brain_overlap": 0.5311531271987249,
+      "peakiness": 0.1566274832366163,
+      "composite": 0.4531354078469002
+    },
+    "scorecam": {
+      "compactness": 0.10093983618880249,
+      "center_alignment": 0.8583707112076755,
+      "brain_overlap": 0.5102135538458142,
+      "peakiness": 0.15370080285339094,
+      "composite": 0.4414575011231631
+    }
+  },
+  "best_overall": "gradcam",
+  "best_overall_composite": 0.5129667125007241,
+  "per_class_best": {
+    "glioma": "gradcam",
+    "meningioma": "gradcam",
+    "notumor": "gradcam",
+    "pituitary": "gradcam"
+  },
+  "win_rate": {
+    "gradcam": 0.8954996186117468,
+    "gradcampp": 0.009153318077803204,
+    "layercam": 0.02517162471395881,
+    "scorecam": 0.07017543859649122
+  },
+  "timing_ms_per_image": {
+    "gradcam": 1.838808474333389,
+    "gradcampp": 1.838808474333389,
+    "layercam": 1.838808474333389,
+    "scorecam": 65.77285876445058
+  }
+}

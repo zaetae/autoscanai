@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "model": "baseline",
+    "accuracy": 0.8962623951182304,
+    "per_class": {
+      "glioma": 0.9133333333333333,
+      "meningioma": 0.8169934640522876,
+      "notumor": 0.9925925925925926,
+      "pituitary": 0.83
+    },
+    "cam_outside_brain_rate": 0.06559877955758962,
+    "skull_behavior": {
+      "count": 139,
+      "mean_max_conf": 0.39990487823383414,
+      "median_max_conf": 0.391512930393219,
+      "mean_entropy": 1.236773356259298
+    },
+    "cam_outside_brain_count": 86,
+    "total_images": 1311
+  },
+  "brain_consistency": {
+    "model": "brain_consistency",
+    "accuracy": 0.988558352402746,
+    "per_class": {
+      "glioma": 0.9666666666666667,
+      "meningioma": 0.9869281045751634,
+      "notumor": 1.0,
+      "pituitary": 0.9966666666666667
+    },
+    "cam_outside_brain_rate": 0.03279938977879481,
+    "skull_behavior": {
+      "count": 139,
+      "mean_max_conf": 0.6269284527507617,
+      "median_max_conf": 0.633456826210022,
+      "mean_entropy": 0.8707801991229435
+    },
+    "cam_outside_brain_count": 43,
+    "total_images": 1311
+  }
+}

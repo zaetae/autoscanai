@@ -39,3 +39,24 @@ results/streamlit_runs/
 .DS_Store
 .ipynb_checkpoints/
 .vscode/
+.claude/
+
+# Logs and generated content
+logs/
+demo_artifacts/
+demo_assets/
+sample_data/
+test_demo/
+demofeb/
+friday/
+slide_demo/
+gradcam/
+perf/
+radiogenomics/
+radiogenomics_training/
+experiments/
+reports/
+results/
+
+# Backup files
+*_backup.py

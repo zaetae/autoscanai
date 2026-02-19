@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "normal": 0.8962623951182304,
+    "blur_light": 0.8390541571319603,
+    "blur_medium": 0.7398932112890922,
+    "blur_heavy": 0.6918382913806255,
+    "failure_set": 0.31
+  },
+  "hard_negative_finetuned": {
+    "normal": 0.992372234935164,
+    "blur_light": 0.9870327993897788,
+    "blur_medium": 0.9641495041952708,
+    "blur_heavy": 0.9412662090007627,
+    "failure_set": 1.0
+  },
+  "hard_negatives": 100,
+  "low_reliability": 56,
+  "high_conf_wrong": 46
+}

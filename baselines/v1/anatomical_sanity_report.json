@@ -1,0 +1,76 @@
+{
+  "total_images": 1311,
+  "total_correct": 1175,
+  "total_incorrect": 136,
+  "per_check": {
+    "skull_edge_overlap": {
+      "flagged": 472,
+      "flagged_correct": 395,
+      "flagged_incorrect": 77,
+      "error_catch_rate": 0.5661764705882353,
+      "false_flag_rate": 0.33617021276595743
+    },
+    "cam_center_outside_brain": {
+      "flagged": 86,
+      "flagged_correct": 52,
+      "flagged_incorrect": 34,
+      "error_catch_rate": 0.25,
+      "false_flag_rate": 0.04425531914893617
+    },
+    "tumor_area_range": {
+      "flagged": 641,
+      "flagged_correct": 599,
+      "flagged_incorrect": 42,
+      "error_catch_rate": 0.3088235294117647,
+      "false_flag_rate": 0.5097872340425532
+    },
+    "cam_fragmentation": {
+      "flagged": 1,
+      "flagged_correct": 1,
+      "flagged_incorrect": 0,
+      "error_catch_rate": 0.0,
+      "false_flag_rate": 0.000851063829787234
+    }
+  },
+  "combined": {
+    "any_flagged": 980,
+    "any_flagged_incorrect": 113,
+    "any_flagged_correct": 867,
+    "error_catch_rate": 0.8308823529411765,
+    "false_flag_rate": 0.737872340425532
+  },
+  "per_class": {
+    "glioma": {
+      "total": 300,
+      "correct": 274,
+      "incorrect": 26,
+      "flagged": 290,
+      "flagged_incorrect": 24,
+      "error_catch_rate": 0.9230769230769231
+    },
+    "meningioma": {
+      "total": 306,
+      "correct": 250,
+      "incorrect": 56,
+      "flagged": 261,
+      "flagged_incorrect": 41,
+      "error_catch_rate": 0.7321428571428571
+    },
+    "notumor": {
+      "total": 405,
+      "correct": 402,
+      "incorrect": 3,
+      "flagged": 189,
+      "flagged_incorrect": 3,
+      "error_catch_rate": 1.0
+    },
+    "pituitary": {
+      "total": 300,
+      "correct": 249,
+      "incorrect": 51,
+      "flagged": 240,
+      "flagged_incorrect": 45,
+      "error_catch_rate": 0.8823529411764706
+    }
+  }
+}

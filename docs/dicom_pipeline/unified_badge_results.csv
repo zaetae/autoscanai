@@ -1,0 +1,1312 @@
+file_idx,label,pred,conf,badge,slice_agree,preproc_unan,cam_overlap,correct,reasons
+0,0,0,0.9977,HIGH,True,True,0.7303,True,
+1,0,0,0.9852,HIGH,True,True,0.9012,True,
+2,0,0,0.9923,HIGH,True,True,0.8360,True,
+3,0,0,0.8070,MEDIUM,True,False,0.7466,True,preproc disagreement
+4,0,0,0.9636,HIGH,True,True,0.7619,True,
+5,0,0,0.9628,HIGH,True,True,0.8825,True,
+6,0,0,0.9797,HIGH,True,True,0.6881,True,
+7,0,0,0.9984,HIGH,True,True,0.8499,True,
+8,0,0,0.9914,HIGH,True,True,0.9020,True,
+9,0,0,0.9953,HIGH,True,True,0.7795,True,
+10,0,0,0.9682,HIGH,True,True,0.8812,True,
+11,0,0,0.9868,HIGH,True,True,0.8729,True,
+12,0,0,0.9980,HIGH,True,True,0.8481,True,
+13,0,0,0.7603,MEDIUM,True,False,0.6653,True,preproc disagreement
+14,0,0,0.9902,HIGH,True,True,0.9043,True,
+15,0,0,0.9954,HIGH,True,True,0.8450,True,
+16,0,0,0.9995,HIGH,True,True,0.8834,True,
+17,0,0,0.9824,HIGH,True,True,0.8709,True,
+18,0,0,0.9970,HIGH,True,True,0.8113,True,
+19,0,0,0.9616,HIGH,True,True,0.8378,True,
+20,0,0,0.9993,HIGH,True,True,0.8165,True,
+21,0,0,0.9984,HIGH,True,True,0.8521,True,
+22,0,0,0.9840,HIGH,True,True,0.8453,True,
+23,0,0,0.5294,LOW,False,False,0.2836,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.28); low conf (0.53)
+24,0,0,0.9545,HIGH,True,True,0.7191,True,
+25,0,0,0.9998,HIGH,True,True,0.8470,True,
+26,0,0,0.9874,HIGH,True,True,0.8194,True,
+27,0,0,0.9973,HIGH,True,True,0.8729,True,
+28,0,0,0.9466,HIGH,True,True,0.8076,True,
+29,0,0,0.9545,HIGH,True,True,0.7191,True,
+30,0,0,0.8403,MEDIUM,True,False,0.8461,True,preproc disagreement
+31,0,0,0.9978,HIGH,True,True,0.8900,True,
+32,0,0,0.9990,HIGH,True,True,0.7361,True,
+33,0,0,0.9997,HIGH,True,True,0.8953,True,
+34,0,0,0.9980,HIGH,True,True,0.8683,True,
+35,0,0,1.0000,HIGH,True,True,0.7549,True,
+36,0,0,0.9928,HIGH,True,True,0.8207,True,
+37,0,0,0.9997,HIGH,True,True,0.8123,True,
+38,0,0,0.9990,HIGH,True,True,0.8140,True,
+39,0,0,0.9999,HIGH,True,True,0.9123,True,
+40,0,0,0.8350,HIGH,True,True,0.8399,True,
+41,0,0,0.9980,HIGH,True,True,0.8360,True,
+42,0,0,0.9966,HIGH,True,True,0.8278,True,
+43,0,0,0.7985,HIGH,True,True,0.7569,True,
+44,0,0,0.9191,HIGH,True,True,0.9265,True,
+45,0,0,0.9407,HIGH,True,True,0.9246,True,
+46,0,0,0.8305,HIGH,True,True,0.8392,True,
+47,0,0,0.9962,HIGH,True,True,0.8908,True,
+48,0,0,0.9970,HIGH,True,True,0.8159,True,
+49,0,0,0.9987,HIGH,True,True,0.8602,True,
+50,0,0,0.9916,HIGH,True,True,0.8692,True,
+51,0,0,0.9982,HIGH,True,True,0.8286,True,
+52,0,0,0.9981,HIGH,True,True,0.8294,True,
+53,0,0,0.9986,HIGH,True,True,0.9038,True,
+54,0,0,0.9998,HIGH,True,True,0.8445,True,
+55,0,0,0.9990,HIGH,True,True,0.9082,True,
+56,0,0,0.9906,HIGH,True,True,0.7969,True,
+57,0,0,0.9119,HIGH,True,True,0.8010,True,
+58,0,0,0.9997,HIGH,True,True,0.8856,True,
+59,0,0,0.9998,HIGH,True,True,0.8678,True,
+60,0,0,0.9993,HIGH,True,True,0.8492,True,
+61,0,0,0.9988,HIGH,True,True,0.8827,True,
+62,0,0,0.9998,HIGH,True,True,0.9005,True,
+63,0,0,0.9965,HIGH,True,True,0.7639,True,
+64,0,0,1.0000,HIGH,True,True,0.9232,True,
+65,0,0,1.0000,HIGH,True,True,0.9309,True,
+66,0,0,0.9942,HIGH,True,True,0.8284,True,
+67,0,0,0.9978,HIGH,True,True,0.8023,True,
+68,0,0,0.9973,HIGH,True,True,0.8007,True,
+69,0,0,0.9937,HIGH,True,True,0.8729,True,
+70,0,0,0.9990,HIGH,True,True,0.8336,True,
+71,0,0,0.9992,HIGH,True,True,0.8631,True,
+72,0,0,0.9998,HIGH,True,True,0.8117,True,
+73,0,0,0.9639,HIGH,True,True,0.7459,True,
+74,0,0,0.9796,HIGH,True,True,0.8184,True,
+75,0,0,0.9968,HIGH,True,True,0.8476,True,
+76,0,0,0.9895,HIGH,True,True,0.8851,True,
+77,0,0,0.9878,HIGH,True,True,0.8604,True,
+78,0,0,0.9998,HIGH,True,True,0.8198,True,
+79,0,0,0.9992,HIGH,True,True,0.8207,True,
+80,0,0,0.9986,HIGH,True,True,0.8850,True,
+81,0,0,0.9355,HIGH,True,True,0.7707,True,
+82,0,0,0.9994,HIGH,True,True,0.8970,True,
+83,0,0,0.9795,HIGH,True,True,0.8450,True,
+84,0,0,0.9839,HIGH,True,True,0.7756,True,
+85,0,0,0.9997,HIGH,True,True,0.8349,True,
+86,0,0,0.9990,HIGH,True,True,0.8695,True,
+87,0,0,0.9794,HIGH,True,True,0.7781,True,
+88,0,0,0.9994,HIGH,True,True,0.7772,True,
+89,0,0,0.7790,HIGH,True,True,0.6274,True,
+90,0,0,0.8277,HIGH,True,True,0.8530,True,
+91,0,0,0.9765,HIGH,True,True,0.9057,True,
+92,0,0,0.9980,HIGH,True,True,0.7977,True,
+93,0,0,0.9926,HIGH,True,True,0.8371,True,
+94,0,0,0.5986,HIGH,True,True,0.7066,True,
+95,0,0,0.9976,HIGH,True,True,0.6156,True,
+96,0,0,0.9921,HIGH,True,True,0.7999,True,
+97,0,0,0.6926,LOW,False,False,0.5667,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.57); low conf (0.69)
+98,0,0,0.9999,HIGH,True,True,0.7952,True,
+99,0,0,0.9955,HIGH,True,True,0.8834,True,
+100,0,0,0.9974,HIGH,True,True,0.6630,True,
+101,0,0,0.8358,HIGH,True,True,0.6716,True,
+102,0,0,0.5598,LOW,False,False,0.4364,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.44); low conf (0.56)
+103,0,0,0.7887,HIGH,True,True,0.6906,True,
+104,0,0,0.9104,HIGH,True,True,0.6767,True,
+105,0,0,0.9646,HIGH,True,True,0.8645,True,
+106,0,0,0.9931,HIGH,True,True,0.9519,True,
+107,0,0,0.9946,HIGH,True,True,0.8109,True,
+108,0,0,0.9946,HIGH,True,True,0.6712,True,
+109,0,0,0.9824,HIGH,True,True,0.8871,True,
+110,0,0,0.9997,HIGH,True,True,0.9050,True,
+111,0,0,0.9979,HIGH,True,True,0.8688,True,
+112,0,0,0.9999,HIGH,True,True,0.8019,True,
+113,0,0,0.9837,MEDIUM,True,True,0.4185,True,unstable CAM (IoU=0.42)
+114,0,0,0.5118,LOW,False,False,0.4070,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.41); low conf (0.51)
+115,0,0,0.9958,HIGH,True,True,0.8180,True,
+116,0,0,0.9922,HIGH,True,True,0.8574,True,
+117,0,0,0.9998,HIGH,True,True,0.8380,True,
+118,0,0,0.9986,HIGH,True,True,0.8889,True,
+119,0,0,0.9917,HIGH,True,True,0.8476,True,
+120,0,0,0.9998,HIGH,True,True,0.7970,True,
+121,0,0,0.9877,HIGH,True,True,0.7831,True,
+122,0,0,0.9450,HIGH,True,True,0.9055,True,
+123,0,0,0.9995,HIGH,True,True,0.7561,True,
+124,0,0,0.9998,HIGH,True,True,0.7533,True,
+125,0,0,0.8286,HIGH,True,True,0.6403,True,
+126,0,0,0.9077,HIGH,True,True,0.8147,True,
+127,0,0,0.9994,HIGH,True,True,0.8180,True,
+128,0,0,0.9999,HIGH,True,True,0.8766,True,
+129,0,0,0.9980,HIGH,True,True,0.8257,True,
+130,0,0,0.9994,HIGH,True,True,0.7878,True,
+131,0,0,0.9994,HIGH,True,True,0.8715,True,
+132,0,0,0.9876,HIGH,True,True,0.8810,True,
+133,0,0,0.9989,HIGH,True,True,0.7600,True,
+134,0,0,0.9992,HIGH,True,True,0.8653,True,
+135,0,0,1.0000,HIGH,True,True,0.8295,True,
+136,0,0,0.9997,HIGH,True,True,0.8120,True,
+137,0,0,0.9955,HIGH,True,True,0.9273,True,
+138,0,0,0.9977,HIGH,True,True,0.7848,True,
+139,0,0,0.9794,HIGH,True,True,0.8729,True,
+140,0,0,0.9994,HIGH,True,True,0.8038,True,
+141,0,0,0.9996,HIGH,True,True,0.8781,True,
+142,0,0,0.9456,HIGH,True,True,0.6323,True,
+143,0,0,0.9820,HIGH,True,True,0.7351,True,
+144,0,0,0.9988,HIGH,True,True,0.6197,True,
+145,0,0,0.9985,HIGH,True,True,0.8061,True,
+146,0,0,0.9966,HIGH,True,True,0.7690,True,
+147,0,0,1.0000,HIGH,True,True,0.9385,True,
+148,0,0,0.9996,HIGH,True,True,0.7194,True,
+149,0,0,0.9818,HIGH,True,True,0.7841,True,
+150,0,0,0.7028,HIGH,True,True,0.8994,True,
+151,0,0,0.9649,HIGH,True,True,0.7808,True,
+152,0,0,0.9857,HIGH,True,True,0.8039,True,
+153,0,0,0.9274,HIGH,True,True,0.9079,True,
+154,0,0,0.9999,HIGH,True,True,0.8812,True,
+155,0,0,0.9953,HIGH,True,True,0.7627,True,
+156,0,0,0.9994,HIGH,True,True,0.7250,True,
+157,0,0,1.0000,HIGH,True,True,0.9150,True,
+158,0,0,0.9196,HIGH,True,True,0.7826,True,
+159,0,0,0.9914,HIGH,True,True,0.8850,True,
+160,0,0,0.9857,HIGH,True,True,0.8891,True,
+161,0,0,0.6920,HIGH,True,True,0.6235,True,
+162,0,0,0.7640,HIGH,True,True,0.8555,True,
+163,0,2,0.5409,LOW,True,False,0.5993,False,preproc disagreement; unstable CAM (IoU=0.60); low conf (0.54)
+164,0,0,0.9685,HIGH,True,True,0.8614,True,
+165,0,0,0.9414,HIGH,True,True,0.8256,True,
+166,0,1,0.5521,LOW,False,True,0.2710,False,slice disagreement; unstable CAM (IoU=0.27); low conf (0.55)
+167,0,0,0.6616,LOW,False,True,0.4170,True,slice disagreement; unstable CAM (IoU=0.42); low conf (0.66)
+168,0,0,0.8864,HIGH,True,True,0.8711,True,
+169,0,0,0.9653,HIGH,True,True,0.8524,True,
+170,0,0,0.9973,HIGH,True,True,0.8783,True,
+171,0,0,0.9982,HIGH,True,True,0.8844,True,
+172,0,1,0.6921,HIGH,True,True,0.6605,False,
+173,0,0,0.6137,HIGH,True,True,0.7981,True,
+174,0,0,0.5134,HIGH,True,True,0.7117,True,
+175,0,0,0.9629,HIGH,True,True,0.9083,True,
+176,0,0,0.9121,HIGH,True,True,0.8734,True,
+177,0,0,0.9504,HIGH,True,True,0.8783,True,
+178,0,0,0.6033,LOW,False,False,0.3984,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.40); low conf (0.60)
+179,0,0,0.9980,HIGH,True,True,0.9107,True,
+180,0,0,0.9259,HIGH,True,True,0.8241,True,
+181,0,0,0.9828,HIGH,True,True,0.8719,True,
+182,0,0,0.8801,HIGH,True,True,0.8594,True,
+183,0,0,0.9984,HIGH,True,True,0.8622,True,
+184,0,0,0.9902,HIGH,True,True,0.8896,True,
+185,0,0,0.7919,HIGH,True,True,0.8122,True,
+186,0,0,0.6087,HIGH,True,True,0.7051,True,
+187,0,0,0.9975,HIGH,True,True,0.9093,True,
+188,0,0,0.7678,HIGH,True,True,0.8293,True,
+189,0,0,0.9383,HIGH,True,True,0.8621,True,
+190,0,0,0.9526,HIGH,True,True,0.8434,True,
+191,0,0,0.9410,HIGH,True,True,0.8118,True,
+192,0,0,0.5034,LOW,False,False,0.4893,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.49); low conf (0.50)
+193,0,0,0.9179,HIGH,True,True,0.8952,True,
+194,0,0,0.7956,HIGH,True,True,0.8821,True,
+195,0,0,0.6530,HIGH,True,True,0.6557,True,
+196,0,0,0.4405,HIGH,True,True,0.7390,True,
+197,0,0,0.7245,HIGH,True,True,0.8759,True,
+198,0,0,0.9582,HIGH,True,True,0.8440,True,
+199,0,0,0.9461,HIGH,True,True,0.8154,True,
+200,0,0,0.9558,HIGH,True,True,0.8599,True,
+201,0,0,0.9473,HIGH,True,True,0.8603,True,
+202,0,0,0.9580,HIGH,True,True,0.9042,True,
+203,0,0,0.8007,HIGH,True,True,0.8022,True,
+204,0,0,0.7987,HIGH,True,True,0.9073,True,
+205,0,0,0.8241,HIGH,True,True,0.9142,True,
+206,0,0,0.6664,HIGH,True,True,0.7362,True,
+207,0,0,0.5860,LOW,True,False,0.8562,True,preproc disagreement; low conf (0.59)
+208,0,0,0.6176,LOW,True,False,0.8844,True,preproc disagreement; low conf (0.62)
+209,0,0,0.5114,LOW,False,False,0.5689,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.57); low conf (0.51)
+210,0,0,0.9691,HIGH,True,True,0.8435,True,
+211,0,0,0.9512,HIGH,True,True,0.8776,True,
+212,0,0,0.7789,HIGH,True,True,0.8352,True,
+213,0,0,0.4799,HIGH,True,True,0.8288,True,
+214,0,0,0.8469,HIGH,True,True,0.6439,True,
+215,0,0,0.9833,HIGH,True,True,0.9054,True,
+216,0,0,0.9160,HIGH,True,True,0.8656,True,
+217,0,0,0.9579,HIGH,True,True,0.9258,True,
+218,0,0,0.9422,HIGH,True,True,0.8931,True,
+219,0,0,0.9473,HIGH,True,True,0.8068,True,
+220,0,0,0.9983,HIGH,True,True,0.9206,True,
+221,0,0,0.6092,HIGH,True,True,0.6119,True,
+222,0,0,0.4406,LOW,False,False,0.1035,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.10); low conf (0.44)
+223,0,0,0.9249,HIGH,True,True,0.8733,True,
+224,0,0,0.8978,HIGH,True,True,0.7950,True,
+225,0,0,0.7965,HIGH,True,True,0.7713,True,
+226,0,0,0.6300,LOW,False,False,0.2250,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.22); low conf (0.63)
+227,0,0,0.5107,LOW,True,False,0.8265,True,preproc disagreement; low conf (0.51)
+228,0,0,0.9816,HIGH,True,True,0.9005,True,
+229,0,0,0.9339,HIGH,True,True,0.7716,True,
+230,0,0,0.9194,HIGH,True,True,0.7856,True,
+231,0,0,0.9228,HIGH,True,True,0.9007,True,
+232,0,1,0.4543,LOW,True,False,0.4592,False,preproc disagreement; unstable CAM (IoU=0.46); low conf (0.45)
+233,0,0,0.6854,LOW,True,False,0.7183,True,preproc disagreement; low conf (0.69)
+234,0,0,0.6906,HIGH,True,True,0.7825,True,
+235,0,0,0.5097,LOW,True,False,0.7419,True,preproc disagreement; low conf (0.51)
+236,0,0,0.7931,MEDIUM,True,False,0.8262,True,preproc disagreement
+237,0,1,0.5527,HIGH,True,True,0.7129,False,
+238,0,0,0.9270,HIGH,True,True,0.8160,True,
+239,0,0,0.8241,HIGH,True,True,0.8182,True,
+240,0,0,0.9261,HIGH,True,True,0.8210,True,
+241,0,0,0.9673,HIGH,True,True,0.8475,True,
+242,0,1,0.7079,HIGH,True,True,0.8357,False,
+243,0,0,0.9782,HIGH,True,True,0.7602,True,
+244,0,0,0.9891,HIGH,True,True,0.8386,True,
+245,0,0,0.9817,HIGH,True,True,0.8121,True,
+246,0,0,0.6617,LOW,True,False,0.8172,True,preproc disagreement; low conf (0.66)
+247,0,1,0.8175,MEDIUM,False,True,0.4110,False,slice disagreement; unstable CAM (IoU=0.41)
+248,0,0,0.7355,HIGH,True,True,0.8434,True,
+249,0,0,0.8690,HIGH,True,True,0.8074,True,
+250,0,0,0.9391,HIGH,True,True,0.8655,True,
+251,0,0,0.7589,MEDIUM,True,False,0.7879,True,preproc disagreement
+252,0,0,0.8819,HIGH,True,True,0.8474,True,
+253,0,1,0.4880,LOW,False,False,0.4916,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.49); low conf (0.49)
+254,0,1,0.6602,HIGH,True,True,0.8042,False,
+255,0,0,0.8684,MEDIUM,True,False,0.7112,True,preproc disagreement
+256,0,0,0.7824,HIGH,True,True,0.8779,True,
+257,0,1,0.6551,HIGH,True,True,0.6341,False,
+258,0,0,0.6659,HIGH,True,True,0.7380,True,
+259,0,1,0.5635,LOW,False,True,0.3741,False,slice disagreement; unstable CAM (IoU=0.37); low conf (0.56)
+260,0,0,0.7295,HIGH,True,True,0.9394,True,
+261,0,0,0.5961,LOW,True,False,0.9407,True,preproc disagreement; low conf (0.60)
+262,0,0,0.8523,MEDIUM,True,False,0.9005,True,preproc disagreement
+263,0,1,0.7272,MEDIUM,False,True,0.4460,False,slice disagreement; unstable CAM (IoU=0.45)
+264,0,1,0.7761,HIGH,True,True,0.8822,False,
+265,0,1,0.6012,LOW,True,False,0.5841,False,preproc disagreement; unstable CAM (IoU=0.58); low conf (0.60)
+266,0,0,0.5410,LOW,True,False,0.7579,True,preproc disagreement; low conf (0.54)
+267,0,1,0.6833,HIGH,True,True,0.8093,False,
+268,0,1,0.9005,HIGH,True,True,0.6546,False,
+269,0,0,0.8567,MEDIUM,True,False,0.8722,True,preproc disagreement
+270,0,1,0.6879,HIGH,True,True,0.8183,False,
+271,0,1,0.6671,HIGH,True,True,0.7502,False,
+272,0,1,0.7169,HIGH,True,True,0.7052,False,
+273,0,0,0.8196,HIGH,True,True,0.8193,True,
+274,0,0,0.7664,HIGH,True,True,0.8657,True,
+275,0,1,0.6321,LOW,True,True,0.4756,False,unstable CAM (IoU=0.48); low conf (0.63)
+276,0,1,0.8608,HIGH,True,True,0.7556,False,
+277,0,1,0.4506,LOW,False,True,0.3449,False,slice disagreement; unstable CAM (IoU=0.34); low conf (0.45)
+278,0,0,0.8132,HIGH,True,True,0.8700,True,
+279,0,0,0.4809,LOW,True,False,0.5472,True,preproc disagreement; unstable CAM (IoU=0.55); low conf (0.48)
+280,0,1,0.7142,MEDIUM,True,True,0.5629,False,unstable CAM (IoU=0.56)
+281,0,1,0.4986,LOW,False,True,0.3555,False,slice disagreement; unstable CAM (IoU=0.36); low conf (0.50)
+282,0,1,0.7630,HIGH,True,True,0.8067,False,
+283,0,0,0.9380,HIGH,True,True,0.7909,True,
+284,0,0,0.7725,MEDIUM,True,False,0.7857,True,preproc disagreement
+285,0,1,0.7383,MEDIUM,True,True,0.5572,False,unstable CAM (IoU=0.56)
+286,0,0,0.9429,HIGH,True,True,0.8220,True,
+287,0,0,0.9964,HIGH,True,True,0.8672,True,
+288,0,0,0.9912,HIGH,True,True,0.8435,True,
+289,0,0,0.9990,HIGH,True,True,0.8700,True,
+290,0,0,0.9715,HIGH,True,True,0.7495,True,
+291,0,0,0.9825,HIGH,True,True,0.8107,True,
+292,0,0,0.9971,HIGH,True,True,0.9001,True,
+293,0,0,0.9753,HIGH,True,True,0.9140,True,
+294,0,0,0.9958,HIGH,True,True,0.8805,True,
+295,0,0,0.9044,HIGH,True,True,0.8863,True,
+296,0,0,0.9997,HIGH,True,True,0.8939,True,
+297,0,0,0.9975,HIGH,True,True,0.8250,True,
+298,0,0,0.9989,HIGH,True,True,0.7961,True,
+299,0,0,0.9605,HIGH,True,True,0.7758,True,
+300,1,1,0.9846,HIGH,True,True,0.8312,True,
+301,1,2,0.9492,HIGH,True,True,0.7635,False,
+302,1,1,0.5800,LOW,False,True,0.4662,True,slice disagreement; unstable CAM (IoU=0.47); low conf (0.58)
+303,1,2,0.7332,MEDIUM,True,True,0.3686,False,unstable CAM (IoU=0.37)
+304,1,1,0.9959,MEDIUM,True,False,0.8430,True,preproc disagreement
+305,1,1,0.9642,MEDIUM,True,False,0.7690,True,preproc disagreement
+306,1,2,0.6820,LOW,True,True,0.5442,False,unstable CAM (IoU=0.54); low conf (0.68)
+307,1,2,0.6665,LOW,True,True,0.5122,False,unstable CAM (IoU=0.51); low conf (0.67)
+308,1,1,0.8725,HIGH,True,True,0.9338,True,
+309,1,1,0.6632,HIGH,True,True,0.9227,True,
+310,1,1,0.9998,HIGH,True,True,0.9225,True,
+311,1,2,0.7834,HIGH,True,True,0.6198,False,
+312,1,1,0.9941,HIGH,True,True,0.8667,True,
+313,1,1,0.4521,LOW,False,True,0.3980,True,slice disagreement; unstable CAM (IoU=0.40); low conf (0.45)
+314,1,1,0.9929,HIGH,True,True,0.8977,True,
+315,1,2,0.4934,LOW,True,False,0.8260,False,preproc disagreement; low conf (0.49)
+316,1,1,0.9596,HIGH,True,True,0.8321,True,
+317,1,1,0.9961,MEDIUM,True,False,0.8354,True,preproc disagreement
+318,1,2,0.6631,HIGH,True,True,0.6749,False,
+319,1,1,0.5684,HIGH,True,True,0.8655,True,
+320,1,1,0.9084,MEDIUM,False,True,0.3354,True,slice disagreement; unstable CAM (IoU=0.34)
+321,1,1,0.9877,MEDIUM,True,False,0.8119,True,preproc disagreement
+322,1,3,0.7243,HIGH,True,True,0.8020,False,
+323,1,1,0.8282,HIGH,True,True,0.9132,True,
+324,1,1,0.7304,MEDIUM,True,False,0.8533,True,preproc disagreement
+325,1,2,0.5247,HIGH,True,True,0.7023,False,
+326,1,2,0.5892,LOW,False,True,0.1832,False,slice disagreement; unstable CAM (IoU=0.18); low conf (0.59)
+327,1,1,0.9990,HIGH,True,True,0.9295,True,
+328,1,1,0.9985,HIGH,True,True,0.8976,True,
+329,1,1,0.9112,HIGH,True,True,0.7929,True,
+330,1,1,0.9972,HIGH,True,True,0.8770,True,
+331,1,1,0.9998,HIGH,True,True,0.9225,True,
+332,1,0,0.9299,HIGH,True,True,0.8169,False,
+333,1,2,0.5503,LOW,True,True,0.4329,False,unstable CAM (IoU=0.43); low conf (0.55)
+334,1,1,0.9369,MEDIUM,True,False,0.7289,True,preproc disagreement
+335,1,1,0.9607,HIGH,True,True,0.8775,True,
+336,1,2,0.9233,HIGH,True,True,0.6635,False,
+337,1,2,0.8033,HIGH,True,True,0.6585,False,
+338,1,1,0.7531,HIGH,True,True,0.8829,True,
+339,1,1,0.9717,MEDIUM,True,False,0.8626,True,preproc disagreement
+340,1,1,0.9952,HIGH,True,True,0.8467,True,
+341,1,1,0.9826,HIGH,True,True,0.8224,True,
+342,1,1,0.9825,HIGH,True,True,0.8634,True,
+343,1,1,0.9932,HIGH,True,True,0.8733,True,
+344,1,1,0.9787,MEDIUM,True,False,0.9398,True,preproc disagreement
+345,1,1,0.8307,MEDIUM,True,False,0.8304,True,preproc disagreement
+346,1,3,0.6465,LOW,False,True,0.5102,False,slice disagreement; unstable CAM (IoU=0.51); low conf (0.65)
+347,1,1,0.9722,HIGH,True,True,0.8741,True,
+348,1,3,0.7930,HIGH,True,True,0.7090,False,
+349,1,1,0.9170,HIGH,True,True,0.7823,True,
+350,1,2,0.7910,MEDIUM,True,True,0.4874,False,unstable CAM (IoU=0.49)
+351,1,1,0.5317,LOW,False,False,0.3331,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.33); low conf (0.53)
+352,1,1,0.9980,HIGH,True,True,0.9163,True,
+353,1,1,0.9449,HIGH,True,True,0.8055,True,
+354,1,1,0.9882,HIGH,True,True,0.8852,True,
+355,1,1,0.9945,HIGH,True,True,0.8738,True,
+356,1,1,0.9884,MEDIUM,True,False,0.8766,True,preproc disagreement
+357,1,1,0.6418,LOW,True,False,0.8580,True,preproc disagreement; low conf (0.64)
+358,1,1,0.9840,HIGH,True,True,0.7633,True,
+359,1,2,0.8418,MEDIUM,True,True,0.4478,False,unstable CAM (IoU=0.45)
+360,1,1,0.8693,HIGH,True,True,0.7584,True,
+361,1,1,0.9615,HIGH,True,True,0.8649,True,
+362,1,1,0.9352,HIGH,True,True,0.8898,True,
+363,1,1,0.8640,HIGH,True,True,0.8531,True,
+364,1,2,0.9968,HIGH,True,True,0.7271,False,
+365,1,2,0.5184,LOW,True,False,0.2916,False,preproc disagreement; unstable CAM (IoU=0.29); low conf (0.52)
+366,1,2,0.5287,LOW,False,True,0.2344,False,slice disagreement; unstable CAM (IoU=0.23); low conf (0.53)
+367,1,1,0.9959,HIGH,True,True,0.9374,True,
+368,1,2,0.5607,LOW,False,True,0.1608,False,slice disagreement; unstable CAM (IoU=0.16); low conf (0.56)
+369,1,1,0.6792,LOW,True,False,0.9001,True,preproc disagreement; low conf (0.68)
+370,1,1,0.7456,MEDIUM,True,False,0.7465,True,preproc disagreement
+371,1,3,0.6494,LOW,False,False,0.2321,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.23); low conf (0.65)
+372,1,1,0.4244,LOW,False,True,0.2687,True,slice disagreement; unstable CAM (IoU=0.27); low conf (0.42)
+373,1,3,0.6494,LOW,False,False,0.2321,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.23); low conf (0.65)
+374,1,1,0.9370,MEDIUM,True,False,0.8134,True,preproc disagreement
+375,1,1,0.9631,HIGH,True,True,0.8316,True,
+376,1,1,0.9971,HIGH,True,True,0.8844,True,
+377,1,1,0.9963,HIGH,True,True,0.8711,True,
+378,1,1,0.9870,HIGH,True,True,0.9312,True,
+379,1,2,0.6721,HIGH,True,True,0.6842,False,
+380,1,2,0.4891,LOW,False,True,0.1349,False,slice disagreement; unstable CAM (IoU=0.13); low conf (0.49)
+381,1,1,0.9883,HIGH,True,True,0.8722,True,
+382,1,2,0.7489,MEDIUM,True,False,0.6569,False,preproc disagreement
+383,1,2,0.6903,LOW,True,True,0.5991,False,unstable CAM (IoU=0.60); low conf (0.69)
+384,1,1,0.6876,LOW,True,False,0.8918,True,preproc disagreement; low conf (0.69)
+385,1,1,0.9951,HIGH,True,True,0.9207,True,
+386,1,1,0.9982,HIGH,True,True,0.9345,True,
+387,1,1,0.9162,HIGH,True,True,0.7401,True,
+388,1,1,0.9812,HIGH,True,True,0.9037,True,
+389,1,1,0.9930,HIGH,True,True,0.8892,True,
+390,1,2,0.9139,MEDIUM,True,True,0.5169,False,unstable CAM (IoU=0.52)
+391,1,1,0.9269,HIGH,True,True,0.7227,True,
+392,1,1,0.9761,HIGH,True,True,0.9137,True,
+393,1,0,0.9807,HIGH,True,True,0.9110,False,
+394,1,1,0.5282,HIGH,True,True,0.7183,True,
+395,1,2,0.5426,LOW,False,True,0.1938,False,slice disagreement; unstable CAM (IoU=0.19); low conf (0.54)
+396,1,2,0.6502,LOW,True,True,0.3525,False,unstable CAM (IoU=0.35); low conf (0.65)
+397,1,1,0.4897,LOW,False,False,0.1857,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.19); low conf (0.49)
+398,1,1,0.9963,HIGH,True,True,0.9130,True,
+399,1,2,0.6483,HIGH,True,True,0.7495,False,
+400,1,1,0.8795,HIGH,True,True,0.8900,True,
+401,1,1,0.6314,LOW,False,False,0.3187,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.32); low conf (0.63)
+402,1,1,0.8882,MEDIUM,True,False,0.8896,True,preproc disagreement
+403,1,1,0.6710,LOW,True,True,0.5587,True,unstable CAM (IoU=0.56); low conf (0.67)
+404,1,2,0.6564,HIGH,True,True,0.6982,False,
+405,1,2,0.5253,LOW,False,False,0.2898,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.29); low conf (0.53)
+406,1,1,0.9811,HIGH,True,True,0.8775,True,
+407,1,1,0.9939,MEDIUM,True,False,0.8658,True,preproc disagreement
+408,1,1,0.7410,HIGH,True,True,0.8346,True,
+409,1,1,0.9879,HIGH,True,True,0.8790,True,
+410,1,1,0.5162,LOW,False,False,0.2497,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.25); low conf (0.52)
+411,1,2,0.6213,LOW,True,False,0.6399,False,preproc disagreement; low conf (0.62)
+412,1,1,0.8782,MEDIUM,True,False,0.9032,True,preproc disagreement
+413,1,2,0.9512,MEDIUM,True,True,0.4432,False,unstable CAM (IoU=0.44)
+414,1,1,0.9253,HIGH,True,True,0.7948,True,
+415,1,1,0.6418,LOW,True,True,0.5772,True,unstable CAM (IoU=0.58); low conf (0.64)
+416,1,1,0.9236,HIGH,True,True,0.8167,True,
+417,1,1,0.9465,HIGH,True,True,0.6612,True,
+418,1,1,0.6761,HIGH,True,True,0.6244,True,
+419,1,1,0.9767,HIGH,True,True,0.7281,True,
+420,1,1,0.5361,LOW,False,True,0.3651,True,slice disagreement; unstable CAM (IoU=0.37); low conf (0.54)
+421,1,1,0.6847,LOW,True,True,0.5178,True,unstable CAM (IoU=0.52); low conf (0.68)
+422,1,0,0.8433,HIGH,True,True,0.8716,False,
+423,1,1,0.9626,HIGH,True,True,0.7654,True,
+424,1,1,0.9137,HIGH,True,True,0.8685,True,
+425,1,1,0.9511,HIGH,True,True,0.6953,True,
+426,1,2,0.7860,MEDIUM,True,False,0.6955,False,preproc disagreement
+427,1,1,0.9979,HIGH,True,True,0.8608,True,
+428,1,1,0.5859,LOW,True,True,0.5383,True,unstable CAM (IoU=0.54); low conf (0.59)
+429,1,1,0.9992,HIGH,True,True,0.8714,True,
+430,1,1,0.4926,LOW,True,True,0.2173,True,unstable CAM (IoU=0.22); low conf (0.49)
+431,1,0,0.7033,MEDIUM,True,False,0.7560,False,preproc disagreement
+432,1,1,0.9909,HIGH,True,True,0.9106,True,
+433,1,1,0.9913,HIGH,True,True,0.8126,True,
+434,1,1,0.6484,LOW,True,True,0.5229,True,unstable CAM (IoU=0.52); low conf (0.65)
+435,1,1,0.9976,HIGH,True,True,0.8225,True,
+436,1,1,0.6440,LOW,True,True,0.4924,True,unstable CAM (IoU=0.49); low conf (0.64)
+437,1,1,0.9999,HIGH,True,True,0.8849,True,
+438,1,1,0.9990,HIGH,True,True,0.8793,True,
+439,1,2,0.5026,LOW,False,False,0.4105,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.41); low conf (0.50)
+440,1,1,0.5800,LOW,False,True,0.4662,True,slice disagreement; unstable CAM (IoU=0.47); low conf (0.58)
+441,1,0,0.7156,HIGH,True,True,0.8266,False,
+442,1,1,0.9956,HIGH,True,True,0.8813,True,
+443,1,1,0.9811,HIGH,True,True,0.8775,True,
+444,1,0,0.4647,LOW,False,False,0.3844,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.38); low conf (0.46)
+445,1,1,0.5162,LOW,False,False,0.2497,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.25); low conf (0.52)
+446,1,1,0.9798,HIGH,True,True,0.8795,True,
+447,1,1,0.9998,HIGH,True,True,0.8620,True,
+448,1,0,0.5563,HIGH,True,True,0.6794,False,
+449,1,1,0.9854,HIGH,True,True,0.8504,True,
+450,1,1,0.9948,HIGH,True,True,0.7861,True,
+451,1,1,0.9831,HIGH,True,True,0.8715,True,
+452,1,1,0.9968,HIGH,True,True,0.8568,True,
+453,1,1,0.7211,HIGH,True,True,0.8168,True,
+454,1,1,0.9994,HIGH,True,True,0.8692,True,
+455,1,1,0.9992,HIGH,True,True,0.8288,True,
+456,1,1,0.9511,HIGH,True,True,0.8780,True,
+457,1,1,0.9939,HIGH,True,True,0.9305,True,
+458,1,0,0.6320,LOW,True,False,0.8191,False,preproc disagreement; low conf (0.63)
+459,1,0,0.6515,HIGH,True,True,0.6374,False,
+460,1,1,0.9990,HIGH,True,True,0.8851,True,
+461,1,1,0.8551,MEDIUM,True,True,0.5756,True,unstable CAM (IoU=0.58)
+462,1,1,0.9112,HIGH,True,True,0.8081,True,
+463,1,1,0.6749,LOW,True,False,0.5495,True,preproc disagreement; unstable CAM (IoU=0.55); low conf (0.67)
+464,1,1,0.9397,HIGH,True,True,0.8679,True,
+465,1,1,0.8840,HIGH,True,True,0.6444,True,
+466,1,1,0.7691,HIGH,True,True,0.7871,True,
+467,1,1,0.7979,HIGH,True,True,0.7587,True,
+468,1,1,0.9982,HIGH,True,True,0.8646,True,
+469,1,1,0.9793,HIGH,True,True,0.8777,True,
+470,1,0,0.4777,LOW,False,False,0.4128,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.41); low conf (0.48)
+471,1,0,0.5260,LOW,True,False,0.5915,False,preproc disagreement; unstable CAM (IoU=0.59); low conf (0.53)
+472,1,1,0.9995,HIGH,True,True,0.8869,True,
+473,1,1,0.6044,HIGH,True,True,0.8053,True,
+474,1,1,0.9026,HIGH,True,True,0.7708,True,
+475,1,0,0.4941,LOW,False,False,0.4269,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.43); low conf (0.49)
+476,1,1,0.9992,HIGH,True,True,0.9421,True,
+477,1,1,0.8674,HIGH,True,True,0.7812,True,
+478,1,0,0.5385,LOW,False,False,0.2357,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.24); low conf (0.54)
+479,1,1,0.5259,LOW,False,False,0.4764,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.48); low conf (0.53)
+480,1,1,0.9991,HIGH,True,True,0.9119,True,
+481,1,1,0.9080,HIGH,True,True,0.7393,True,
+482,1,1,0.4932,HIGH,True,True,0.6830,True,
+483,1,1,0.8407,HIGH,True,True,0.7945,True,
+484,1,1,0.9993,HIGH,True,True,0.8758,True,
+485,1,1,0.9922,HIGH,True,True,0.7828,True,
+486,1,1,0.9656,HIGH,True,True,0.7950,True,
+487,1,1,0.9955,HIGH,True,True,0.8837,True,
+488,1,1,0.9300,HIGH,True,True,0.7729,True,
+489,1,1,0.9848,HIGH,True,True,0.8060,True,
+490,1,1,0.9658,HIGH,True,True,0.7555,True,
+491,1,1,0.9524,HIGH,True,True,0.7318,True,
+492,1,1,0.9591,HIGH,True,True,0.7915,True,
+493,1,1,0.7557,HIGH,True,True,0.7314,True,
+494,1,1,0.7534,HIGH,True,True,0.8046,True,
+495,1,1,0.9553,HIGH,True,True,0.7697,True,
+496,1,1,0.7557,LOW,False,False,0.5012,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.50)
+497,1,1,0.9921,HIGH,True,True,0.8762,True,
+498,1,1,0.9989,HIGH,True,True,0.8936,True,
+499,1,1,0.9907,HIGH,True,True,0.8713,True,
+500,1,1,0.9994,HIGH,True,True,0.8951,True,
+501,1,1,0.9897,HIGH,True,True,0.8468,True,
+502,1,0,0.5757,LOW,True,False,0.8211,False,preproc disagreement; low conf (0.58)
+503,1,1,0.9977,HIGH,True,True,0.9162,True,
+504,1,1,0.9790,HIGH,True,True,0.7814,True,
+505,1,1,0.9984,HIGH,True,True,0.8516,True,
+506,1,1,0.9980,HIGH,True,True,0.8287,True,
+507,1,3,0.5418,HIGH,True,True,0.6662,False,
+508,1,1,0.9517,HIGH,True,True,0.8303,True,
+509,1,1,0.9096,HIGH,True,True,0.7596,True,
+510,1,1,0.9769,HIGH,True,True,0.8253,True,
+511,1,1,0.9999,HIGH,True,True,0.9247,True,
+512,1,1,0.9943,HIGH,True,True,0.8441,True,
+513,1,1,0.6805,HIGH,True,True,0.7340,True,
+514,1,1,0.9611,HIGH,True,True,0.8010,True,
+515,1,1,0.9972,HIGH,True,True,0.8554,True,
+516,1,1,0.6321,HIGH,True,True,0.8268,True,
+517,1,1,0.9101,HIGH,True,True,0.8043,True,
+518,1,1,0.7220,HIGH,True,True,0.6111,True,
+519,1,1,0.9944,HIGH,True,True,0.9130,True,
+520,1,1,0.9978,HIGH,True,True,0.8461,True,
+521,1,1,0.9716,HIGH,True,True,0.7772,True,
+522,1,1,0.9084,HIGH,True,True,0.7398,True,
+523,1,1,0.9996,HIGH,True,True,0.8888,True,
+524,1,1,0.9596,HIGH,True,True,0.8618,True,
+525,1,1,0.8621,HIGH,True,True,0.7379,True,
+526,1,1,0.5625,HIGH,True,True,0.6568,True,
+527,1,1,0.9799,HIGH,True,True,0.8687,True,
+528,1,1,0.9953,HIGH,True,True,0.8380,True,
+529,1,1,0.8161,HIGH,True,True,0.8097,True,
+530,1,1,0.9596,HIGH,True,True,0.6545,True,
+531,1,1,0.9407,HIGH,True,True,0.8718,True,
+532,1,1,0.9020,HIGH,True,True,0.8502,True,
+533,1,1,0.9960,HIGH,True,True,0.8418,True,
+534,1,1,0.9535,HIGH,True,True,0.8484,True,
+535,1,1,0.7739,HIGH,True,True,0.6281,True,
+536,1,1,0.8137,HIGH,True,True,0.7537,True,
+537,1,1,0.7513,HIGH,True,True,0.8445,True,
+538,1,1,0.9999,HIGH,True,True,0.8738,True,
+539,1,1,0.9968,HIGH,True,True,0.8824,True,
+540,1,1,0.9319,HIGH,True,True,0.7733,True,
+541,1,0,0.4202,LOW,True,False,0.6421,False,preproc disagreement; low conf (0.42)
+542,1,1,0.9997,HIGH,True,True,0.8451,True,
+543,1,1,0.7320,HIGH,True,True,0.6871,True,
+544,1,1,0.8741,HIGH,True,True,0.9113,True,
+545,1,1,0.6538,HIGH,True,True,0.7556,True,
+546,1,1,0.7327,HIGH,True,True,0.7111,True,
+547,1,1,0.7765,HIGH,True,True,0.8717,True,
+548,1,1,0.9008,HIGH,True,True,0.6272,True,
+549,1,1,0.6874,LOW,True,True,0.4056,True,unstable CAM (IoU=0.41); low conf (0.69)
+550,1,1,0.8548,HIGH,True,True,0.6628,True,
+551,1,1,0.7843,MEDIUM,True,True,0.5921,True,unstable CAM (IoU=0.59)
+552,1,1,0.9817,HIGH,True,True,0.6843,True,
+553,1,1,0.9993,HIGH,True,True,0.8720,True,
+554,1,2,0.7395,MEDIUM,True,False,0.6081,False,preproc disagreement
+555,1,1,0.9978,HIGH,True,True,0.8563,True,
+556,1,1,0.8704,HIGH,True,True,0.7875,True,
+557,1,1,0.9595,HIGH,True,True,0.6067,True,
+558,1,1,0.9986,HIGH,True,True,0.8776,True,
+559,1,1,0.9661,MEDIUM,True,True,0.5581,True,unstable CAM (IoU=0.56)
+560,1,1,0.8441,HIGH,True,True,0.6332,True,
+561,1,1,0.8490,HIGH,True,True,0.8090,True,
+562,1,1,0.9999,HIGH,True,True,0.9269,True,
+563,1,1,0.9979,HIGH,True,True,0.8458,True,
+564,1,1,0.6643,HIGH,True,True,0.6532,True,
+565,1,0,0.8923,HIGH,True,True,0.8219,False,
+566,1,0,0.6158,LOW,True,False,0.7526,False,preproc disagreement; low conf (0.62)
+567,1,1,0.9990,HIGH,True,True,0.8533,True,
+568,1,1,0.9611,HIGH,True,True,0.8171,True,
+569,1,1,0.7469,HIGH,True,True,0.8279,True,
+570,1,1,0.4452,LOW,False,True,0.6090,True,slice disagreement; low conf (0.45)
+571,1,1,0.9405,HIGH,True,True,0.7515,True,
+572,1,1,0.9921,HIGH,True,True,0.8433,True,
+573,1,1,0.9725,HIGH,True,True,0.8615,True,
+574,1,1,0.9984,HIGH,True,True,0.8493,True,
+575,1,1,0.9376,HIGH,True,True,0.8976,True,
+576,1,1,0.9699,HIGH,True,True,0.7742,True,
+577,1,1,0.9929,HIGH,True,True,0.8544,True,
+578,1,1,0.9302,HIGH,True,True,0.8763,True,
+579,1,1,0.9986,HIGH,True,True,0.9063,True,
+580,1,1,0.7658,HIGH,True,True,0.7612,True,
+581,1,1,0.9429,HIGH,True,True,0.8468,True,
+582,1,1,0.9996,HIGH,True,True,0.8992,True,
+583,1,1,0.9994,HIGH,True,True,0.9142,True,
+584,1,1,0.9547,HIGH,True,True,0.7440,True,
+585,1,1,0.8925,HIGH,True,True,0.7164,True,
+586,1,1,0.9494,HIGH,True,True,0.7531,True,
+587,1,1,0.7579,MEDIUM,True,True,0.5666,True,unstable CAM (IoU=0.57)
+588,1,1,0.8125,HIGH,True,True,0.8224,True,
+589,1,1,0.9827,HIGH,True,True,0.8655,True,
+590,1,1,0.5205,HIGH,True,True,0.7524,True,
+591,1,1,0.9944,HIGH,True,True,0.8973,True,
+592,1,1,0.6786,LOW,True,True,0.4135,True,unstable CAM (IoU=0.41); low conf (0.68)
+593,1,1,0.9703,HIGH,True,True,0.7179,True,
+594,1,1,0.8655,HIGH,True,True,0.7008,True,
+595,1,1,0.9837,HIGH,True,True,0.7300,True,
+596,1,1,0.7475,MEDIUM,False,True,0.2453,True,slice disagreement; unstable CAM (IoU=0.25)
+597,1,1,0.5444,LOW,False,False,0.3929,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.39); low conf (0.54)
+598,1,1,0.7502,HIGH,True,True,0.7195,True,
+599,1,1,0.9781,HIGH,True,True,0.8766,True,
+600,1,1,0.6832,LOW,True,True,0.4967,True,unstable CAM (IoU=0.50); low conf (0.68)
+601,1,1,0.7818,HIGH,True,True,0.7852,True,
+602,1,1,0.9991,HIGH,True,True,0.8973,True,
+603,1,1,0.9819,HIGH,True,True,0.8846,True,
+604,1,1,0.5579,LOW,False,True,0.4095,True,slice disagreement; unstable CAM (IoU=0.41); low conf (0.56)
+605,1,1,0.9994,HIGH,True,True,0.9031,True,
+606,2,2,0.9616,MEDIUM,False,True,0.2716,True,slice disagreement; unstable CAM (IoU=0.27)
+607,2,2,0.9783,HIGH,True,True,0.6778,True,
+608,2,2,0.8755,HIGH,True,True,0.8108,True,
+609,2,2,0.9697,HIGH,True,True,0.6420,True,
+610,2,2,0.9949,MEDIUM,True,True,0.4905,True,unstable CAM (IoU=0.49)
+611,2,2,0.9814,HIGH,True,True,0.6702,True,
+612,2,2,0.7747,MEDIUM,True,True,0.4811,True,unstable CAM (IoU=0.48)
+613,2,2,0.9026,HIGH,True,True,0.7985,True,
+614,2,2,0.9976,MEDIUM,True,True,0.5540,True,unstable CAM (IoU=0.55)
+615,2,2,0.9998,HIGH,True,True,0.8636,True,
+616,2,2,0.9891,HIGH,True,True,0.7445,True,
+617,2,2,0.9299,MEDIUM,True,True,0.5873,True,unstable CAM (IoU=0.59)
+618,2,2,0.7451,MEDIUM,False,True,0.3919,True,slice disagreement; unstable CAM (IoU=0.39)
+619,2,2,0.9094,HIGH,True,True,0.7553,True,
+620,2,2,0.9889,HIGH,True,True,0.7099,True,
+621,2,2,0.5349,LOW,True,True,0.4022,True,unstable CAM (IoU=0.40); low conf (0.53)
+622,2,2,0.9706,HIGH,True,True,0.7479,True,
+623,2,2,0.9876,MEDIUM,True,True,0.4559,True,unstable CAM (IoU=0.46)
+624,2,2,0.9019,HIGH,True,True,0.8084,True,
+625,2,2,0.9975,HIGH,True,True,0.7255,True,
+626,2,2,0.9128,HIGH,True,True,0.7272,True,
+627,2,2,0.9137,HIGH,True,True,0.7874,True,
+628,2,2,0.8851,MEDIUM,True,True,0.5821,True,unstable CAM (IoU=0.58)
+629,2,2,0.9962,HIGH,True,True,0.7600,True,
+630,2,2,0.9666,MEDIUM,True,True,0.5281,True,unstable CAM (IoU=0.53)
+631,2,2,0.9837,HIGH,True,True,0.6935,True,
+632,2,2,0.9920,MEDIUM,True,True,0.5349,True,unstable CAM (IoU=0.53)
+633,2,2,0.9953,HIGH,True,True,0.6989,True,
+634,2,2,0.9311,MEDIUM,False,True,0.3902,True,slice disagreement; unstable CAM (IoU=0.39)
+635,2,0,0.5403,LOW,False,True,0.1831,False,slice disagreement; unstable CAM (IoU=0.18); low conf (0.54)
+636,2,2,0.9898,HIGH,True,True,0.7281,True,
+637,2,2,0.9783,HIGH,True,True,0.6778,True,
+638,2,2,0.9675,HIGH,True,True,0.8550,True,
+639,2,2,0.9816,HIGH,True,True,0.6184,True,
+640,2,2,0.9927,HIGH,True,True,0.8708,True,
+641,2,2,0.9868,MEDIUM,True,True,0.5473,True,unstable CAM (IoU=0.55)
+642,2,2,0.8409,HIGH,True,True,0.6606,True,
+643,2,2,0.9936,HIGH,True,True,0.6610,True,
+644,2,2,0.9031,HIGH,True,True,0.6009,True,
+645,2,2,0.9915,MEDIUM,True,True,0.4294,True,unstable CAM (IoU=0.43)
+646,2,2,0.9608,HIGH,True,True,0.8964,True,
+647,2,2,0.9727,MEDIUM,True,True,0.4893,True,unstable CAM (IoU=0.49)
+648,2,2,0.9471,HIGH,True,True,0.7491,True,
+649,2,2,0.9889,HIGH,True,True,0.8735,True,
+650,2,2,0.7451,MEDIUM,False,True,0.3919,True,slice disagreement; unstable CAM (IoU=0.39)
+651,2,2,0.7827,HIGH,True,True,0.6184,True,
+652,2,2,0.9833,MEDIUM,True,True,0.4760,True,unstable CAM (IoU=0.48)
+653,2,2,0.9745,MEDIUM,True,True,0.5343,True,unstable CAM (IoU=0.53)
+654,2,2,0.9299,MEDIUM,True,True,0.5873,True,unstable CAM (IoU=0.59)
+655,2,2,0.9900,HIGH,True,True,0.7790,True,
+656,2,2,0.7827,HIGH,True,True,0.6184,True,
+657,2,2,0.9987,HIGH,True,True,0.8572,True,
+658,2,2,0.9608,HIGH,True,True,0.8964,True,
+659,2,2,0.9299,MEDIUM,True,True,0.5873,True,unstable CAM (IoU=0.59)
+660,2,2,0.7827,HIGH,True,True,0.6184,True,
+661,2,2,0.7451,MEDIUM,False,True,0.3919,True,slice disagreement; unstable CAM (IoU=0.39)
+662,2,2,0.9466,MEDIUM,False,True,0.3438,True,slice disagreement; unstable CAM (IoU=0.34)
+663,2,2,0.9928,HIGH,True,True,0.8724,True,
+664,2,2,0.8239,MEDIUM,False,True,0.4541,True,slice disagreement; unstable CAM (IoU=0.45)
+665,2,2,0.8665,HIGH,True,True,0.7872,True,
+666,2,2,0.9924,HIGH,True,True,0.6438,True,
+667,2,2,0.7451,MEDIUM,False,True,0.3919,True,slice disagreement; unstable CAM (IoU=0.39)
+668,2,2,0.9975,HIGH,True,True,0.7255,True,
+669,2,2,0.9814,HIGH,True,True,0.7629,True,
+670,2,2,0.9972,MEDIUM,True,True,0.5784,True,unstable CAM (IoU=0.58)
+671,2,2,0.9898,HIGH,True,True,0.7281,True,
+672,2,2,0.9777,MEDIUM,True,True,0.3623,True,unstable CAM (IoU=0.36)
+673,2,2,0.9783,HIGH,True,True,0.6778,True,
+674,2,2,0.9299,MEDIUM,True,True,0.5873,True,unstable CAM (IoU=0.59)
+675,2,0,0.5403,LOW,False,True,0.1831,False,slice disagreement; unstable CAM (IoU=0.18); low conf (0.54)
+676,2,2,0.9019,HIGH,True,True,0.8084,True,
+677,2,2,0.8940,MEDIUM,True,True,0.4637,True,unstable CAM (IoU=0.46)
+678,2,2,0.9137,HIGH,True,True,0.7874,True,
+679,2,2,0.9975,HIGH,True,True,0.7255,True,
+680,2,2,0.9856,MEDIUM,True,True,0.4179,True,unstable CAM (IoU=0.42)
+681,2,2,0.8851,MEDIUM,True,True,0.5821,True,unstable CAM (IoU=0.58)
+682,2,2,0.9868,HIGH,True,True,0.7707,True,
+683,2,2,0.9745,MEDIUM,True,True,0.5343,True,unstable CAM (IoU=0.53)
+684,2,2,0.9840,MEDIUM,True,True,0.5114,True,unstable CAM (IoU=0.51)
+685,2,2,0.9877,MEDIUM,True,True,0.5466,True,unstable CAM (IoU=0.55)
+686,2,2,0.9859,HIGH,True,True,0.7446,True,
+687,2,2,0.9868,MEDIUM,True,True,0.5473,True,unstable CAM (IoU=0.55)
+688,2,2,0.9878,MEDIUM,True,True,0.5370,True,unstable CAM (IoU=0.54)
+689,2,2,0.9624,HIGH,True,True,0.8721,True,
+690,2,2,0.9783,HIGH,True,True,0.6778,True,
+691,2,2,0.8819,MEDIUM,True,True,0.5129,True,unstable CAM (IoU=0.51)
+692,2,2,0.9821,MEDIUM,True,True,0.4782,True,unstable CAM (IoU=0.48)
+693,2,2,0.9299,MEDIUM,True,True,0.5873,True,unstable CAM (IoU=0.59)
+694,2,2,0.9026,HIGH,True,True,0.7985,True,
+695,2,2,0.9914,MEDIUM,True,True,0.3782,True,unstable CAM (IoU=0.38)
+696,2,2,0.9568,HIGH,True,True,0.6854,True,
+697,2,2,0.9792,MEDIUM,True,True,0.5551,True,unstable CAM (IoU=0.56)
+698,2,2,0.9310,HIGH,True,True,0.6983,True,
+699,2,2,0.9624,HIGH,True,True,0.8721,True,
+700,2,2,0.9649,HIGH,True,True,0.8698,True,
+701,2,2,0.9743,HIGH,True,True,0.8791,True,
+702,2,2,0.9782,MEDIUM,False,True,0.3818,True,slice disagreement; unstable CAM (IoU=0.38)
+703,2,2,0.9437,HIGH,True,True,0.6017,True,
+704,2,1,0.6876,LOW,True,False,0.7409,False,preproc disagreement; low conf (0.69)
+705,2,2,0.9910,HIGH,True,True,0.6272,True,
+706,2,2,0.9964,HIGH,True,True,0.7569,True,
+707,2,2,0.9174,HIGH,True,True,0.6198,True,
+708,2,2,0.9964,MEDIUM,True,True,0.5549,True,unstable CAM (IoU=0.55)
+709,2,2,0.9675,MEDIUM,True,True,0.3164,True,unstable CAM (IoU=0.32)
+710,2,2,0.8230,MEDIUM,True,True,0.4892,True,unstable CAM (IoU=0.49)
+711,2,2,0.9232,HIGH,True,True,0.7901,True,
+712,2,2,0.9910,HIGH,True,True,0.8553,True,
+713,2,2,0.9965,HIGH,True,True,0.7500,True,
+714,2,2,0.9954,HIGH,True,True,0.7630,True,
+715,2,2,0.9880,HIGH,True,True,0.7295,True,
+716,2,2,0.9722,HIGH,True,True,0.6044,True,
+717,2,2,0.9995,HIGH,True,True,0.8634,True,
+718,2,2,0.9717,HIGH,True,True,0.8084,True,
+719,2,2,0.9988,MEDIUM,True,True,0.5113,True,unstable CAM (IoU=0.51)
+720,2,2,0.9968,HIGH,True,True,0.6600,True,
+721,2,2,0.9990,HIGH,True,True,0.9375,True,
+722,2,2,0.9818,HIGH,True,True,0.6957,True,
+723,2,2,0.9997,MEDIUM,True,True,0.5767,True,unstable CAM (IoU=0.58)
+724,2,2,0.9959,HIGH,True,True,0.7757,True,
+725,2,2,0.9843,HIGH,True,True,0.7101,True,
+726,2,2,0.9593,MEDIUM,True,True,0.5487,True,unstable CAM (IoU=0.55)
+727,2,2,0.9698,HIGH,True,True,0.6519,True,
+728,2,2,0.8052,HIGH,True,True,0.6749,True,
+729,2,2,0.9673,MEDIUM,True,True,0.4717,True,unstable CAM (IoU=0.47)
+730,2,2,0.9990,HIGH,True,True,0.8335,True,
+731,2,2,0.9978,HIGH,True,True,0.7570,True,
+732,2,2,0.9965,HIGH,True,True,0.7130,True,
+733,2,2,0.9889,HIGH,True,True,0.8109,True,
+734,2,2,0.9976,HIGH,True,True,0.8331,True,
+735,2,2,0.9874,HIGH,True,True,0.8221,True,
+736,2,2,0.9852,HIGH,True,True,0.8252,True,
+737,2,2,0.8777,HIGH,True,True,0.7156,True,
+738,2,2,0.9912,MEDIUM,True,True,0.5913,True,unstable CAM (IoU=0.59)
+739,2,2,0.9146,HIGH,True,True,0.6632,True,
+740,2,2,0.9099,HIGH,True,True,0.7154,True,
+741,2,2,0.9955,HIGH,True,True,0.6649,True,
+742,2,2,0.9906,HIGH,True,True,0.7093,True,
+743,2,2,0.9839,HIGH,True,True,0.6558,True,
+744,2,2,0.9697,HIGH,True,True,0.6270,True,
+745,2,2,0.9846,HIGH,True,True,0.8229,True,
+746,2,2,0.9898,HIGH,True,True,0.7673,True,
+747,2,2,0.9995,HIGH,True,True,0.6847,True,
+748,2,2,0.9989,HIGH,True,True,0.7551,True,
+749,2,2,0.9921,HIGH,True,True,0.6760,True,
+750,2,2,0.9984,MEDIUM,True,True,0.5562,True,unstable CAM (IoU=0.56)
+751,2,2,0.9989,HIGH,True,True,0.8377,True,
+752,2,2,0.9995,HIGH,True,True,0.6458,True,
+753,2,2,0.9972,HIGH,True,True,0.7265,True,
+754,2,2,0.9995,HIGH,True,True,0.7742,True,
+755,2,2,0.9169,HIGH,True,True,0.8164,True,
+756,2,2,0.9495,HIGH,True,True,0.6318,True,
+757,2,2,0.9755,HIGH,True,True,0.7387,True,
+758,2,2,0.9951,MEDIUM,True,True,0.4219,True,unstable CAM (IoU=0.42)
+759,2,2,0.9983,HIGH,True,True,0.6444,True,
+760,2,2,0.9879,HIGH,True,True,0.7954,True,
+761,2,2,0.9775,HIGH,True,True,0.6622,True,
+762,2,2,0.8577,HIGH,True,True,0.6553,True,
+763,2,2,0.9971,HIGH,True,True,0.6661,True,
+764,2,2,0.9757,HIGH,True,True,0.8534,True,
+765,2,2,0.9998,HIGH,True,True,0.6473,True,
+766,2,2,0.9931,HIGH,True,True,0.7504,True,
+767,2,2,0.9997,HIGH,True,True,0.8186,True,
+768,2,2,0.9933,MEDIUM,True,True,0.4764,True,unstable CAM (IoU=0.48)
+769,2,2,0.9996,HIGH,True,True,0.6749,True,
+770,2,2,0.9378,HIGH,True,True,0.7618,True,
+771,2,2,0.9899,HIGH,True,True,0.9116,True,
+772,2,2,0.9754,HIGH,True,True,0.8532,True,
+773,2,2,0.9888,HIGH,True,True,0.8123,True,
+774,2,2,0.9858,HIGH,True,True,0.7917,True,
+775,2,2,0.9983,HIGH,True,True,0.6221,True,
+776,2,2,0.9761,HIGH,True,True,0.7607,True,
+777,2,2,0.9824,HIGH,True,True,0.7882,True,
+778,2,2,0.9988,HIGH,True,True,0.6040,True,
+779,2,2,0.9980,HIGH,True,True,0.8036,True,
+780,2,2,0.8584,MEDIUM,True,True,0.5653,True,unstable CAM (IoU=0.57)
+781,2,2,0.9901,HIGH,True,True,0.7066,True,
+782,2,2,0.9816,HIGH,True,True,0.7482,True,
+783,2,2,0.9955,HIGH,True,True,0.8985,True,
+784,2,2,0.9738,HIGH,True,True,0.8601,True,
+785,2,2,0.9945,HIGH,True,True,0.8015,True,
+786,2,2,0.9985,HIGH,True,True,0.6850,True,
+787,2,2,0.9978,HIGH,True,True,0.7256,True,
+788,2,2,0.9921,HIGH,True,True,0.7640,True,
+789,2,2,0.9998,HIGH,True,True,0.8635,True,
+790,2,2,0.9981,HIGH,True,True,0.6962,True,
+791,2,2,0.9989,HIGH,True,True,0.7852,True,
+792,2,2,0.9991,MEDIUM,True,True,0.5453,True,unstable CAM (IoU=0.55)
+793,2,2,0.9924,HIGH,True,True,0.8360,True,
+794,2,2,0.9948,HIGH,True,True,0.7827,True,
+795,2,2,0.9995,HIGH,True,True,0.6774,True,
+796,2,2,0.9954,HIGH,True,True,0.6443,True,
+797,2,2,0.9298,MEDIUM,True,True,0.5572,True,unstable CAM (IoU=0.56)
+798,2,2,0.9965,HIGH,True,True,0.6238,True,
+799,2,2,0.9690,HIGH,True,True,0.6254,True,
+800,2,2,0.9834,MEDIUM,True,True,0.4966,True,unstable CAM (IoU=0.50)
+801,2,2,0.9974,HIGH,True,True,0.6625,True,
+802,2,2,0.8955,HIGH,True,True,0.8563,True,
+803,2,2,0.9997,HIGH,True,True,0.8833,True,
+804,2,2,0.9886,HIGH,True,True,0.7814,True,
+805,2,2,0.9983,HIGH,True,True,0.8058,True,
+806,2,2,0.9909,HIGH,True,True,0.6947,True,
+807,2,2,0.9973,HIGH,True,True,0.7588,True,
+808,2,2,0.9998,MEDIUM,True,True,0.5990,True,unstable CAM (IoU=0.60)
+809,2,2,0.9996,HIGH,True,True,0.7961,True,
+810,2,2,0.9859,MEDIUM,True,True,0.5689,True,unstable CAM (IoU=0.57)
+811,2,2,0.9928,HIGH,True,True,0.7914,True,
+812,2,2,0.9997,HIGH,True,True,0.7261,True,
+813,2,2,0.9953,HIGH,True,True,0.8497,True,
+814,2,2,0.9905,HIGH,True,True,0.6553,True,
+815,2,2,0.9977,HIGH,True,True,0.6903,True,
+816,2,2,0.9858,MEDIUM,True,True,0.5836,True,unstable CAM (IoU=0.58)
+817,2,2,0.9340,HIGH,True,True,0.8030,True,
+818,2,2,0.9989,HIGH,True,True,0.8375,True,
+819,2,2,0.9994,HIGH,True,True,0.7457,True,
+820,2,2,0.9455,HIGH,True,True,0.7431,True,
+821,2,2,0.9890,HIGH,True,True,0.7605,True,
+822,2,2,0.9401,HIGH,True,True,0.7757,True,
+823,2,2,0.9993,HIGH,True,True,0.8354,True,
+824,2,2,0.9166,HIGH,True,True,0.7750,True,
+825,2,2,0.9996,HIGH,True,True,0.7697,True,
+826,2,2,0.9741,HIGH,True,True,0.7362,True,
+827,2,2,0.9985,HIGH,True,True,0.8339,True,
+828,2,2,0.9934,MEDIUM,True,True,0.5706,True,unstable CAM (IoU=0.57)
+829,2,2,0.9876,HIGH,True,True,0.6118,True,
+830,2,2,0.9733,HIGH,True,True,0.7069,True,
+831,2,2,0.9861,HIGH,True,True,0.6593,True,
+832,2,2,0.9355,MEDIUM,True,True,0.4734,True,unstable CAM (IoU=0.47)
+833,2,2,0.9660,HIGH,True,True,0.7474,True,
+834,2,2,0.9940,MEDIUM,True,True,0.5212,True,unstable CAM (IoU=0.52)
+835,2,2,0.9968,HIGH,True,True,0.7691,True,
+836,2,2,0.9953,HIGH,True,True,0.8261,True,
+837,2,2,0.9788,HIGH,True,True,0.6573,True,
+838,2,2,0.9980,HIGH,True,True,0.6880,True,
+839,2,2,0.9953,HIGH,True,True,0.6719,True,
+840,2,2,0.9549,MEDIUM,True,True,0.5789,True,unstable CAM (IoU=0.58)
+841,2,2,0.9976,HIGH,True,True,0.6425,True,
+842,2,2,0.9968,HIGH,True,True,0.7232,True,
+843,2,2,0.9865,HIGH,True,True,0.6200,True,
+844,2,2,0.9666,MEDIUM,True,True,0.5625,True,unstable CAM (IoU=0.56)
+845,2,2,0.9865,HIGH,True,True,0.7822,True,
+846,2,2,0.9616,HIGH,True,True,0.7099,True,
+847,2,2,0.9872,HIGH,True,True,0.8481,True,
+848,2,2,0.9242,HIGH,True,True,0.6972,True,
+849,2,2,0.9974,HIGH,True,True,0.7279,True,
+850,2,2,0.9950,HIGH,True,True,0.7635,True,
+851,2,2,0.9892,HIGH,True,True,0.7036,True,
+852,2,2,0.9879,MEDIUM,True,True,0.5917,True,unstable CAM (IoU=0.59)
+853,2,2,0.8675,MEDIUM,True,True,0.5714,True,unstable CAM (IoU=0.57)
+854,2,2,0.9792,HIGH,True,True,0.7328,True,
+855,2,2,0.9919,HIGH,True,True,0.9157,True,
+856,2,2,0.9991,HIGH,True,True,0.6281,True,
+857,2,2,0.9941,HIGH,True,True,0.6965,True,
+858,2,2,0.9986,HIGH,True,True,0.6945,True,
+859,2,2,0.9972,HIGH,True,True,0.7483,True,
+860,2,2,0.9663,HIGH,True,True,0.7966,True,
+861,2,2,0.9998,HIGH,True,True,0.8097,True,
+862,2,2,0.9988,HIGH,True,True,0.6134,True,
+863,2,2,0.9990,MEDIUM,True,True,0.5923,True,unstable CAM (IoU=0.59)
+864,2,2,0.9996,HIGH,True,True,0.7455,True,
+865,2,2,0.9992,HIGH,True,True,0.8754,True,
+866,2,2,0.9022,HIGH,True,True,0.8758,True,
+867,2,2,0.9998,HIGH,True,True,0.7875,True,
+868,2,2,0.9997,HIGH,True,True,0.8808,True,
+869,2,2,0.9982,HIGH,True,True,0.8739,True,
+870,2,2,0.9976,MEDIUM,True,True,0.5260,True,unstable CAM (IoU=0.53)
+871,2,2,0.9991,HIGH,True,True,0.8207,True,
+872,2,2,0.9806,HIGH,True,True,0.7159,True,
+873,2,2,0.9874,HIGH,True,True,0.8016,True,
+874,2,2,0.9037,HIGH,True,True,0.6397,True,
+875,2,2,0.9994,HIGH,True,True,0.7597,True,
+876,2,2,0.9993,HIGH,True,True,0.8510,True,
+877,2,2,0.9893,MEDIUM,True,True,0.4979,True,unstable CAM (IoU=0.50)
+878,2,2,0.9701,MEDIUM,True,True,0.5425,True,unstable CAM (IoU=0.54)
+879,2,2,0.9936,HIGH,True,True,0.8104,True,
+880,2,2,0.9758,HIGH,True,True,0.7371,True,
+881,2,2,0.9981,HIGH,True,True,0.8069,True,
+882,2,2,0.9835,HIGH,True,True,0.7935,True,
+883,2,2,0.9997,HIGH,True,True,0.8598,True,
+884,2,2,0.9988,HIGH,True,True,0.7553,True,
+885,2,2,0.9967,HIGH,True,True,0.7117,True,
+886,2,2,0.9724,MEDIUM,True,True,0.5671,True,unstable CAM (IoU=0.57)
+887,2,2,0.9978,MEDIUM,True,True,0.5832,True,unstable CAM (IoU=0.58)
+888,2,2,0.9861,MEDIUM,True,True,0.4729,True,unstable CAM (IoU=0.47)
+889,2,2,0.9890,HIGH,True,True,0.6200,True,
+890,2,2,0.9975,HIGH,True,True,0.8081,True,
+891,2,2,0.9971,HIGH,True,True,0.7253,True,
+892,2,2,0.9820,HIGH,True,True,0.6984,True,
+893,2,2,0.9922,HIGH,True,True,0.8912,True,
+894,2,2,0.9978,HIGH,True,True,0.6913,True,
+895,2,2,0.9837,HIGH,True,True,0.8301,True,
+896,2,2,0.9228,MEDIUM,True,True,0.5916,True,unstable CAM (IoU=0.59)
+897,2,2,0.9940,HIGH,True,True,0.6485,True,
+898,2,2,0.8775,HIGH,True,True,0.6252,True,
+899,2,2,0.9831,HIGH,True,True,0.7011,True,
+900,2,2,0.9774,HIGH,True,True,0.9131,True,
+901,2,2,0.9946,HIGH,True,True,0.7775,True,
+902,2,2,0.9169,HIGH,True,True,0.7696,True,
+903,2,2,0.9874,HIGH,True,True,0.7760,True,
+904,2,2,0.9943,MEDIUM,True,True,0.5483,True,unstable CAM (IoU=0.55)
+905,2,2,0.9874,HIGH,True,True,0.7843,True,
+906,2,2,0.9955,MEDIUM,True,True,0.5930,True,unstable CAM (IoU=0.59)
+907,2,2,0.9957,HIGH,True,True,0.6809,True,
+908,2,2,0.9933,HIGH,True,True,0.8033,True,
+909,2,2,0.9986,HIGH,True,True,0.8465,True,
+910,2,2,0.9968,HIGH,True,True,0.7332,True,
+911,2,2,0.9903,MEDIUM,True,True,0.5670,True,unstable CAM (IoU=0.57)
+912,2,2,0.9967,MEDIUM,True,True,0.5938,True,unstable CAM (IoU=0.59)
+913,2,2,0.9489,HIGH,True,True,0.8166,True,
+914,2,2,0.9782,HIGH,True,True,0.7613,True,
+915,2,2,0.9969,HIGH,True,True,0.6603,True,
+916,2,2,0.9775,HIGH,True,True,0.7645,True,
+917,2,2,0.9997,HIGH,True,True,0.8203,True,
+918,2,2,0.9980,HIGH,True,True,0.6697,True,
+919,2,2,0.9982,HIGH,True,True,0.7771,True,
+920,2,2,0.9988,MEDIUM,True,True,0.4839,True,unstable CAM (IoU=0.48)
+921,2,2,0.9923,HIGH,True,True,0.7970,True,
+922,2,2,0.9989,HIGH,True,True,0.7172,True,
+923,2,2,0.9965,HIGH,True,True,0.6442,True,
+924,2,2,0.9911,MEDIUM,True,True,0.5211,True,unstable CAM (IoU=0.52)
+925,2,2,0.9485,HIGH,True,True,0.6879,True,
+926,2,2,0.8982,HIGH,True,True,0.8179,True,
+927,2,2,0.9993,HIGH,True,True,0.6129,True,
+928,2,2,0.9878,HIGH,True,True,0.7902,True,
+929,2,2,0.9772,HIGH,True,True,0.7369,True,
+930,2,2,0.9989,HIGH,True,True,0.7558,True,
+931,2,2,0.9989,MEDIUM,True,True,0.5443,True,unstable CAM (IoU=0.54)
+932,2,2,0.9997,HIGH,True,True,0.8398,True,
+933,2,2,0.9992,HIGH,True,True,0.6750,True,
+934,2,2,0.9960,HIGH,True,True,0.8342,True,
+935,2,2,0.9976,HIGH,True,True,0.6122,True,
+936,2,2,0.9539,MEDIUM,True,True,0.5206,True,unstable CAM (IoU=0.52)
+937,2,2,0.9359,HIGH,True,True,0.6491,True,
+938,2,2,0.9903,HIGH,True,True,0.8621,True,
+939,2,2,0.9996,HIGH,True,True,0.8207,True,
+940,2,2,0.9780,HIGH,True,True,0.7831,True,
+941,2,2,0.9931,HIGH,True,True,0.8968,True,
+942,2,2,0.9760,HIGH,True,True,0.6657,True,
+943,2,2,0.9989,HIGH,True,True,0.7017,True,
+944,2,2,0.9944,HIGH,True,True,0.7107,True,
+945,2,2,0.9921,MEDIUM,True,True,0.5817,True,unstable CAM (IoU=0.58)
+946,2,2,0.9972,HIGH,True,True,0.8150,True,
+947,2,2,0.8524,HIGH,True,True,0.7361,True,
+948,2,2,0.9657,HIGH,True,True,0.8771,True,
+949,2,2,0.9976,HIGH,True,True,0.7787,True,
+950,2,2,0.9962,MEDIUM,True,True,0.5777,True,unstable CAM (IoU=0.58)
+951,2,2,0.9973,HIGH,True,True,0.6598,True,
+952,2,2,0.8900,HIGH,True,True,0.7281,True,
+953,2,2,0.8936,HIGH,True,True,0.6616,True,
+954,2,2,0.9898,HIGH,True,True,0.6504,True,
+955,2,2,0.8873,HIGH,True,True,0.6126,True,
+956,2,2,0.9837,MEDIUM,True,True,0.5340,True,unstable CAM (IoU=0.53)
+957,2,2,0.9947,MEDIUM,True,True,0.5496,True,unstable CAM (IoU=0.55)
+958,2,2,0.9982,HIGH,True,True,0.8495,True,
+959,2,2,0.9955,HIGH,True,True,0.7596,True,
+960,2,2,0.9196,HIGH,True,True,0.6717,True,
+961,2,2,0.9960,HIGH,True,True,0.6392,True,
+962,2,2,0.9728,HIGH,True,True,0.6234,True,
+963,2,2,0.9978,HIGH,True,True,0.7815,True,
+964,2,2,0.9961,HIGH,True,True,0.7530,True,
+965,2,2,0.9722,HIGH,True,True,0.7653,True,
+966,2,2,0.9973,MEDIUM,True,True,0.5998,True,unstable CAM (IoU=0.60)
+967,2,2,0.9924,HIGH,True,True,0.7732,True,
+968,2,2,0.9858,HIGH,True,True,0.8636,True,
+969,2,2,0.9994,HIGH,True,True,0.8126,True,
+970,2,2,0.9851,HIGH,True,True,0.7434,True,
+971,2,2,0.9980,HIGH,True,True,0.7470,True,
+972,2,2,0.9777,HIGH,True,True,0.8260,True,
+973,2,2,0.9718,HIGH,True,True,0.7382,True,
+974,2,2,0.9983,HIGH,True,True,0.6971,True,
+975,2,2,0.9989,HIGH,True,True,0.8267,True,
+976,2,2,0.9610,HIGH,True,True,0.7519,True,
+977,2,2,0.9996,HIGH,True,True,0.8537,True,
+978,2,2,0.9594,MEDIUM,True,True,0.5193,True,unstable CAM (IoU=0.52)
+979,2,2,0.9995,HIGH,True,True,0.7324,True,
+980,2,2,0.9978,HIGH,True,True,0.8675,True,
+981,2,2,0.9981,HIGH,True,True,0.8621,True,
+982,2,2,0.9957,HIGH,True,True,0.7082,True,
+983,2,2,0.9825,HIGH,True,True,0.6415,True,
+984,2,2,0.9020,HIGH,True,True,0.7132,True,
+985,2,2,0.9916,HIGH,True,True,0.7569,True,
+986,2,2,0.9451,MEDIUM,True,True,0.5885,True,unstable CAM (IoU=0.59)
+987,2,2,0.9939,HIGH,True,True,0.8718,True,
+988,2,2,0.9934,HIGH,True,True,0.6772,True,
+989,2,2,0.9960,HIGH,True,True,0.6166,True,
+990,2,2,0.9823,HIGH,True,True,0.6955,True,
+991,2,2,0.9998,HIGH,True,True,0.6727,True,
+992,2,2,0.9824,MEDIUM,True,True,0.5856,True,unstable CAM (IoU=0.59)
+993,2,2,0.9039,HIGH,True,True,0.7700,True,
+994,2,2,0.9766,HIGH,True,True,0.7103,True,
+995,2,2,0.9976,HIGH,True,True,0.7345,True,
+996,2,2,0.9919,HIGH,True,True,0.7001,True,
+997,2,2,0.9999,HIGH,True,True,0.7740,True,
+998,2,2,0.9997,HIGH,True,True,0.8517,True,
+999,2,2,0.9976,HIGH,True,True,0.7227,True,
+1000,2,2,0.9993,MEDIUM,True,True,0.5835,True,unstable CAM (IoU=0.58)
+1001,2,2,0.9889,HIGH,True,True,0.8296,True,
+1002,2,2,0.9997,HIGH,True,True,0.7545,True,
+1003,2,2,0.9973,MEDIUM,True,True,0.5302,True,unstable CAM (IoU=0.53)
+1004,2,2,0.9992,HIGH,True,True,0.6576,True,
+1005,2,2,0.9954,HIGH,True,True,0.8338,True,
+1006,2,2,0.9669,HIGH,True,True,0.6087,True,
+1007,2,2,0.9928,HIGH,True,True,0.6717,True,
+1008,2,2,0.9875,MEDIUM,True,True,0.5951,True,unstable CAM (IoU=0.60)
+1009,2,2,0.9887,HIGH,True,True,0.8917,True,
+1010,2,2,0.9536,HIGH,True,True,0.6555,True,
+1011,3,3,0.9679,HIGH,True,True,0.8476,True,
+1012,3,3,0.9620,HIGH,True,True,0.7834,True,
+1013,3,1,0.9788,HIGH,True,True,0.8198,False,
+1014,3,3,0.7697,HIGH,True,True,0.7662,True,
+1015,3,3,0.9697,HIGH,True,True,0.8968,True,
+1016,3,3,0.5039,LOW,True,False,0.7882,True,preproc disagreement; low conf (0.50)
+1017,3,3,0.4931,LOW,False,False,0.3043,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.30); low conf (0.49)
+1018,3,3,0.6877,HIGH,True,True,0.7159,True,
+1019,3,1,0.9893,HIGH,True,True,0.8908,False,
+1020,3,3,0.7839,HIGH,True,True,0.6163,True,
+1021,3,3,0.8718,HIGH,True,True,0.7931,True,
+1022,3,3,0.7836,HIGH,True,True,0.6749,True,
+1023,3,3,0.5170,HIGH,True,True,0.7059,True,
+1024,3,1,0.4010,LOW,False,False,0.2737,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.27); low conf (0.40)
+1025,3,3,0.9324,HIGH,True,True,0.8221,True,
+1026,3,3,0.8404,HIGH,True,True,0.8519,True,
+1027,3,3,0.8923,HIGH,True,True,0.6689,True,
+1028,3,0,0.5017,LOW,True,False,0.8279,False,preproc disagreement; low conf (0.50)
+1029,3,0,0.8508,MEDIUM,False,True,0.3962,False,slice disagreement; unstable CAM (IoU=0.40)
+1030,3,0,0.4023,LOW,True,False,0.9035,False,preproc disagreement; low conf (0.40)
+1031,3,3,0.3756,LOW,False,True,0.2010,True,slice disagreement; unstable CAM (IoU=0.20); low conf (0.38)
+1032,3,3,0.8228,HIGH,True,True,0.8822,True,
+1033,3,3,0.6460,LOW,False,True,0.3446,True,slice disagreement; unstable CAM (IoU=0.34); low conf (0.65)
+1034,3,0,0.5573,LOW,True,False,0.5723,False,preproc disagreement; unstable CAM (IoU=0.57); low conf (0.56)
+1035,3,3,0.9833,HIGH,True,True,0.8093,True,
+1036,3,3,0.9949,HIGH,True,True,0.8374,True,
+1037,3,3,0.8842,HIGH,True,True,0.7220,True,
+1038,3,3,0.9359,HIGH,True,True,0.8524,True,
+1039,3,3,0.9830,HIGH,True,True,0.6746,True,
+1040,3,0,0.9099,HIGH,True,True,0.7024,False,
+1041,3,3,0.9685,HIGH,True,True,0.8976,True,
+1042,3,3,0.7445,HIGH,True,True,0.6603,True,
+1043,3,3,0.5392,LOW,False,True,0.2094,True,slice disagreement; unstable CAM (IoU=0.21); low conf (0.54)
+1044,3,3,0.9294,HIGH,True,True,0.7182,True,
+1045,3,3,0.4789,LOW,True,False,0.6824,True,preproc disagreement; low conf (0.48)
+1046,3,3,0.4507,LOW,False,False,0.2720,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.27); low conf (0.45)
+1047,3,3,0.8865,HIGH,True,True,0.7326,True,
+1048,3,3,0.6196,LOW,False,True,0.2584,True,slice disagreement; unstable CAM (IoU=0.26); low conf (0.62)
+1049,3,3,0.9979,HIGH,True,True,0.7543,True,
+1050,3,3,0.5105,LOW,False,True,0.4465,True,slice disagreement; unstable CAM (IoU=0.45); low conf (0.51)
+1051,3,3,0.7008,HIGH,True,True,0.8277,True,
+1052,3,3,0.7156,HIGH,True,True,0.8410,True,
+1053,3,3,0.8439,HIGH,True,True,0.8144,True,
+1054,3,0,0.5438,LOW,True,False,0.7835,False,preproc disagreement; low conf (0.54)
+1055,3,3,0.9098,HIGH,True,True,0.7661,True,
+1056,3,3,0.9991,HIGH,True,True,0.7208,True,
+1057,3,3,0.9970,HIGH,True,True,0.7986,True,
+1058,3,3,0.9385,HIGH,True,True,0.8403,True,
+1059,3,3,0.5347,LOW,False,False,0.2710,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.27); low conf (0.53)
+1060,3,1,0.7708,HIGH,True,True,0.6807,False,
+1061,3,3,0.7492,MEDIUM,True,True,0.5148,True,unstable CAM (IoU=0.51)
+1062,3,3,0.9986,HIGH,True,True,0.8280,True,
+1063,3,3,0.8974,HIGH,True,True,0.8851,True,
+1064,3,3,0.9560,HIGH,True,True,0.8745,True,
+1065,3,3,0.9928,HIGH,True,True,0.8084,True,
+1066,3,3,0.9622,HIGH,True,True,0.8406,True,
+1067,3,3,0.9664,HIGH,True,True,0.7595,True,
+1068,3,3,0.7926,HIGH,True,True,0.8211,True,
+1069,3,3,0.9869,HIGH,True,True,0.8482,True,
+1070,3,2,0.6012,LOW,True,False,0.4546,False,preproc disagreement; unstable CAM (IoU=0.45); low conf (0.60)
+1071,3,3,0.8134,HIGH,True,True,0.8257,True,
+1072,3,3,0.7424,HIGH,True,True,0.7504,True,
+1073,3,1,0.3953,LOW,False,False,0.2027,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.20); low conf (0.40)
+1074,3,3,0.8982,HIGH,True,True,0.7831,True,
+1075,3,3,0.9806,HIGH,True,True,0.7470,True,
+1076,3,3,0.7928,HIGH,True,True,0.6749,True,
+1077,3,3,0.9687,HIGH,True,True,0.8592,True,
+1078,3,1,0.5157,LOW,True,False,0.5284,False,preproc disagreement; unstable CAM (IoU=0.53); low conf (0.52)
+1079,3,1,0.7387,HIGH,True,True,0.8277,False,
+1080,3,3,0.8042,HIGH,True,True,0.7869,True,
+1081,3,3,0.9640,HIGH,True,True,0.8309,True,
+1082,3,3,0.9604,HIGH,True,True,0.8131,True,
+1083,3,3,0.8377,HIGH,True,True,0.6540,True,
+1084,3,3,0.9969,HIGH,True,True,0.8215,True,
+1085,3,3,0.8516,HIGH,True,True,0.7696,True,
+1086,3,1,0.6583,LOW,True,True,0.5162,False,unstable CAM (IoU=0.52); low conf (0.66)
+1087,3,3,0.9738,HIGH,True,True,0.7827,True,
+1088,3,3,0.9266,HIGH,True,True,0.8626,True,
+1089,3,1,0.4034,LOW,True,False,0.8164,False,preproc disagreement; low conf (0.40)
+1090,3,1,0.3859,LOW,True,False,0.8378,False,preproc disagreement; low conf (0.39)
+1091,3,3,0.9636,HIGH,True,True,0.7434,True,
+1092,3,3,0.9340,HIGH,True,True,0.8472,True,
+1093,3,3,0.9043,HIGH,True,True,0.7895,True,
+1094,3,3,0.9827,HIGH,True,True,0.6717,True,
+1095,3,3,0.8930,HIGH,True,True,0.8035,True,
+1096,3,3,0.8770,HIGH,True,True,0.7354,True,
+1097,3,1,0.7016,LOW,False,False,0.4795,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.48)
+1098,3,3,0.8161,HIGH,True,True,0.8215,True,
+1099,3,3,0.9494,HIGH,True,True,0.7493,True,
+1100,3,3,0.9982,HIGH,True,True,0.8061,True,
+1101,3,3,0.9849,HIGH,True,True,0.7860,True,
+1102,3,3,0.9841,HIGH,True,True,0.8358,True,
+1103,3,3,0.9980,HIGH,True,True,0.6987,True,
+1104,3,1,0.4825,LOW,False,False,0.4832,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.48); low conf (0.48)
+1105,3,3,0.5173,LOW,False,True,0.5254,True,slice disagreement; unstable CAM (IoU=0.53); low conf (0.52)
+1106,3,3,0.9839,HIGH,True,True,0.8669,True,
+1107,3,3,0.9656,HIGH,True,True,0.8272,True,
+1108,3,3,0.9538,HIGH,True,True,0.6764,True,
+1109,3,1,0.6720,LOW,False,False,0.2328,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.23); low conf (0.67)
+1110,3,3,0.5936,LOW,True,False,0.6310,True,preproc disagreement; low conf (0.59)
+1111,3,3,0.9007,MEDIUM,True,True,0.5268,True,unstable CAM (IoU=0.53)
+1112,3,3,0.9699,HIGH,True,True,0.7574,True,
+1113,3,3,0.9695,HIGH,True,True,0.7123,True,
+1114,3,3,0.8969,MEDIUM,False,True,0.2353,True,slice disagreement; unstable CAM (IoU=0.24)
+1115,3,3,0.6387,LOW,True,False,0.7358,True,preproc disagreement; low conf (0.64)
+1116,3,3,0.6919,HIGH,True,True,0.7354,True,
+1117,3,3,0.6412,LOW,False,True,0.3512,True,slice disagreement; unstable CAM (IoU=0.35); low conf (0.64)
+1118,3,3,0.9947,HIGH,True,True,0.8512,True,
+1119,3,3,0.9602,HIGH,True,True,0.6955,True,
+1120,3,3,0.9667,MEDIUM,True,True,0.4919,True,unstable CAM (IoU=0.49)
+1121,3,3,0.8766,HIGH,True,True,0.7633,True,
+1122,3,3,0.9899,HIGH,True,True,0.8123,True,
+1123,3,3,0.9940,HIGH,True,True,0.8660,True,
+1124,3,1,0.9860,HIGH,True,True,0.8155,False,
+1125,3,3,0.6441,HIGH,True,True,0.7238,True,
+1126,3,3,0.7823,MEDIUM,True,False,0.6994,True,preproc disagreement
+1127,3,3,0.9489,HIGH,True,True,0.7446,True,
+1128,3,3,0.8419,HIGH,True,True,0.7086,True,
+1129,3,3,0.9983,HIGH,True,True,0.8943,True,
+1130,3,3,0.9930,HIGH,True,True,0.8792,True,
+1131,3,3,0.9698,HIGH,True,True,0.8506,True,
+1132,3,3,0.5857,HIGH,True,True,0.7998,True,
+1133,3,3,0.9302,HIGH,True,True,0.7927,True,
+1134,3,2,0.5651,LOW,True,False,0.4176,False,preproc disagreement; unstable CAM (IoU=0.42); low conf (0.57)
+1135,3,3,0.9925,HIGH,True,True,0.8195,True,
+1136,3,0,0.6698,LOW,False,False,0.4669,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.47); low conf (0.67)
+1137,3,3,0.6360,HIGH,True,True,0.6238,True,
+1138,3,3,0.8862,HIGH,True,True,0.8468,True,
+1139,3,3,0.5332,LOW,False,True,0.2668,True,slice disagreement; unstable CAM (IoU=0.27); low conf (0.53)
+1140,3,3,0.8336,MEDIUM,False,True,0.2267,True,slice disagreement; unstable CAM (IoU=0.23)
+1141,3,3,0.9743,HIGH,True,True,0.8239,True,
+1142,3,3,0.9822,HIGH,True,True,0.7407,True,
+1143,3,3,0.9237,HIGH,True,True,0.8638,True,
+1144,3,3,0.8574,HIGH,True,True,0.8792,True,
+1145,3,0,0.3947,LOW,True,False,0.7543,False,preproc disagreement; low conf (0.39)
+1146,3,3,0.9654,HIGH,True,True,0.8400,True,
+1147,3,3,0.8657,HIGH,True,True,0.8103,True,
+1148,3,3,0.7677,MEDIUM,True,True,0.5510,True,unstable CAM (IoU=0.55)
+1149,3,3,0.5495,HIGH,True,True,0.6917,True,
+1150,3,3,0.9171,HIGH,True,True,0.7546,True,
+1151,3,1,0.6856,HIGH,True,True,0.7176,False,
+1152,3,2,0.4656,LOW,True,False,0.5484,False,preproc disagreement; unstable CAM (IoU=0.55); low conf (0.47)
+1153,3,1,0.8280,MEDIUM,True,False,0.8709,False,preproc disagreement
+1154,3,3,0.6243,HIGH,True,True,0.6899,True,
+1155,3,3,0.7789,HIGH,True,True,0.7136,True,
+1156,3,3,0.6272,HIGH,True,True,0.6010,True,
+1157,3,3,0.3567,LOW,True,False,0.4863,True,preproc disagreement; unstable CAM (IoU=0.49); low conf (0.36)
+1158,3,3,0.5165,LOW,False,False,0.2025,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.20); low conf (0.52)
+1159,3,3,0.9359,HIGH,True,True,0.6323,True,
+1160,3,3,0.9165,HIGH,True,True,0.6654,True,
+1161,3,3,0.6636,HIGH,True,True,0.7828,True,
+1162,3,3,0.8089,HIGH,True,True,0.8175,True,
+1163,3,3,0.9101,HIGH,True,True,0.7815,True,
+1164,3,1,0.4579,LOW,False,False,0.5560,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.56); low conf (0.46)
+1165,3,0,0.8935,HIGH,True,True,0.8127,False,
+1166,3,3,0.9360,HIGH,True,True,0.7879,True,
+1167,3,3,0.5663,LOW,False,False,0.2009,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.20); low conf (0.57)
+1168,3,3,0.7974,HIGH,True,True,0.8271,True,
+1169,3,3,0.8306,HIGH,True,True,0.7323,True,
+1170,3,3,0.6863,LOW,False,True,0.3029,True,slice disagreement; unstable CAM (IoU=0.30); low conf (0.69)
+1171,3,3,0.9803,HIGH,True,True,0.8471,True,
+1172,3,3,0.7783,MEDIUM,False,True,0.2994,True,slice disagreement; unstable CAM (IoU=0.30)
+1173,3,3,0.7042,MEDIUM,False,True,0.2776,True,slice disagreement; unstable CAM (IoU=0.28)
+1174,3,3,0.9586,HIGH,True,True,0.8539,True,
+1175,3,3,0.9384,HIGH,True,True,0.7760,True,
+1176,3,3,0.6640,LOW,False,True,0.3398,True,slice disagreement; unstable CAM (IoU=0.34); low conf (0.66)
+1177,3,3,0.9817,HIGH,True,True,0.7669,True,
+1178,3,3,0.9757,HIGH,True,True,0.8444,True,
+1179,3,3,0.6953,HIGH,True,True,0.7663,True,
+1180,3,3,0.9735,HIGH,True,True,0.7528,True,
+1181,3,3,0.9516,HIGH,True,True,0.8303,True,
+1182,3,3,0.3520,LOW,False,False,0.2645,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.26); low conf (0.35)
+1183,3,3,0.5778,HIGH,True,True,0.7056,True,
+1184,3,3,0.4894,LOW,False,True,0.2803,True,slice disagreement; unstable CAM (IoU=0.28); low conf (0.49)
+1185,3,3,0.4969,LOW,True,False,0.6048,True,preproc disagreement; low conf (0.50)
+1186,3,3,0.7965,HIGH,True,True,0.7593,True,
+1187,3,0,0.5789,LOW,True,False,0.8246,False,preproc disagreement; low conf (0.58)
+1188,3,3,0.7784,MEDIUM,False,True,0.4352,True,slice disagreement; unstable CAM (IoU=0.44)
+1189,3,0,0.4473,HIGH,True,True,0.8707,False,
+1190,3,2,0.3951,LOW,False,True,0.2758,False,slice disagreement; unstable CAM (IoU=0.28); low conf (0.40)
+1191,3,0,0.9486,MEDIUM,True,False,0.8469,False,preproc disagreement
+1192,3,3,0.7864,HIGH,True,True,0.7743,True,
+1193,3,3,0.5963,HIGH,True,True,0.6806,True,
+1194,3,3,0.9947,HIGH,True,True,0.7952,True,
+1195,3,3,0.6917,LOW,False,True,0.4196,True,slice disagreement; unstable CAM (IoU=0.42); low conf (0.69)
+1196,3,1,0.5377,LOW,False,False,0.2711,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.27); low conf (0.54)
+1197,3,3,0.4715,LOW,True,False,0.6726,True,preproc disagreement; low conf (0.47)
+1198,3,1,0.5088,LOW,True,False,0.5524,False,preproc disagreement; unstable CAM (IoU=0.55); low conf (0.51)
+1199,3,0,0.9372,HIGH,True,True,0.8061,False,
+1200,3,3,0.9493,HIGH,True,True,0.7932,True,
+1201,3,3,0.3807,LOW,False,False,0.1556,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.16); low conf (0.38)
+1202,3,3,0.9945,HIGH,True,True,0.8279,True,
+1203,3,3,0.9988,HIGH,True,True,0.8737,True,
+1204,3,3,0.8919,MEDIUM,True,False,0.8655,True,preproc disagreement
+1205,3,3,0.7631,HIGH,True,True,0.6464,True,
+1206,3,3,0.9616,HIGH,True,True,0.8004,True,
+1207,3,3,0.9808,HIGH,True,True,0.7509,True,
+1208,3,1,0.7458,LOW,False,False,0.2246,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.22)
+1209,3,1,0.5380,LOW,True,False,0.3662,False,preproc disagreement; unstable CAM (IoU=0.37); low conf (0.54)
+1210,3,3,0.5606,LOW,True,False,0.4588,True,preproc disagreement; unstable CAM (IoU=0.46); low conf (0.56)
+1211,3,3,0.9991,HIGH,True,True,0.7831,True,
+1212,3,3,0.8468,HIGH,True,True,0.8278,True,
+1213,3,3,0.8213,HIGH,True,True,0.7449,True,
+1214,3,3,0.9958,HIGH,True,True,0.8669,True,
+1215,3,3,0.9720,HIGH,True,True,0.7645,True,
+1216,3,3,0.9921,HIGH,True,True,0.7905,True,
+1217,3,3,0.8413,MEDIUM,True,True,0.4151,True,unstable CAM (IoU=0.42)
+1218,3,3,0.8518,HIGH,True,True,0.7183,True,
+1219,3,3,0.9892,HIGH,True,True,0.8562,True,
+1220,3,3,0.7028,HIGH,True,True,0.6636,True,
+1221,3,3,0.7924,HIGH,True,True,0.7242,True,
+1222,3,3,0.6604,LOW,False,True,0.2004,True,slice disagreement; unstable CAM (IoU=0.20); low conf (0.66)
+1223,3,3,0.5915,HIGH,True,True,0.7791,True,
+1224,3,3,0.9727,HIGH,True,True,0.6766,True,
+1225,3,3,0.9966,HIGH,True,True,0.8279,True,
+1226,3,3,0.5467,LOW,True,False,0.8368,True,preproc disagreement; low conf (0.55)
+1227,3,1,0.7572,LOW,False,False,0.2338,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.23)
+1228,3,3,0.9255,HIGH,True,True,0.8046,True,
+1229,3,3,0.8760,HIGH,True,True,0.8524,True,
+1230,3,3,0.8911,HIGH,True,True,0.8092,True,
+1231,3,3,0.9999,HIGH,True,True,0.8638,True,
+1232,3,3,1.0000,HIGH,True,True,0.8466,True,
+1233,3,3,0.9069,HIGH,True,True,0.7041,True,
+1234,3,1,0.5113,LOW,False,False,0.3168,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.32); low conf (0.51)
+1235,3,3,0.6594,HIGH,True,True,0.7134,True,
+1236,3,3,0.9736,HIGH,True,True,0.8039,True,
+1237,3,3,0.7117,LOW,False,False,0.3845,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.38)
+1238,3,1,0.6726,LOW,True,False,0.7140,False,preproc disagreement; low conf (0.67)
+1239,3,3,0.9992,HIGH,True,True,0.8369,True,
+1240,3,3,0.4517,LOW,True,False,0.5216,True,preproc disagreement; unstable CAM (IoU=0.52); low conf (0.45)
+1241,3,3,0.9054,HIGH,True,True,0.7903,True,
+1242,3,3,0.4925,LOW,True,False,0.6842,True,preproc disagreement; low conf (0.49)
+1243,3,3,0.8992,HIGH,True,True,0.7491,True,
+1244,3,3,0.7591,MEDIUM,True,False,0.8187,True,preproc disagreement
+1245,3,3,0.9317,HIGH,True,True,0.7610,True,
+1246,3,3,0.9984,HIGH,True,True,0.7797,True,
+1247,3,1,0.4945,LOW,False,False,0.1686,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.17); low conf (0.49)
+1248,3,1,0.5085,LOW,False,False,0.2828,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.28); low conf (0.51)
+1249,3,3,0.6778,LOW,False,True,0.3930,True,slice disagreement; unstable CAM (IoU=0.39); low conf (0.68)
+1250,3,3,0.6421,LOW,True,False,0.7277,True,preproc disagreement; low conf (0.64)
+1251,3,3,0.9802,HIGH,True,True,0.8779,True,
+1252,3,3,0.9976,HIGH,True,True,0.8199,True,
+1253,3,3,0.5679,LOW,False,True,0.5369,True,slice disagreement; unstable CAM (IoU=0.54); low conf (0.57)
+1254,3,3,0.9982,HIGH,True,True,0.7651,True,
+1255,3,3,0.9709,MEDIUM,True,True,0.5934,True,unstable CAM (IoU=0.59)
+1256,3,3,0.9880,HIGH,True,True,0.6160,True,
+1257,3,3,0.5460,LOW,True,False,0.6440,True,preproc disagreement; low conf (0.55)
+1258,3,3,0.7939,MEDIUM,True,True,0.4331,True,unstable CAM (IoU=0.43)
+1259,3,3,0.8024,MEDIUM,True,True,0.5849,True,unstable CAM (IoU=0.58)
+1260,3,3,0.6915,HIGH,True,True,0.7305,True,
+1261,3,3,0.8321,MEDIUM,True,True,0.4715,True,unstable CAM (IoU=0.47)
+1262,3,1,0.5657,LOW,True,False,0.8275,False,preproc disagreement; low conf (0.57)
+1263,3,3,0.9692,MEDIUM,True,True,0.5066,True,unstable CAM (IoU=0.51)
+1264,3,3,0.7759,MEDIUM,True,True,0.5737,True,unstable CAM (IoU=0.57)
+1265,3,3,0.7897,HIGH,True,True,0.6955,True,
+1266,3,3,0.9672,HIGH,True,True,0.7416,True,
+1267,3,3,0.9868,HIGH,True,True,0.7711,True,
+1268,3,3,0.9992,HIGH,True,True,0.7492,True,
+1269,3,3,0.7917,HIGH,True,True,0.7590,True,
+1270,3,1,0.4495,LOW,False,True,0.1566,False,slice disagreement; unstable CAM (IoU=0.16); low conf (0.45)
+1271,3,3,0.9395,HIGH,True,True,0.7404,True,
+1272,3,1,0.5317,LOW,False,False,0.3904,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.39); low conf (0.53)
+1273,3,3,0.9864,HIGH,True,True,0.7292,True,
+1274,3,3,0.9949,HIGH,True,True,0.8440,True,
+1275,3,3,0.7213,MEDIUM,True,False,0.3575,True,preproc disagreement; unstable CAM (IoU=0.36)
+1276,3,0,0.5395,LOW,True,False,0.8021,False,preproc disagreement; low conf (0.54)
+1277,3,3,0.8832,MEDIUM,True,True,0.5868,True,unstable CAM (IoU=0.59)
+1278,3,3,0.9329,HIGH,True,True,0.7196,True,
+1279,3,3,0.9707,HIGH,True,True,0.7678,True,
+1280,3,1,0.8948,HIGH,True,True,0.8741,False,
+1281,3,3,0.8934,HIGH,True,True,0.6226,True,
+1282,3,3,0.9236,MEDIUM,True,True,0.4740,True,unstable CAM (IoU=0.47)
+1283,3,3,0.7086,MEDIUM,True,False,0.6299,True,preproc disagreement
+1284,3,3,0.5522,HIGH,True,True,0.7323,True,
+1285,3,3,0.9790,HIGH,True,True,0.7016,True,
+1286,3,3,0.9565,HIGH,True,True,0.8966,True,
+1287,3,2,0.5419,LOW,False,True,0.3450,False,slice disagreement; unstable CAM (IoU=0.35); low conf (0.54)
+1288,3,3,0.9784,MEDIUM,True,True,0.5221,True,unstable CAM (IoU=0.52)
+1289,3,3,0.9567,HIGH,True,True,0.7553,True,
+1290,3,3,0.9705,HIGH,True,True,0.8644,True,
+1291,3,3,0.6699,LOW,False,True,0.2585,True,slice disagreement; unstable CAM (IoU=0.26); low conf (0.67)
+1292,3,3,0.9595,HIGH,True,True,0.8117,True,
+1293,3,3,0.7462,MEDIUM,True,False,0.6548,True,preproc disagreement
+1294,3,3,0.5255,LOW,False,False,0.1858,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.19); low conf (0.53)
+1295,3,3,0.9604,MEDIUM,True,True,0.3329,True,unstable CAM (IoU=0.33)
+1296,3,3,0.5995,LOW,True,True,0.5593,True,unstable CAM (IoU=0.56); low conf (0.60)
+1297,3,1,0.4199,LOW,False,False,0.1780,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.18); low conf (0.42)
+1298,3,3,0.4077,LOW,False,False,0.1747,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.17); low conf (0.41)
+1299,3,3,0.8285,MEDIUM,True,False,0.7445,True,preproc disagreement
+1300,3,3,0.9770,HIGH,True,True,0.7406,True,
+1301,3,3,0.7457,HIGH,True,True,0.7508,True,
+1302,3,3,0.5800,LOW,False,False,0.0806,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.08); low conf (0.58)
+1303,3,0,0.3581,LOW,False,False,0.0367,False,slice disagreement; preproc disagreement; unstable CAM (IoU=0.04); low conf (0.36)
+1304,3,3,0.6077,LOW,False,True,0.3414,True,slice disagreement; unstable CAM (IoU=0.34); low conf (0.61)
+1305,3,3,0.6138,HIGH,True,True,0.6594,True,
+1306,3,3,0.9599,HIGH,True,True,0.7097,True,
+1307,3,3,0.5834,HIGH,True,True,0.6451,True,
+1308,3,3,0.4638,LOW,False,False,0.2166,True,slice disagreement; preproc disagreement; unstable CAM (IoU=0.22); low conf (0.46)
+1309,3,3,0.9911,HIGH,True,True,0.7014,True,
+1310,3,3,0.9765,HIGH,True,True,0.7191,True,

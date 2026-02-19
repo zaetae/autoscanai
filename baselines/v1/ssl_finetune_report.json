@@ -1,0 +1,46 @@
+{
+  "method": "SimCLR + Fine-tune",
+  "pretraining": {
+    "encoder_checkpoint": "ssl_simclr_encoder.pth",
+    "epochs": 50,
+    "num_images": 71021,
+    "final_loss": 4.281430502660869,
+    "best_loss": 4.281430502660869
+  },
+  "finetuning": {
+    "frozen_epochs": 5,
+    "full_epochs": 25,
+    "train_images": 4571,
+    "val_images": 1141,
+    "encoder_lr": 1e-05,
+    "fc_lr": 0.0001,
+    "optimal_temperature": 0.6663316582914574
+  },
+  "accuracy": {
+    "val_accuracy": 0.9877300613496932,
+    "val_per_class": {
+      "glioma": 0.9772727272727273,
+      "meningioma": 0.9812734082397003,
+      "notumor": 0.9968652037617555,
+      "pituitary": 0.993127147766323
+    },
+    "test_accuracy": 0.9916094584286804,
+    "test_per_class": {
+      "glioma": 0.9833333333333333,
+      "meningioma": 0.9901960784313726,
+      "notumor": 0.9975308641975309,
+      "pituitary": 0.9933333333333333
+    }
+  },
+  "calibration": {
+    "val_ece": 0.007581984416943288,
+    "test_ece": 0.005914261466578441,
+    "optimal_temperature": 0.6663316582914574
+  },
+  "timestamp": "2026-02-09T22:15:59.321473",
+  "comparison_vs_baseline": {
+    "baseline_test_accuracy": 0.37528604118993136,
+    "ssl_test_accuracy": 0.9916094584286804,
+    "improvement": 0.6163234172387491
+  }
+}

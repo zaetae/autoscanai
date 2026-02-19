@@ -1,0 +1,19 @@
+{
+    "description": "Baseline v1 — best pipeline as of 2026-02-08",
+    "primary_model": {
+        "path": "models/autoscanai_diverse_trained.pth",
+        "md5": "7bc5d5d639f73ec333ea385c4bffdfc9",
+        "bytes": 44773404,
+        "architecture": "DiverseModel (ResNet18, 1ch input, 4-class, learnable temperature)"
+    },
+    "failure_finetuned_model": {
+        "path": "models/autoscanai_failure_finetuned.pth",
+        "md5": "0bce2097c7e94fc73046fb773ec9bb5e",
+        "bytes": 44773470
+    },
+    "cam_blur_constrained_model": {
+        "path": "models/autoscanai_cam_blur_constrained.pth",
+        "md5": "b62b11926f8e7639d0bb35ece6b1df9e",
+        "bytes": 44773921
+    }
+}

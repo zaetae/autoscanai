@@ -1,0 +1,18 @@
+# Web Application Requirements
+
+# Core Flask
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Image processing
+Pillow==10.1.0
+numpy==1.24.3
+
+# Medical imaging
+nibabel==5.2.0
+scikit-image==0.22.0
+scipy==1.11.4
+
+# Already in your requirements.txt
+# torch
+# matplotlib

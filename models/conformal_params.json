@@ -1,0 +1,17 @@
+{
+  "q_hat": 0.9899407909991493,
+  "alpha": 0.02,
+  "lambda": 0.01,
+  "k_reg": 1,
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "calibration_n": 392,
+  "calibration_seed": 42,
+  "model_checkpoint": "autoscanai_diverse_trained.pth",
+  "model_temperature": 0.9917900562286377,
+  "posthoc_temperature": 0.2723618090452261
+}

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Brain Reconstruction</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f8f9fa;
+        }
+
+        .upload-box.dragover {
+            border-color: #764ba2;
+            background: #e9ecef;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .viewer-container {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        #viewer3d {
+            width: 100%;
+            height: 600px;
+            display: block;
+        }
+
+        .controls-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            max-width: 250px;
+        }
+
+        .controls-overlay h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .controls-overlay ul {
+            list-style: none;
+            line-height: 1.8;
+        }
+
+        .stats {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .viewer-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .viewer-controls h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px 0;
+            display: block;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .toggle-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slider-container {
+            margin: 10px 0;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+
+        .slider-container input[type="range"] {
+            width: 100%;
+        }
+
+        .overview-image {
+            width: 100%;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        /* Debug Panel Styles */
+        .debug-panel {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #00ff00;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85em;
+            max-width: 320px;
+            border: 1px solid #00ff00;
+            z-index: 100;
+        }
+
+        .debug-panel.visible {
+            display: block;
+        }
+
+        .debug-panel h4 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1em;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+        }
+
+        .debug-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0;
+            padding: 2px 0;
+        }
+
+        .debug-label {
+            color: #aaa;
+        }
+
+        .debug-value {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .debug-value.warning {
+            color: #ffcc00;
+        }
+
+        .debug-value.error {
+            color: #ff4444;
+        }
+
+        .debug-value.ok {
+            color: #00ff00;
+        }
+
+        .debug-separator {
+            border-top: 1px dashed #444;
+            margin: 8px 0;
+        }
+
+        /* Warning Badges */
+        .warning-badge {
+            display: none;
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: bold;
+            z-index: 99;
+            max-width: 280px;
+        }
+
+        .warning-badge.visible {
+            display: block;
+        }
+
+        .warning-badge.warning {
+            background: rgba(255, 193, 7, 0.9);
+            color: #000;
+            border: 2px solid #ffc107;
+        }
+
+        .warning-badge.error {
+            background: rgba(220, 53, 69, 0.9);
+            color: #fff;
+            border: 2px solid #dc3545;
+        }
+
+        .warning-badge.info {
+            background: rgba(23, 162, 184, 0.9);
+            color: #fff;
+            border: 2px solid #17a2b8;
+        }
+
+        .debug-mode-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #ff4444;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            z-index: 1000;
+            display: none;
+        }
+
+        .debug-mode-indicator.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug Mode Indicator -->
+    <div class="debug-mode-indicator" id="debugModeIndicator">DEBUG MODE</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🧠 3D Brain Reconstruction</h1>
+            <p>Upload an MRI image and see it in 3D</p>
+        </div>
+
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drop MRI image here or click to browse</div>
+                    <div class="upload-hint">Supports JPG, PNG (max 16MB)</div>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png">
+                </div>
+                <button class="btn" id="uploadBtn" disabled>Upload and Reconstruct 3D</button>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <h2>Creating 3D Brain...</h2>
+                <p>This may take 10-30 seconds</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error" id="error"></div>
+
+            <!-- Results -->
+            <div class="results" id="results">
+                <h2 style="margin-bottom: 20px;">🎉 Your 3D Brain is Ready!</h2>
+                
+                <!-- 3D Viewer -->
+                <div class="viewer-container">
+                    <canvas id="viewer3d"></canvas>
+                    
+                    <div class="controls-overlay">
+                        <h3>🖱️ Controls</h3>
+                        <ul>
+                            <li>🔄 Left Drag: Rotate</li>
+                            <li>🔍 Scroll: Zoom</li>
+                            <li>↔️ Right Drag: Pan</li>
+                        </ul>
+                    </div>
+
+                    <div class="stats" id="stats">
+                        <div>Vertices: <span id="vertexCount">0</span></div>
+                        <div>Faces: <span id="faceCount">0</span></div>
+                        <div id="tumorStats" style="margin-top: 8px; display: none;">
+                            <div style="color: #ff6b6b;">Tumor: <span id="tumorVertexCount">0</span> verts</div>
+                        </div>
+                    </div>
+
+                    <div class="viewer-controls" id="viewerControls">
+                        <h3>View Options</h3>
+                        <button class="toggle-btn" id="focusTumorBtn" disabled>
+                            Focus Tumor
+                        </button>
+                        <button class="toggle-btn" id="resetViewBtn">
+                            Reset View
+                        </button>
+                        <div class="slider-container">
+                            <label>Brain Opacity: <span id="brainOpacityValue">0.3</span></label>
+                            <input type="range" id="brainOpacitySlider" min="0" max="1" step="0.05" value="0.3">
+                        </div>
+                        <div class="slider-container">
+                            <label>Tumor Glow: <span id="tumorGlowValue">0.4</span></label>
+                            <input type="range" id="tumorGlowSlider" min="0" max="1" step="0.05" value="0.4">
+                        </div>
+                    </div>
+
+                    <!-- Debug Panel (visible when ?debug=1) -->
+                    <div class="debug-panel" id="debugPanel">
+                        <h4>Debug Info</h4>
+                        <div class="debug-row">
+                            <span class="debug-label">Confidence:</span>
+                            <span class="debug-value" id="debugConfidence">--</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-label">Prediction:</span>
+                            <span class="debug-value" id="debugPrediction">--</span>
+                        </div>
+                        <div class="debug-separator"></div>
+                        <div class="debug-row">
+                            <span class="debug-label">Tumor Voxels:</span>
+                            <span class="debug-value" id="debugTumorVoxels">--</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-label">Thickness:</span>
+                            <span class="debug-value" id="debugThickness">--</span>
+                        </div>
+                        <div class="debug-separator"></div>
+                        <div class="debug-row">
+                            <span class="debug-label">Brain Faces:</span>
+                            <span class="debug-value" id="debugBrainFaces">--</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-label">Tumor Faces:</span>
+                            <span class="debug-value" id="debugTumorFaces">--</span>
+                        </div>
+                        <div class="debug-row">
+                            <span class="debug-label">Total Faces:</span>
+                            <span class="debug-value" id="debugTotalFaces">--</span>
+                        </div>
+                        <div class="debug-separator"></div>
+                        <div class="debug-row">
+                            <span class="debug-label">Status:</span>
+                            <span class="debug-value" id="debugStatus">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Warning Badge (visible when thresholds not met) -->
+                    <div class="warning-badge" id="warningBadge">
+                        <span id="warningText"></span>
+                    </div>
+                </div>
+
+                <!-- Overview Image -->
+                <img id="overviewImage" class="overview-image" alt="Reconstruction Overview">
+
+                <!-- Download Section -->
+                <div class="download-section">
+                    <h3>📥 Download Files</h3>
+                    <button class="btn" onclick="window.location.reload()">Upload Another Image</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let scene, camera, renderer, controls;
+        let brainMesh = null;
+        let tumorMesh = null;
+        let brainMaterial = null;
+        let tumorMaterial = null;
+        let tumorBoundingBox = null;
+        let initialCameraState = null;
+
+        // Debug mode detection
+        const urlParams = new URLSearchParams(window.location.search);
+        const DEBUG_MODE = urlParams.get('debug') === '1' || urlParams.get('debug') === 'true';
+
+        // Thresholds for warnings
+        const THRESHOLDS = {
+            minConfidence: 0.5,
+            minTumorVoxels: 100,
+            minTumorFaces: 50,
+            minThickness: 3
+        };
+
+        // Store response data for debug
+        let lastResponseData = null;
+
+        // Initialize debug mode indicator
+        if (DEBUG_MODE) {
+            document.getElementById('debugModeIndicator').classList.add('visible');
+            console.log('[DEBUG] Debug mode enabled via ?debug=1');
+        }
+
+        // Upload box interactions
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        uploadBox.addEventListener('click', () => fileInput.click());
+
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect() {
+            if (fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                uploadBtn.disabled = false;
+                uploadBox.querySelector('.upload-text').textContent = `Selected: ${selectedFile.name}`;
+            }
+        }
+
+        uploadBtn.addEventListener('click', uploadAndReconstruct);
+
+        async function uploadAndReconstruct() {
+            if (!selectedFile) return;
+
+            // Show loading
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Upload failed');
+                }
+
+                // Hide loading, show results
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+
+                // Store response data for debug panel
+                lastResponseData = data;
+
+                // Display overview image (with fallback)
+                const overviewImg = document.getElementById('overviewImage');
+                if (data.overview_image) {
+                    overviewImg.src = data.overview_image;
+                    overviewImg.style.display = 'block';
+                } else {
+                    overviewImg.style.display = 'none';
+                }
+
+                // Initialize 3D viewer with full mesh data (brain + tumor)
+                // Pass both brain_mesh and tumor_mesh to the viewer
+                const meshData = {
+                    brain_mesh: data.brain_mesh || data.mesh,
+                    tumor_mesh: data.tumor_mesh || null,
+                    vertices: (data.brain_mesh || data.mesh)?.vertices,
+                    faces: (data.brain_mesh || data.mesh)?.faces,
+                    vertex_count: data.brain_mesh?.vertex_count || data.mesh?.vertex_count,
+                    face_count: data.brain_mesh?.face_count || data.mesh?.face_count
+                };
+
+                // Graceful handling: only init viewer if we have mesh data
+                if (meshData.brain_mesh || meshData.vertices) {
+                    init3DViewer(meshData, data);
+                } else {
+                    console.warn('[Viewer] No mesh data available');
+                    document.getElementById('viewer3d').style.display = 'none';
+                    showWarning('No 3D mesh data available for this scan', 'info');
+                }
+
+                // Update debug panel if in debug mode
+                if (DEBUG_MODE) {
+                    updateDebugPanel(data, meshData);
+                }
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = `Error: ${error.message}`;
+                document.getElementById('uploadSection').style.display = 'block';
+            }
+        }
+
+        function init3DViewer(meshData, responseData = null) {
+            const canvas = document.getElementById('viewer3d');
+
+            // Graceful fallback if canvas not found
+            if (!canvas) {
+                console.error('[Viewer] Canvas element not found');
+                return;
+            }
+            const container = canvas.parentElement;
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(
+                75,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                1000
+            );
+            camera.position.set(2, 2, 2);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight1.position.set(5, 5, 5);
+            scene.add(directionalLight1);
+
+            const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.4);
+            directionalLight2.position.set(-5, -5, -5);
+            scene.add(directionalLight2);
+
+            // Add a subtle point light for tumor highlighting
+            const tumorLight = new THREE.PointLight(0xff4444, 0.5, 10);
+            tumorLight.position.set(0, 0, 0);
+            scene.add(tumorLight);
+
+            // ============================================================
+            // BRAIN MESH - Slightly transparent
+            // ============================================================
+            let brainData = meshData.brain_mesh || meshData;  // Support both new and old format
+
+            // Graceful handling: check for valid mesh data
+            if (!brainData || !brainData.vertices || !brainData.faces) {
+                console.error('[Viewer] Invalid brain mesh data:', brainData);
+                showWarning('Brain mesh data is missing or invalid', 'error');
+                return;
+            }
+
+            if (brainData.vertices.length === 0 || brainData.faces.length === 0) {
+                console.warn('[Viewer] Empty brain mesh data');
+                showWarning('Brain mesh is empty', 'warning');
+                return;
+            }
+
+            let brainGeometry, brainVertices, brainIndices;
+            try {
+                brainGeometry = new THREE.BufferGeometry();
+                brainVertices = new Float32Array(brainData.vertices.flat());
+                brainIndices = new Uint32Array(brainData.faces.flat());
+            } catch (e) {
+                console.error('[Viewer] Error creating brain geometry:', e);
+                showWarning('Failed to create brain mesh: ' + e.message, 'error');
+                return;
+            }
+
+            brainGeometry.setAttribute('position', new THREE.BufferAttribute(brainVertices, 3));
+            brainGeometry.setIndex(new THREE.BufferAttribute(brainIndices, 1));
+            brainGeometry.computeVertexNormals();
+
+            // Brain material: semi-transparent pinkish-gray
+            brainMaterial = new THREE.MeshPhongMaterial({
+                color: 0xeeccbb,          // Warm brain color
+                shininess: 20,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.3,              // Semi-transparent to see tumor
+                depthWrite: false          // Better transparency rendering
+            });
+
+            brainMesh = new THREE.Mesh(brainGeometry, brainMaterial);
+            brainMesh.renderOrder = 1;     // Render after tumor
+            scene.add(brainMesh);
+
+            let totalVertices = brainData.vertex_count || brainData.vertices.length;
+            let totalFaces = brainData.face_count || brainData.faces.length;
+
+            // ============================================================
+            // TUMOR MESH - High contrast + emissive glow
+            // ============================================================
+            if (meshData.tumor_mesh && meshData.tumor_mesh.vertices && meshData.tumor_mesh.vertices.length > 0) {
+                const tumorData = meshData.tumor_mesh;
+
+                const tumorGeometry = new THREE.BufferGeometry();
+                const tumorVertices = new Float32Array(tumorData.vertices.flat());
+                const tumorIndices = new Uint32Array(tumorData.faces.flat());
+
+                tumorGeometry.setAttribute('position', new THREE.BufferAttribute(tumorVertices, 3));
+                tumorGeometry.setIndex(new THREE.BufferAttribute(tumorIndices, 1));
+                tumorGeometry.computeVertexNormals();
+
+                // Tumor material: high-contrast red with emissive glow
+                tumorMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xff3333,           // Bright red
+                    emissive: 0xff0000,        // Red emissive glow
+                    emissiveIntensity: 0.4,    // Moderate glow
+                    shininess: 80,             // Shiny surface
+                    side: THREE.DoubleSide,
+                    transparent: false
+                });
+
+                tumorMesh = new THREE.Mesh(tumorGeometry, tumorMaterial);
+                tumorMesh.renderOrder = 0;    // Render first (so brain transparency works)
+                scene.add(tumorMesh);
+
+                // Compute tumor bounding box for camera framing
+                tumorGeometry.computeBoundingBox();
+                tumorBoundingBox = tumorGeometry.boundingBox;
+
+                // Position tumor light at tumor center
+                const tumorCenter = new THREE.Vector3();
+                tumorBoundingBox.getCenter(tumorCenter);
+                tumorLight.position.copy(tumorCenter);
+
+                // Update tumor stats
+                document.getElementById('tumorStats').style.display = 'block';
+                document.getElementById('tumorVertexCount').textContent = (tumorData.vertex_count || tumorData.vertices.length).toLocaleString();
+
+                totalVertices += tumorData.vertex_count || tumorData.vertices.length;
+                totalFaces += tumorData.face_count || tumorData.faces.length;
+
+                // Enable focus tumor button
+                document.getElementById('focusTumorBtn').disabled = false;
+            } else {
+                // No tumor - hide tumor controls
+                document.getElementById('tumorStats').style.display = 'none';
+                document.getElementById('focusTumorBtn').disabled = true;
+            }
+
+            // Update total stats
+            document.getElementById('vertexCount').textContent = totalVertices.toLocaleString();
+            document.getElementById('faceCount').textContent = totalFaces.toLocaleString();
+
+            // Save initial camera state for reset
+            initialCameraState = {
+                position: camera.position.clone(),
+                target: controls.target.clone()
+            };
+
+            // ============================================================
+            // UI CONTROLS
+            // ============================================================
+
+            // Focus Tumor Button
+            document.getElementById('focusTumorBtn').addEventListener('click', focusOnTumor);
+
+            // Reset View Button
+            document.getElementById('resetViewBtn').addEventListener('click', resetView);
+
+            // Brain Opacity Slider
+            const brainOpacitySlider = document.getElementById('brainOpacitySlider');
+            brainOpacitySlider.addEventListener('input', (e) => {
+                const opacity = parseFloat(e.target.value);
+                brainMaterial.opacity = opacity;
+                document.getElementById('brainOpacityValue').textContent = opacity.toFixed(2);
+            });
+
+            // Tumor Glow Slider
+            const tumorGlowSlider = document.getElementById('tumorGlowSlider');
+            tumorGlowSlider.addEventListener('input', (e) => {
+                const glow = parseFloat(e.target.value);
+                if (tumorMaterial) {
+                    tumorMaterial.emissiveIntensity = glow;
+                }
+                document.getElementById('tumorGlowValue').textContent = glow.toFixed(2);
+            });
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        /**
+         * Focus camera on tumor bounding box with margin
+         */
+        function focusOnTumor() {
+            if (!tumorBoundingBox || !tumorMesh) {
+                console.warn('No tumor mesh to focus on');
+                return;
+            }
+
+            // Get tumor center and size
+            const center = new THREE.Vector3();
+            tumorBoundingBox.getCenter(center);
+
+            const size = new THREE.Vector3();
+            tumorBoundingBox.getSize(size);
+
+            // Calculate camera distance based on tumor size with margin
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const margin = 2.5;  // 2.5x margin around tumor
+            const fov = camera.fov * (Math.PI / 180);
+            const distance = (maxDim * margin) / (2 * Math.tan(fov / 2));
+
+            // Animate camera to new position
+            const targetPosition = new THREE.Vector3(
+                center.x + distance * 0.7,
+                center.y + distance * 0.5,
+                center.z + distance * 0.7
+            );
+
+            // Smooth animation using requestAnimationFrame
+            const startPosition = camera.position.clone();
+            const startTarget = controls.target.clone();
+            const duration = 800;  // ms
+            const startTime = Date.now();
+
+            function animateCamera() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease-out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                camera.position.lerpVectors(startPosition, targetPosition, eased);
+                controls.target.lerpVectors(startTarget, center, eased);
+                controls.update();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateCamera);
+                }
+            }
+
+            animateCamera();
+
+            // Visual feedback
+            const btn = document.getElementById('focusTumorBtn');
+            btn.classList.add('active');
+            setTimeout(() => btn.classList.remove('active'), 1000);
+        }
+
+        /**
+         * Reset camera to initial view
+         */
+        function resetView() {
+            if (!initialCameraState) return;
+
+            const startPosition = camera.position.clone();
+            const startTarget = controls.target.clone();
+            const duration = 600;
+            const startTime = Date.now();
+
+            function animateReset() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                camera.position.lerpVectors(startPosition, initialCameraState.position, eased);
+                controls.target.lerpVectors(startTarget, initialCameraState.target, eased);
+                controls.update();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateReset);
+                }
+            }
+
+            animateReset();
+        }
+
+        /**
+         * Update the debug panel with diagnostic information
+         */
+        function updateDebugPanel(responseData, meshData) {
+            if (!DEBUG_MODE) return;
+
+            const debugPanel = document.getElementById('debugPanel');
+            debugPanel.classList.add('visible');
+
+            // Extract values with safe fallbacks
+            const confidence = responseData?.confidence ?? responseData?.prediction_confidence ?? null;
+            const prediction = responseData?.prediction ?? responseData?.predicted_class ?? 'unknown';
+            const tumorVoxels = responseData?.tumor_voxels ?? responseData?.volume_mm3 ?? null;
+            const thickness = responseData?.thickness ?? responseData?.z_extent ?? null;
+
+            // Mesh face counts
+            const brainFaces = meshData?.brain_mesh?.face_count ?? meshData?.face_count ?? 0;
+            const tumorFaces = meshData?.tumor_mesh?.face_count ?? 0;
+            const totalFaces = brainFaces + tumorFaces;
+
+            // Update debug panel elements
+            const confEl = document.getElementById('debugConfidence');
+            if (confidence !== null) {
+                const confPct = (confidence * 100).toFixed(1);
+                confEl.textContent = `${confPct}%`;
+                confEl.className = 'debug-value ' + getConfidenceClass(confidence);
+            } else {
+                confEl.textContent = 'N/A';
+                confEl.className = 'debug-value warning';
+            }
+
+            document.getElementById('debugPrediction').textContent = prediction || 'unknown';
+
+            const voxelEl = document.getElementById('debugTumorVoxels');
+            if (tumorVoxels !== null) {
+                voxelEl.textContent = typeof tumorVoxels === 'number' ? tumorVoxels.toLocaleString() : tumorVoxels;
+                voxelEl.className = 'debug-value ' + getVoxelClass(tumorVoxels);
+            } else {
+                voxelEl.textContent = tumorFaces > 0 ? '~estimated' : 'N/A';
+                voxelEl.className = 'debug-value warning';
+            }
+
+            const thickEl = document.getElementById('debugThickness');
+            if (thickness !== null) {
+                thickEl.textContent = typeof thickness === 'number' ? `${thickness} slices` : thickness;
+                thickEl.className = 'debug-value ' + getThicknessClass(thickness);
+            } else {
+                thickEl.textContent = 'N/A';
+                thickEl.className = 'debug-value';
+            }
+
+            document.getElementById('debugBrainFaces').textContent = brainFaces.toLocaleString();
+
+            const tumorFaceEl = document.getElementById('debugTumorFaces');
+            tumorFaceEl.textContent = tumorFaces.toLocaleString();
+            tumorFaceEl.className = 'debug-value ' + (tumorFaces < THRESHOLDS.minTumorFaces ? 'warning' : 'ok');
+
+            document.getElementById('debugTotalFaces').textContent = totalFaces.toLocaleString();
+
+            // Overall status
+            const statusEl = document.getElementById('debugStatus');
+            const warnings = collectWarnings(confidence, tumorVoxels, tumorFaces, thickness);
+            if (warnings.length === 0) {
+                statusEl.textContent = 'OK';
+                statusEl.className = 'debug-value ok';
+            } else {
+                statusEl.textContent = `${warnings.length} warning(s)`;
+                statusEl.className = 'debug-value warning';
+            }
+
+            // Show warning badge if there are issues
+            if (warnings.length > 0) {
+                showWarning(warnings[0], warnings.length > 1 ? 'error' : 'warning');
+            }
+
+            console.log('[DEBUG] Panel updated:', {
+                confidence, prediction, tumorVoxels, thickness, brainFaces, tumorFaces, warnings
+            });
+        }
+
+        /**
+         * Collect warnings based on threshold checks
+         */
+        function collectWarnings(confidence, tumorVoxels, tumorFaces, thickness) {
+            const warnings = [];
+
+            if (confidence !== null && confidence < THRESHOLDS.minConfidence) {
+                warnings.push(`Low confidence: ${(confidence * 100).toFixed(1)}% (threshold: ${THRESHOLDS.minConfidence * 100}%)`);
+            }
+
+            if (tumorVoxels !== null && typeof tumorVoxels === 'number' && tumorVoxels < THRESHOLDS.minTumorVoxels) {
+                warnings.push(`Small tumor: ${tumorVoxels} voxels (threshold: ${THRESHOLDS.minTumorVoxels})`);
+            }
+
+            if (tumorFaces < THRESHOLDS.minTumorFaces && tumorFaces > 0) {
+                warnings.push(`Low tumor mesh detail: ${tumorFaces} faces (threshold: ${THRESHOLDS.minTumorFaces})`);
+            }
+
+            if (thickness !== null && typeof thickness === 'number' && thickness < THRESHOLDS.minThickness) {
+                warnings.push(`Thin tumor: ${thickness} slices (threshold: ${THRESHOLDS.minThickness})`);
+            }
+
+            return warnings;
+        }
+
+        /**
+         * Show warning badge with message
+         */
+        function showWarning(message, type = 'warning') {
+            const badge = document.getElementById('warningBadge');
+            const textEl = document.getElementById('warningText');
+
+            if (!badge || !textEl) return;
+
+            // Set appropriate icon based on type
+            const icons = {
+                'warning': '⚠️',
+                'error': '❌',
+                'info': 'ℹ️'
+            };
+
+            textEl.textContent = `${icons[type] || '⚠️'} ${message}`;
+            badge.className = `warning-badge visible ${type}`;
+
+            // Auto-hide after 10 seconds (but keep visible in debug mode)
+            if (!DEBUG_MODE) {
+                setTimeout(() => {
+                    badge.classList.remove('visible');
+                }, 10000);
+            }
+        }
+
+        /**
+         * Get CSS class based on confidence value
+         */
+        function getConfidenceClass(confidence) {
+            if (confidence >= 0.8) return 'ok';
+            if (confidence >= 0.5) return 'warning';
+            return 'error';
+        }
+
+        /**
+         * Get CSS class based on voxel count
+         */
+        function getVoxelClass(voxels) {
+            if (typeof voxels !== 'number') return '';
+            if (voxels >= THRESHOLDS.minTumorVoxels * 2) return 'ok';
+            if (voxels >= THRESHOLDS.minTumorVoxels) return 'warning';
+            return 'error';
+        }
+
+        /**
+         * Get CSS class based on thickness
+         */
+        function getThicknessClass(thickness) {
+            if (typeof thickness !== 'number') return '';
+            if (thickness >= THRESHOLDS.minThickness * 2) return 'ok';
+            if (thickness >= THRESHOLDS.minThickness) return 'warning';
+            return 'error';
+        }
+
+        /**
+         * Safe element value getter with fallback
+         */
+        function safeGet(obj, path, fallback = null) {
+            try {
+                return path.split('.').reduce((o, k) => (o || {})[k], obj) ?? fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+    </script>
+</body>
+</html>

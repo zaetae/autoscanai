@@ -1,0 +1,49 @@
+{
+  "config": {
+    "suppress_prob": 0.4,
+    "cam_threshold": 0.3,
+    "epochs": 8,
+    "lr": 1e-05,
+    "batch_size": 32
+  },
+  "baseline": {
+    "accuracy": {
+      "normal": 0.8962623951182304,
+      "blur_light": 0.8390541571319603,
+      "blur_medium": 0.7398932112890922,
+      "blur_heavy": 0.6918382913806255
+    },
+    "cam_compactness": {
+      "mean_compactness": 0.9827980552326173,
+      "median_compactness": 0.9167623841615611,
+      "std_compactness": 0.4318169425174384,
+      "samples": 200
+    },
+    "brain_masking": {
+      "pass_rate": 0.545,
+      "avg_skull_conf": 0.4126910200715065,
+      "avg_orig_conf": 0.5625584580004215,
+      "samples": 200
+    }
+  },
+  "cam_suppressed": {
+    "accuracy": {
+      "normal": 0.9900839054157132,
+      "blur_light": 0.973302822273074,
+      "blur_medium": 0.8985507246376812,
+      "blur_heavy": 0.8558352402745996
+    },
+    "cam_compactness": {
+      "mean_compactness": 1.1081022570999635,
+      "median_compactness": 1.0490154453675662,
+      "std_compactness": 0.3728524447821574,
+      "samples": 200
+    },
+    "brain_masking": {
+      "pass_rate": 0.01,
+      "avg_skull_conf": 0.7331216937303543,
+      "avg_orig_conf": 0.9888092669844627,
+      "samples": 200
+    }
+  }
+}

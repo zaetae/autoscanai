@@ -1,0 +1,119 @@
+{
+  "examples": [
+    {
+      "id": "good_example",
+      "title": "✓ Good GradCAM - Localized Tumor Focus",
+      "description": "Heatmap clearly highlights tumor region with high confidence",
+      "characteristics": [
+        "Focused activation on tumor area",
+        "Clear boundaries",
+        "High confidence (>85%)",
+        "Low entropy (<0.5)",
+        "Minimal background activation"
+      ],
+      "reliability": "HIGH",
+      "badge_color": "#28a745"
+    },
+    {
+      "id": "diffuse_problem",
+      "title": "⚠ Problematic - Diffuse Activation",
+      "description": "Heatmap shows scattered activation across the image",
+      "characteristics": [
+        "Activation spread across multiple regions",
+        "Unclear tumor boundaries",
+        "Medium confidence (60-75%)",
+        "Higher entropy (0.7-1.2)",
+        "May indicate uncertainty"
+      ],
+      "reliability": "MEDIUM",
+      "badge_color": "#ffc107",
+      "issues": [
+        "Model uncertain about tumor location",
+        "Could indicate multiple suspicious regions",
+        "Requires specialist review"
+      ]
+    },
+    {
+      "id": "skull_lighting",
+      "title": "✗ Problematic - Skull/Background Activation",
+      "description": "Heatmap incorrectly highlights skull or non-brain regions",
+      "characteristics": [
+        "Activation on skull edges",
+        "Background artifacts highlighted",
+        "Variable confidence",
+        "High entropy (>1.0)",
+        "Model focusing on wrong features"
+      ],
+      "reliability": "LOW",
+      "badge_color": "#dc3545",
+      "issues": [
+        "Model may be using skull features for classification",
+        "Image preprocessing needed",
+        "Potential training data artifact",
+        "Not clinically reliable"
+      ]
+    },
+    {
+      "id": "fixed_version",
+      "title": "✓ Fixed - After Preprocessing",
+      "description": "Improved GradCAM after applying skull stripping or normalization",
+      "characteristics": [
+        "Clean activation on brain tissue only",
+        "Improved focus on actual tumor",
+        "Higher confidence after fix",
+        "Lower entropy",
+        "Better clinical reliability"
+      ],
+      "reliability": "HIGH",
+      "badge_color": "#28a745",
+      "fixes_applied": [
+        "Skull stripping preprocessing",
+        "Intensity normalization",
+        "Artifact removal",
+        "Re-run GradCAM on cleaned image"
+      ]
+    }
+  ],
+  "interpretation_guide": {
+    "high_reliability": {
+      "confidence": "> 85%",
+      "entropy": "< 0.5",
+      "activation": "Focused and localized",
+      "action": "Proceed with confidence"
+    },
+    "medium_reliability": {
+      "confidence": "60-85%",
+      "entropy": "0.5-1.2",
+      "activation": "Somewhat diffuse",
+      "action": "Review carefully, consider additional views"
+    },
+    "low_reliability": {
+      "confidence": "< 60%",
+      "entropy": "> 1.2",
+      "activation": "Scattered or on artifacts",
+      "action": "Flag for specialist review, do not rely on AI"
+    }
+  },
+  "common_issues": [
+    {
+      "issue": "Skull Lighting",
+      "cause": "Model trained on images with visible skull, learns skull patterns",
+      "solution": "Apply skull stripping, use brain-extracted MRI"
+    },
+    {
+      "issue": "Diffuse Activation",
+      "cause": "Model uncertain, multiple suspicious regions, or poor image quality",
+      "solution": "Check image quality, try different slices, ensemble multiple models"
+    },
+    {
+      "issue": "No Activation",
+      "cause": "Model very confident about 'no tumor' OR failed to detect tumor",
+      "solution": "Check ground truth, try multiple slices, use consensus mode"
+    },
+    {
+      "issue": "Activation Outside Brain",
+      "cause": "Artifacts, noise, or model focusing on non-clinical features",
+      "solution": "Preprocess image, check for motion artifacts, validate with radiologist"
+    }
+  ]
+}

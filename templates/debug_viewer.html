@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoScanAI - Debug Viewer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 2em; margin-bottom: 5px; }
+        .header p { font-size: 1em; opacity: 0.9; }
+
+        .debug-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+
+        .content { padding: 30px 40px; }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #721c24;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .result-card h3 {
+            margin-bottom: 18px;
+            color: #333;
+            font-size: 1.2em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .metric:last-child { border-bottom: none; }
+
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .prediction-value {
+            font-size: 1.4em;
+            color: #667eea;
+            text-transform: uppercase;
+        }
+
+        /* Reliability Badges */
+        .reliability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95em;
+            margin: 15px 0;
+        }
+
+        .reliability-high, .reliability-reliable {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .reliability-medium, .reliability-review, .reliability-likely {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .reliability-low, .reliability-unreliable, .reliability-uncertain {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .reliability-unknown {
+            background: #e0e0e0;
+            color: #616161;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box.severe {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .warning-box.severe h4 {
+            color: #721c24;
+        }
+
+        .warning-box ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .warning-box li {
+            margin: 5px 0;
+        }
+
+        /* Probability Bars */
+        .probability-bars { margin-top: 10px; }
+
+        .prob-bar { margin-bottom: 15px; }
+
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        .prob-name { font-weight: 500; color: #333; }
+        .prob-value { font-weight: 600; color: #667eea; }
+
+        .prob-bar-bg {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 22px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .prob-bar-fill.highlight {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        }
+
+        /* GradCAM Image */
+        .gradcam-container {
+            text-align: center;
+        }
+
+        .gradcam-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            margin: 10px 0;
+        }
+
+        .no-cam-warning {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .no-cam-warning .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            background: #263238;
+            color: #aed581;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .debug-panel h4 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .debug-line {
+            padding: 5px 0;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        .debug-key { color: #64b5f6; }
+        .debug-value { color: #ffeb3b; }
+
+        /* Case Info */
+        .case-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .case-info h4 {
+            color: #1565c0;
+            margin-bottom: 8px;
+        }
+
+        .case-info p {
+            margin: 3px 0;
+            font-size: 0.9em;
+        }
+
+        .forced-tag {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        /* Demo Simulation Banner */
+        .demo-simulation-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
+        }
+
+        .demo-simulation-banner .icon {
+            font-size: 1.8em;
+            flex-shrink: 0;
+        }
+
+        .demo-simulation-banner .content {
+            flex-grow: 1;
+        }
+
+        .demo-simulation-banner .label {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 4px;
+        }
+
+        .demo-simulation-banner .warning {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .demo-simulation-banner .overridden-list {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .demo-simulation-banner .overridden-item {
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        /* Documentation Panel */
+        .docs-panel {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .docs-panel h4 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .docs-intro {
+            color: #6c757d;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .docs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+        }
+
+        .docs-table th, .docs-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .docs-table th {
+            background: #e9ecef;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .docs-table code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            color: #d63384;
+        }
+
+        .docs-table a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .docs-table a:hover {
+            text-decoration: underline;
+        }
+
+        .docs-note {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #fff3cd;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: #856404;
+        }
+
+        .badge-red { color: #dc3545; }
+        .badge-yellow { color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AutoScanAI - Debug Viewer</h1>
+            <p>Demo Case Analysis Results</p>
+            <div class="debug-badge">DEBUG MODE</div>
+        </div>
+
+        <div class="content">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading demo case...</p>
+            </div>
+
+            <div id="error" class="error-box" style="display: none;"></div>
+
+            <div id="results" style="display: none;">
+                <!-- Demo Simulation Banner (shown when values are overridden) -->
+                <div id="demoSimulationBanner" class="demo-simulation-banner" style="display: none;">
+                    <div class="icon">!!</div>
+                    <div class="content">
+                        <div class="label" id="simulationLabel">Demo Simulation</div>
+                        <div class="warning" id="simulationWarning">Values have been overridden for demonstration.</div>
+                        <div class="overridden-list" id="overriddenList"></div>
+                    </div>
+                </div>
+
+                <!-- Case Info -->
+                <div id="caseInfo" class="case-info"></div>
+
+                <!-- Results Grid -->
+                <div class="results-grid">
+                    <!-- Prediction Card -->
+                    <div class="result-card">
+                        <h3>Prediction</h3>
+                        <div class="metric">
+                            <span class="metric-label">Diagnosis:</span>
+                            <span class="metric-value prediction-value" id="prediction">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Confidence:</span>
+                            <span class="metric-value" id="confidence">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Entropy:</span>
+                            <span class="metric-value" id="entropy">-</span>
+                        </div>
+                        <div id="reliabilityBadge"></div>
+                        <div id="warnings"></div>
+                    </div>
+
+                    <!-- Probabilities Card -->
+                    <div class="result-card">
+                        <h3>Class Probabilities</h3>
+                        <div class="probability-bars" id="probabilities"></div>
+                    </div>
+
+                    <!-- GradCAM Card -->
+                    <div class="result-card">
+                        <h3>GradCAM Visualization</h3>
+                        <div class="gradcam-container" id="gradcamContainer"></div>
+                    </div>
+                </div>
+
+                <!-- Debug Panel -->
+                <div class="debug-panel" id="debugPanel"></div>
+
+                <!-- Demo Flags Documentation -->
+                <div class="docs-panel" id="docsPanel">
+                    <h4>Demo Mode Query Parameters</h4>
+                    <p class="docs-intro">Append these query parameters to simulate different prediction scenarios:</p>
+                    <table class="docs-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Effect</th>
+                                <th>Example URL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>force_low_conf=1</code></td>
+                                <td>Sets confidence to <strong>35%</strong> (triggers low confidence warning)</td>
+                                <td><a href="?case=Te-no_0010&force_low_conf=1">Test Link</a></td>
+                            </tr>
+                            <tr>
+                                <td><code>force_medium_conf=1</code></td>
+                                <td>Sets confidence to <strong>72%</strong> (triggers review needed)</td>
+                                <td><a href="?case=Te-no_0010&force_medium_conf=1">Test Link</a></td>
+                            </tr>
+                            <tr>
+                                <td><code>force_high_entropy=1</code></td>
+                                <td>Sets entropy to <strong>1.5</strong> (high uncertainty)</td>
+                                <td><a href="?case=Te-no_0010&force_high_entropy=1">Test Link</a></td>
+                            </tr>
+                            <tr>
+                                <td><code>force_unreliable=1</code></td>
+                                <td>Forces <strong class="badge-red">UNRELIABLE</strong> badge (red)</td>
+                                <td><a href="?case=Te-no_0010&force_unreliable=1">Test Link</a></td>
+                            </tr>
+                            <tr>
+                                <td><code>force_review=1</code></td>
+                                <td>Forces <strong class="badge-yellow">REVIEW NEEDED</strong> badge (yellow)</td>
+                                <td><a href="?case=Te-no_0010&force_review=1">Test Link</a></td>
+                            </tr>
+                            <tr>
+                                <td><code>force_no_cam=1</code></td>
+                                <td>Hides GradCAM visualization (simulates CAM failure)</td>
+                                <td><a href="?case=Te-no_0010&force_no_cam=1">Test Link</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="docs-note"><strong>Note:</strong> These flags only work when <code>AUTOSCANAI_DEMO_MODE=1</code> is set. They do not affect real inference - only simulated values for UI testing.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get case_id from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const caseId = urlParams.get('case');
+
+        // Extract force params, excluding the 'case' parameter
+        // Build a proper query string for the API call
+        function buildForceParams() {
+            const params = new URLSearchParams(window.location.search);
+            params.delete('case');  // Remove case param, it goes in the path
+            const remaining = params.toString();
+            return remaining ? '?' + remaining : '';
+        }
+        const forceParams = buildForceParams();
+
+        async function loadDemoCase() {
+            if (!caseId) {
+                showError('No case ID specified. Use ?case=CASE_ID');
+                return;
+            }
+
+            try {
+                // Correctly build URL: path + query string (not path&params)
+                const apiUrl = `/debug/demo_case/${caseId}${forceParams}`;
+                console.log('[DEBUG] Fetching:', apiUrl);
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError('Failed to load demo case: ' + error.message);
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function displayResults(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+
+            // Show demo simulation banner if values were overridden
+            const demoSim = data.demo_simulation;
+            if (demoSim && demoSim.enabled) {
+                const banner = document.getElementById('demoSimulationBanner');
+                banner.style.display = 'flex';
+
+                document.getElementById('simulationLabel').textContent = demoSim.label || 'Demo Simulation: values overridden';
+                document.getElementById('simulationWarning').textContent = demoSim.warning || 'Values have been artificially modified for demonstration.';
+
+                // Show overridden values as tags
+                const overriddenList = document.getElementById('overriddenList');
+                if (demoSim.overridden_values && demoSim.overridden_values.length > 0) {
+                    overriddenList.innerHTML = demoSim.overridden_values
+                        .map(v => `<span class="overridden-item">${v}</span>`)
+                        .join('');
+                }
+            }
+
+            // Case info
+            const caseInfo = document.getElementById('caseInfo');
+            let caseHtml = `<h4>Demo Case: ${data.demo_case?.id || caseId}</h4>`;
+            caseHtml += `<p><strong>Category:</strong> ${data.demo_case?.category || 'unknown'}</p>`;
+            caseHtml += `<p><strong>Description:</strong> ${data.demo_case?.description || '-'}</p>`;
+            if (data.forced_overrides) {
+                caseHtml += '<p><strong>Forced Overrides:</strong>';
+                for (const [key, value] of Object.entries(data.forced_overrides)) {
+                    caseHtml += ` <span class="forced-tag">${key}=${value}</span>`;
+                }
+                caseHtml += '</p>';
+            }
+            caseInfo.innerHTML = caseHtml;
+
+            // Prediction
+            document.getElementById('prediction').textContent = (data.prediction || '-').toUpperCase();
+
+            // Confidence
+            const conf = data.confidence || 0;
+            const confElement = document.getElementById('confidence');
+            confElement.textContent = (conf * 100).toFixed(1) + '%';
+            if (conf < 0.5) {
+                confElement.style.color = '#dc3545';
+            } else if (conf < 0.7) {
+                confElement.style.color = '#ffc107';
+            } else {
+                confElement.style.color = '#28a745';
+            }
+
+            // Entropy
+            const entropy = data.entropy || 0;
+            document.getElementById('entropy').textContent = entropy.toFixed(4);
+
+            // Reliability badge
+            const reliability = data.reliability || {};
+            const badgeDiv = document.getElementById('reliabilityBadge');
+            const badgeClass = getBadgeClass(reliability.badge || reliability.label);
+            badgeDiv.innerHTML = `
+                <div class="reliability-badge ${badgeClass}">
+                    ${reliability.label || reliability.badge || 'UNKNOWN'}
+                </div>
+            `;
+
+            // Warnings
+            const warningsDiv = document.getElementById('warnings');
+            const warnings = reliability.warnings || [];
+            const guidance = reliability.guidance;
+
+            if (warnings.length > 0 || guidance) {
+                const isSevere = (reliability.badge === 'unreliable' || reliability.badge === 'low');
+                let warningHtml = `<div class="warning-box ${isSevere ? 'severe' : ''}">`;
+                warningHtml += `<h4>${isSevere ? '!! ' : ''}Warnings:</h4>`;
+                warningHtml += '<ul>';
+                warnings.forEach(w => warningHtml += `<li>${w}</li>`);
+                if (guidance && !warnings.includes(guidance)) {
+                    warningHtml += `<li>${guidance}</li>`;
+                }
+                warningHtml += '</ul></div>';
+                warningsDiv.innerHTML = warningHtml;
+            } else {
+                warningsDiv.innerHTML = '';
+            }
+
+            // Probabilities
+            const probsDiv = document.getElementById('probabilities');
+            const probs = data.probabilities || {};
+            const prediction = data.prediction?.toLowerCase();
+            let probsHTML = '';
+            for (const [cls, prob] of Object.entries(probs)) {
+                const percentage = (prob * 100).toFixed(1);
+                const isHighlight = cls.toLowerCase() === prediction;
+                probsHTML += `
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span class="prob-name">${cls}</span>
+                            <span class="prob-value">${percentage}%</span>
+                        </div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar-fill ${isHighlight ? 'highlight' : ''}" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            probsDiv.innerHTML = probsHTML;
+
+            // GradCAM
+            const gradcamContainer = document.getElementById('gradcamContainer');
+            if (data.gradcam_image) {
+                gradcamContainer.innerHTML = `<img class="gradcam-image" src="${data.gradcam_image}" alt="GradCAM Heatmap">`;
+            } else {
+                gradcamContainer.innerHTML = `
+                    <div class="no-cam-warning">
+                        <div class="icon">!</div>
+                        <p><strong>GradCAM Not Available</strong></p>
+                        <p>Visualization could not be generated for this case.</p>
+                    </div>
+                `;
+            }
+
+            // Debug panel
+            const debugPanel = document.getElementById('debugPanel');
+            debugPanel.innerHTML = `
+                <h4>Debug Information</h4>
+                <div class="debug-line"><span class="debug-key">Case ID:</span> <span class="debug-value">${data.demo_case?.id || caseId}</span></div>
+                <div class="debug-line"><span class="debug-key">Category:</span> <span class="debug-value">${data.demo_case?.category || '-'}</span></div>
+                <div class="debug-line"><span class="debug-key">CAM Source:</span> <span class="debug-value">${data.cam_source || 'default'}</span></div>
+                <div class="debug-line"><span class="debug-key">Confidence:</span> <span class="debug-value">${(data.confidence * 100).toFixed(2)}%</span></div>
+                <div class="debug-line"><span class="debug-key">Entropy:</span> <span class="debug-value">${(data.entropy || 0).toFixed(4)}</span></div>
+                <div class="debug-line"><span class="debug-key">Reliability:</span> <span class="debug-value">${reliability.badge || reliability.label || '-'}</span></div>
+                <div class="debug-line"><span class="debug-key">Needs Review:</span> <span class="debug-value">${data.needs_review ? 'YES' : 'no'}</span></div>
+                ${data.forced_overrides ? `<div class="debug-line"><span class="debug-key">Forced:</span> <span class="debug-value">${JSON.stringify(data.forced_overrides)}</span></div>` : ''}
+            `;
+        }
+
+        function getBadgeClass(badge) {
+            if (!badge) return 'reliability-unknown';
+            const b = badge.toLowerCase();
+            if (b === 'reliable' || b === 'high') return 'reliability-high';
+            if (b === 'likely') return 'reliability-medium';
+            if (b === 'review' || b === 'medium') return 'reliability-medium';
+            if (b === 'uncertain') return 'reliability-low';
+            if (b === 'unreliable' || b === 'low') return 'reliability-low';
+            return 'reliability-unknown';
+        }
+
+        // Load on page ready
+        loadDemoCase();
+    </script>
+</body>
+</html>

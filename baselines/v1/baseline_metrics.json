@@ -1,0 +1,16 @@
+{
+  "accuracy": 0.8963,
+  "confident_accuracy": 0.9388,
+  "abstention_rate": 0.1144,
+  "unflagged_error_rate": 0.0612,
+  "ece": 0.0219,
+  "per_class_accuracy": {
+    "glioma": 0.9133,
+    "meningioma": 0.817,
+    "notumor": 0.9926,
+    "pituitary": 0.83
+  },
+  "sample_count": 1311,
+  "abstained_count": 150,
+  "unflagged_errors": 71
+}

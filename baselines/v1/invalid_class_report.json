@@ -1,0 +1,102 @@
+{
+  "invalid_detection": {
+    "per_type": {
+      "skull": {
+        "total": 139,
+        "detected_as_invalid": 137,
+        "detection_rate": 0.9856115107913669,
+        "false_positive_rate": 0.014388489208633115,
+        "misclassified_as": {
+          "meningioma": 2
+        }
+      },
+      "corner": {
+        "total": 105,
+        "detected_as_invalid": 104,
+        "detection_rate": 0.9904761904761905,
+        "false_positive_rate": 0.00952380952380949,
+        "misclassified_as": {
+          "meningioma": 1
+        }
+      },
+      "noise": {
+        "total": 70,
+        "detected_as_invalid": 70,
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "misclassified_as": {}
+      },
+      "blank": {
+        "total": 35,
+        "detected_as_invalid": 35,
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "misclassified_as": {}
+      }
+    },
+    "combined": {
+      "total": 349,
+      "detected": 346,
+      "detection_rate": 0.9914040114613181
+    },
+    "skull_fp_rate": 0.014388489208633115,
+    "skull_fp_target_met": true
+  },
+  "accuracy_preservation": {
+    "five_class_on_four_data": 0.9893211289092296,
+    "per_class": {
+      "glioma": 0.9633333333333334,
+      "meningioma": 0.9934640522875817,
+      "notumor": 1.0,
+      "pituitary": 0.9966666666666667
+    },
+    "real_as_invalid": 0,
+    "real_as_invalid_rate": 0.0,
+    "baseline_accuracy": null,
+    "total_4class_test": 1311
+  },
+  "confusion_matrix": [
+    [
+      289,
+      11,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      304,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      405,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      299,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary",
+    "invalid"
+  ]
+}

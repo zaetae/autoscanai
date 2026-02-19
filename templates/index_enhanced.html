@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoScanAI - Enhanced Brain Tumor Analysis</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+
+        .content { padding: 40px; }
+
+        /* Model Selection Section */
+        .model-selector {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .model-selector h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .model-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .model-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .model-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .model-card input[type="radio"] {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .model-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .model-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        .model-stat {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .model-stat span:first-child {
+            color: #666;
+        }
+
+        .model-stat span:last-child {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .model-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .badge-speed { background: #c8e6c9; color: #2e7d32; }
+        .badge-accuracy { background: #ffccbc; color: #d84315; }
+        .badge-balanced { background: #b3e5fc; color: #01579b; }
+
+        /* Visualization Tabs */
+        .viz-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .viz-tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .viz-tab:hover {
+            color: #667eea;
+        }
+
+        .viz-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .viz-content {
+            display: none;
+        }
+
+        .viz-content.active {
+            display: block;
+        }
+
+        .viz-image {
+            width: 100%;
+            max-width: 1200px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+
+        /* GradCAM Examples */
+        .gradcam-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .example-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .example-card.good { border-color: #28a745; }
+        .example-card.problem { border-color: #ffc107; }
+        .example-card.error { border-color: #dc3545; }
+
+        .example-card h4 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .example-card ul {
+            padding-left: 20px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f8f9fa;
+        }
+
+        .upload-icon { font-size: 4em; margin-bottom: 20px; }
+
+        #fileInput { display: none; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Reliability Badge */
+        .reliability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .reliability-high {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .reliability-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .reliability-low {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            background: #263238;
+            color: #aed581;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .debug-panel h4 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .debug-line {
+            padding: 5px 0;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .debug-key {
+            color: #64b5f6;
+        }
+
+        .debug-value {
+            color: #ffeb3b;
+        }
+
+        /* Probabilities Bar Chart */
+        .probability-bars {
+            margin-top: 15px;
+        }
+
+        .prob-bar {
+            margin-bottom: 12px;
+        }
+
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .prob-bar-bg {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 AutoScanAI - Enhanced</h1>
+            <p>Advanced Brain Tumor Analysis with Per-Model Predictions</p>
+        </div>
+
+        <div class="content">
+            <!-- Model Selection -->
+            <div class="model-selector">
+                <h2>1. Select Model Architecture</h2>
+                <div class="model-options">
+                    <div class="model-card" onclick="selectModel('ensemble')">
+                        <input type="radio" name="model" value="ensemble" id="model-ensemble" checked>
+                        <h3>🎯 Ensemble (Recommended)</h3>
+                        <p style="font-size: 0.9em; margin-bottom: 15px; color: #666;">Combines multiple models for maximum accuracy</p>
+                        <div class="model-stats">
+                            <div class="model-stat"><span>Accuracy:</span><span>95.3%</span></div>
+                            <div class="model-stat"><span>Speed:</span><span>~35ms</span></div>
+                        </div>
+                        <div class="model-badges">
+                            <span class="badge badge-accuracy">Highest Accuracy</span>
+                            <span class="badge badge-balanced">Best Overall</span>
+                        </div>
+                    </div>
+
+                    <div class="model-card" onclick="selectModel('resnet18')">
+                        <input type="radio" name="model" value="resnet18" id="model-resnet18">
+                        <h3>⚡ ResNet-18</h3>
+                        <p style="font-size: 0.9em; margin-bottom: 15px; color: #666;">Lightweight, faster inference</p>
+                        <div class="model-stats">
+                            <div class="model-stat"><span>Accuracy:</span><span>91.2%</span></div>
+                            <div class="model-stat"><span>Speed:</span><span>~15ms</span></div>
+                            <div class="model-stat"><span>Parameters:</span><span>11.2M</span></div>
+                            <div class="model-stat"><span>Memory:</span><span>~450MB</span></div>
+                        </div>
+                        <div class="model-badges">
+                            <span class="badge badge-speed">Fastest</span>
+                            <span class="badge badge-speed">Low Memory</span>
+                        </div>
+                    </div>
+
+                    <div class="model-card" onclick="selectModel('resnet50')">
+                        <input type="radio" name="model" value="resnet50" id="model-resnet50">
+                        <h3>🎓 ResNet-50</h3>
+                        <p style="font-size: 0.9em; margin-bottom: 15px; color: #666;">Higher capacity, better features</p>
+                        <div class="model-stats">
+                            <div class="model-stat"><span>Accuracy:</span><span>94.1%</span></div>
+                            <div class="model-stat"><span>Speed:</span><span>~28ms</span></div>
+                            <div class="model-stat"><span>Parameters:</span><span>23.5M</span></div>
+                            <div class="model-stat"><span>Memory:</span><span>~850MB</span></div>
+                        </div>
+                        <div class="model-badges">
+                            <span class="badge badge-accuracy">High Accuracy</span>
+                            <span class="badge badge-balanced">Complex Cases</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Tabs -->
+            <div class="viz-tabs">
+                <button class="viz-tab active" onclick="showVizTab('architecture')">Architecture Comparison</button>
+                <button class="viz-tab" onclick="showVizTab('metrics')">Training Metrics</button>
+                <button class="viz-tab" onclick="showVizTab('performance')">Performance Summary</button>
+                <button class="viz-tab" onclick="showVizTab('gradcam')">GradCAM Examples</button>
+            </div>
+
+            <div id="viz-architecture" class="viz-content active">
+                <img src="/static/viz/architecture_comparison.png" alt="Architecture Comparison" class="viz-image">
+            </div>
+
+            <div id="viz-metrics" class="viz-content">
+                <img src="/static/viz/training_metrics.png" alt="Training Metrics" class="viz-image">
+            </div>
+
+            <div id="viz-performance" class="viz-content">
+                <img src="/static/viz/performance_summary.png" alt="Performance Summary" class="viz-image">
+            </div>
+
+            <div id="viz-gradcam" class="viz-content">
+                <h3 style="margin-bottom: 15px;">GradCAM Interpretation Guide</h3>
+                <div class="gradcam-examples">
+                    <div class="example-card good">
+                        <h4>✓ Good GradCAM</h4>
+                        <p style="font-size: 0.9em; margin-bottom: 10px;">Localized tumor focus</p>
+                        <ul>
+                            <li>Focused activation</li>
+                            <li>Clear boundaries</li>
+                            <li>High confidence (>85%)</li>
+                            <li>Low entropy (<0.5)</li>
+                        </ul>
+                    </div>
+
+                    <div class="example-card problem">
+                        <h4>⚠ Diffuse Activation</h4>
+                        <p style="font-size: 0.9em; margin-bottom: 10px;">Scattered heatmap</p>
+                        <ul>
+                            <li>Multiple regions</li>
+                            <li>Unclear boundaries</li>
+                            <li>Medium confidence</li>
+                            <li>Needs review</li>
+                        </ul>
+                    </div>
+
+                    <div class="example-card error">
+                        <h4>✗ Skull Lighting</h4>
+                        <p style="font-size: 0.9em; margin-bottom: 10px;">Incorrect focus</p>
+                        <ul>
+                            <li>Skull edges highlighted</li>
+                            <li>Background artifacts</li>
+                            <li>Variable confidence</li>
+                            <li>Not reliable</li>
+                        </ul>
+                    </div>
+
+                    <div class="example-card good">
+                        <h4>✓ Fixed Version</h4>
+                        <p style="font-size: 0.9em; margin-bottom: 10px;">After preprocessing</p>
+                        <ul>
+                            <li>Clean activation</li>
+                            <li>Brain tissue only</li>
+                            <li>Improved confidence</li>
+                            <li>Clinically reliable</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2>2. Upload Brain MRI Scan</h2>
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <h3>Click to upload or drag & drop</h3>
+                    <p>Supported formats: JPG, PNG</p>
+                    <p id="selectedFile" style="margin-top: 10px; font-weight: 600; color: #667eea;"></p>
+                </div>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png" onchange="handleFileSelect(event)">
+                <button id="uploadBtn" class="btn-primary" onclick="uploadAndAnalyze()" disabled>
+                    🚀 Analyze with Selected Model
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="results">
+                <h2>Analysis Results</h2>
+                <div id="loadingSpinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Analyzing image...</div>
+                </div>
+
+                <div id="resultsContent" style="display:none;">
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <h3>Prediction</h3>
+                            <div class="metric">
+                                <span class="metric-label">Model Used:</span>
+                                <span class="metric-value" id="modelUsed">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Diagnosis:</span>
+                                <span class="metric-value" id="prediction" style="font-size: 1.3em;">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Confidence:</span>
+                                <span class="metric-value" id="confidence">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Entropy:</span>
+                                <span class="metric-value" id="entropy">-</span>
+                            </div>
+                            <div id="reliabilityBadge"></div>
+                            <div id="warnings"></div>
+                        </div>
+
+                        <div class="result-card">
+                            <h3>Class Probabilities</h3>
+                            <div class="probability-bars" id="probabilities"></div>
+                        </div>
+
+                        <div class="result-card">
+                            <h3>GradCAM Visualization</h3>
+                            <img id="gradcamImage" style="width: 100%; border-radius: 8px;" alt="GradCAM">
+                        </div>
+                    </div>
+
+                    <!-- Debug Panel -->
+                    <div class="debug-panel" id="debugPanel"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let selectedModel = 'ensemble';
+
+        function selectModel(model) {
+            selectedModel = model;
+            document.querySelectorAll('.model-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`#model-${model}`).closest('.model-card').classList.add('selected');
+            document.querySelector(`#model-${model}`).checked = true;
+        }
+
+        function showVizTab(tabName) {
+            document.querySelectorAll('.viz-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.viz-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`viz-${tabName}`).classList.add('active');
+        }
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                document.getElementById('selectedFile').textContent = `Selected: ${selectedFile.name}`;
+                document.getElementById('uploadBtn').disabled = false;
+            }
+        }
+
+        async function uploadAndAnalyze() {
+            if (!selectedFile) {
+                alert('Please select a file first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('model', selectedModel);
+            formData.append('cam_source', selectedModel);
+
+            // Show results section and loading spinner
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('visible');
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsContent').style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('resultsContent').style.display = 'block';
+
+            // Basic metrics
+            document.getElementById('modelUsed').textContent = data.model_used || data.model_choice || 'ensemble';
+            document.getElementById('prediction').textContent = data.prediction.toUpperCase();
+            document.getElementById('confidence').textContent = (data.confidence * 100).toFixed(1) + '%';
+            document.getElementById('entropy').textContent = data.entropy.toFixed(3);
+
+            // Reliability badge
+            const reliability = data.reliability || {};
+            const badgeDiv = document.getElementById('reliabilityBadge');
+            badgeDiv.innerHTML = `
+                <div class="reliability-badge reliability-${reliability.badge.toLowerCase()}">
+                    ${reliability.icon || ''} ${reliability.label || 'Unknown'}
+                </div>
+            `;
+
+            // Warnings
+            if (reliability.warnings && reliability.warnings.length > 0) {
+                const warningsDiv = document.getElementById('warnings');
+                warningsDiv.innerHTML = `
+                    <div class="warning-box">
+                        <strong>⚠ Warnings:</strong>
+                        <ul>${reliability.warnings.map(w => `<li>${w}</li>`).join('')}</ul>
+                    </div>
+                `;
+            }
+
+            // Probabilities
+            const probsDiv = document.getElementById('probabilities');
+            let probsHTML = '';
+            for (const [cls, prob] of Object.entries(data.probabilities)) {
+                const percentage = (prob * 100).toFixed(1);
+                probsHTML += `
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>${cls}</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            probsDiv.innerHTML = probsHTML;
+
+            // GradCAM image
+            if (data.gradcam_image) {
+                document.getElementById('gradcamImage').src = data.gradcam_image;
+            }
+
+            // Debug panel
+            const debugPanel = document.getElementById('debugPanel');
+            const debugInfo = data.debug_info || {};
+            debugPanel.innerHTML = `
+                <h4>🔧 Debug Information</h4>
+                <div class="debug-line"><span class="debug-key">Model:</span> <span class="debug-value">${data.model_used}</span></div>
+                <div class="debug-line"><span class="debug-key">Temperature:</span> <span class="debug-value">${debugInfo.temperature || 1.0}</span></div>
+                <div class="debug-line"><span class="debug-key">CAM Layer:</span> <span class="debug-value">${debugInfo.cam_layer || 'N/A'}</span></div>
+                <div class="debug-line"><span class="debug-key">Parameters:</span> <span class="debug-value">${debugInfo.model_parameters || 'N/A'}</span></div>
+                <div class="debug-line"><span class="debug-key">Entropy:</span> <span class="debug-value">${data.entropy.toFixed(4)}</span></div>
+                <div class="debug-line"><span class="debug-key">Uncertainty:</span> <span class="debug-value">${(1 - data.confidence).toFixed(4)}</span></div>
+                <div class="debug-line"><span class="debug-key">Reliability:</span> <span class="debug-value">${reliability.badge}</span></div>
+            `;
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+{
+  "strategies": {
+    "no_temperature": {
+      "overall_ece": 0.3231,
+      "per_class_ece": {
+        "glioma": {
+          "ece": 0.3142849776148796,
+          "count": 300
+        },
+        "meningioma": {
+          "ece": 0.2750934138407115,
+          "count": 306
+        },
+        "notumor": {
+          "ece": 0.34930668053803615,
+          "count": 405
+        },
+        "pituitary": {
+          "ece": 0.3491905240217844,
+          "count": 300
+        }
+      },
+      "per_class_gap": {
+        "glioma": {
+          "gap": -0.3143,
+          "mean_conf": 0.599,
+          "accuracy": 0.9133,
+          "count": 300
+        },
+        "meningioma": {
+          "gap": -0.2751,
+          "mean_conf": 0.5419,
+          "accuracy": 0.817,
+          "count": 306
+        },
+        "notumor": {
+          "gap": -0.3465,
+          "mean_conf": 0.6461,
+          "accuracy": 0.9926,
+          "count": 405
+        },
+        "pituitary": {
+          "gap": -0.3492,
+          "mean_conf": 0.4808,
+          "accuracy": 0.83,
+          "count": 300
+        }
+      }
+    },
+    "single_temperature": {
+      "T": 0.9918,
+      "overall_ece": 0.3207,
+      "per_class_ece": {
+        "glioma": {
+          "ece": 0.31188598841428755,
+          "count": 300
+        },
+        "meningioma": {
+          "ece": 0.2729363881684596,
+          "count": 306
+        },
+        "notumor": {
+          "ece": 0.3474250268053125,
+          "count": 405
+        },
+        "pituitary": {
+          "ece": 0.3473764319221179,
+          "count": 300
+        }
+      },
+      "per_class_gap": {
+        "glioma": {
+          "gap": -0.3119,
+          "mean_conf": 0.6014,
+          "accuracy": 0.9133,
+          "count": 300
+        },
+        "meningioma": {
+          "gap": -0.2729,
+          "mean_conf": 0.5441,
+          "accuracy": 0.817,
+          "count": 306
+        },
+        "notumor": {
+          "gap": -0.3436,
+          "mean_conf": 0.649,
+          "accuracy": 0.9926,
+          "count": 405
+        },
+        "pituitary": {
+          "gap": -0.3474,
+          "mean_conf": 0.4826,
+          "accuracy": 0.83,
+          "count": 300
+        }
+      }
+    },
+    "domain_adaptive": {
+      "T_train": 0.2852,
+      "T_dicom": 0.298,
+      "overall_ece": 0.021,
+      "per_class_ece": {
+        "glioma": {
+          "ece": 0.0480113285779953,
+          "count": 300
+        },
+        "meningioma": {
+          "ece": 0.03141328137294918,
+          "count": 306
+        },
+        "notumor": {
+          "ece": 0.03237708615668026,
+          "count": 405
+        },
+        "pituitary": {
+          "ece": 0.06586348056793215,
+          "count": 300
+        }
+      },
+      "per_class_gap": {
+        "glioma": {
+          "gap": -0.0265,
+          "mean_conf": 0.8868,
+          "accuracy": 0.9133,
+          "count": 300
+        },
+        "meningioma": {
+          "gap": 0.0262,
+          "mean_conf": 0.8432,
+          "accuracy": 0.817,
+          "count": 306
+        },
+        "notumor": {
+          "gap": -0.026,
+          "mean_conf": 0.9666,
+          "accuracy": 0.9926,
+          "count": 405
+        },
+        "pituitary": {
+          "gap": -0.0417,
+          "mean_conf": 0.7883,
+          "accuracy": 0.83,
+          "count": 300
+        }
+      }
+    },
+    "classwise": {
+      "temperatures": {
+        "glioma": 0.7796280384063721,
+        "meningioma": 0.79981529712677,
+        "notumor": 0.6254640221595764,
+        "pituitary": 0.8246517777442932
+      },
+      "overall_ece": 0.2302,
+      "per_class_ece": {
+        "glioma": {
+          "ece": 0.24170171588659284,
+          "count": 300
+        },
+        "meningioma": {
+          "ece": 0.20919098534615213,
+          "count": 306
+        },
+        "notumor": {
+          "ece": 0.18723479273878496,
+          "count": 405
+        },
+        "pituitary": {
+          "ece": 0.30301589995622624,
+          "count": 300
+        }
+      },
+      "per_class_gap": {
+        "glioma": {
+          "gap": -0.2417,
+          "mean_conf": 0.6716,
+          "accuracy": 0.9133,
+          "count": 300
+        },
+        "meningioma": {
+          "gap": -0.2092,
+          "mean_conf": 0.6078,
+          "accuracy": 0.817,
+          "count": 306
+        },
+        "notumor": {
+          "gap": -0.1837,
+          "mean_conf": 0.8089,
+          "accuracy": 0.9926,
+          "count": 405
+        },
+        "pituitary": {
+          "gap": -0.303,
+          "mean_conf": 0.527,
+          "accuracy": 0.83,
+          "count": 300
+        }
+      }
+    }
+  }
+}

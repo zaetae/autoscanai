@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoScanAI - AI-powered brain tumor detection and 3D visualization">
+    <title>AutoScanAI - Brain Tumor Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark mode */
+        [data-theme="dark"] {
+            --primary: #818cf8;
+            --primary-dark: #6366f1;
+            --primary-light: #a5b4fc;
+            --bg-light: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .logo p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .help-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .help-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Feature cards */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .feature-icon.detection { background: #dbeafe; }
+        .feature-icon.heatmap { background: #fee2e2; }
+        .feature-icon.explanation { background: #d1fae5; }
+        .feature-icon.reconstruction { background: #ede9fe; }
+
+        [data-theme="dark"] .feature-icon.detection { background: #1e3a5f; }
+        [data-theme="dark"] .feature-icon.heatmap { background: #5c2323; }
+        [data-theme="dark"] .feature-icon.explanation { background: #1a4d3a; }
+        [data-theme="dark"] .feature-icon.reconstruction { background: #3b2d5c; }
+
+        .feature-text h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-text p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Upload section */
+        .upload-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .section-header .step-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area.has-file {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: var(--bg-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .upload-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Image preview */
+        .preview-container {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: var(--radius);
+        }
+
+        .preview-container.visible {
+            display: block;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .preview-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .preview-info .file-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-info .file-details h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .preview-info .file-details p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .remove-file:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .preview-image {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 8px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .upload-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Progress indicator */
+        .progress-section {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-section.visible {
+            display: block;
+        }
+
+        .progress-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .progress-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-header p {
+            color: var(--text-secondary);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--border);
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .progress-step.active .step-icon {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        .progress-step.completed .step-icon {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            background: var(--bg-light);
+            border-radius: 9999px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Error message */
+        .error-section {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        [data-theme="dark"] .error-section {
+            background: #450a0a;
+            border-color: #7f1d1d;
+        }
+
+        .error-section.visible {
+            display: block;
+        }
+
+        .error-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-header h3 {
+            color: var(--danger);
+            font-size: 1.125rem;
+        }
+
+        .error-message {
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-tips {
+            background: rgba(255,255,255,0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        [data-theme="dark"] .error-tips {
+            background: rgba(0,0,0,0.2);
+        }
+
+        .error-tips ul {
+            margin-left: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .error-tips li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Results section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.visible {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Prediction result */
+        .prediction-result {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .prediction-main {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .prediction-label {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .confidence-meter {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 12px;
+            background: var(--bg-light);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            transition: width 0.5s ease;
+        }
+
+        .confidence-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            min-width: 60px;
+        }
+
+        .probabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .prob-item {
+            background: var(--bg-light);
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .prob-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .prob-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+
+        .prob-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.5s ease;
+        }
+
+        .prob-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* GradCAM section */
+        .gradcam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gradcam-item {
+            text-align: center;
+        }
+
+        .gradcam-item h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .gradcam-image {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Explanation box */
+        .explanation-box {
+            background: var(--bg-light);
+            padding: 1.25rem;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 0.9375rem;
+        }
+
+        /* 3D Viewer */
+        .viewer-container {
+            background: #0f172a;
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            height: 500px;
+        }
+
+        #viewer3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .viewer-controls {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+        }
+
+        .viewer-controls h4 {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .viewer-controls ul {
+            list-style: none;
+            line-height: 1.6;
+        }
+
+        .viewer-stats {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+        }
+
+        .viewer-stats span {
+            display: block;
+        }
+
+        /* Download section */
+        .download-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        [data-theme="dark"] .disclaimer {
+            background: #422006;
+            border-color: #854d0e;
+        }
+
+        .disclaimer-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Help modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .help-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .help-section h3 {
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary);
+        }
+
+        .help-section p,
+        .help-section li {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .help-section ul {
+            margin-left: 1.25rem;
+        }
+
+        .help-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo {
+                flex-direction: column;
+            }
+
+            .progress-steps {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .progress-steps::before {
+                display: none;
+            }
+
+            .progress-step {
+                flex-direction: row;
+                gap: 1rem;
+            }
+
+            .step-icon {
+                margin-bottom: 0;
+            }
+
+            .viewer-container {
+                height: 350px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        /* Focus styles for accessibility */
+        button:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Skip link for accessibility */
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            z-index: 9999;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">&#129504;</div>
+                <div>
+                    <h1>AutoScanAI</h1>
+                    <p>Brain Tumor Analysis & 3D Visualization</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <span id="themeIcon">&#127769;</span>
+                    <span id="themeText">Dark</span>
+                </button>
+                <button class="help-btn" id="helpBtn" aria-label="Open help">
+                    &#10067; Help
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container">
+        <!-- Features -->
+        <section class="features" aria-label="Features">
+            <div class="feature-card">
+                <div class="feature-icon detection" aria-hidden="true">&#128269;</div>
+                <div class="feature-text">
+                    <h3>Tumor Detection</h3>
+                    <p>AI-powered classification of brain tumors</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon heatmap" aria-hidden="true">&#128293;</div>
+                <div class="feature-text">
+                    <h3>GradCAM Heatmap</h3>
+                    <p>Visual explanation of AI decisions</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon explanation" aria-hidden="true">&#128172;</div>
+                <div class="feature-text">
+                    <h3>AI Explanations</h3>
+                    <p>Detailed analysis and insights</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon reconstruction" aria-hidden="true">&#127918;</div>
+                <div class="feature-text">
+                    <h3>3D Reconstruction</h3>
+                    <p>Interactive brain visualization</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="uploadSection" aria-label="Upload MRI image">
+            <div class="section-header">
+                <span class="step-badge">Step 1</span>
+                <h2>Upload MRI Image</h2>
+            </div>
+
+            <div class="upload-area" id="uploadBox" role="button" tabindex="0"
+                 aria-label="Click or drag to upload an MRI image">
+                <div class="upload-icon" aria-hidden="true">&#128193;</div>
+                <p class="upload-text">Drop your MRI image here or click to browse</p>
+                <p class="upload-hint">Supports JPG, PNG (max 16MB)</p>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png" aria-label="File input">
+            </div>
+
+            <div class="preview-container" id="previewContainer">
+                <div class="preview-header">
+                    <div class="preview-info">
+                        <div class="file-icon" aria-hidden="true">&#128444;</div>
+                        <div class="file-details">
+                            <h4 id="fileName">filename.jpg</h4>
+                            <p id="fileSize">0 KB</p>
+                        </div>
+                    </div>
+                    <button class="remove-file" id="removeFile" aria-label="Remove selected file">
+                        &#10006; Remove
+                    </button>
+                </div>
+                <img id="previewImage" class="preview-image" alt="Preview of uploaded MRI image">
+            </div>
+
+            <div class="upload-actions">
+                <button class="btn btn-primary" id="uploadBtn" disabled aria-label="Start analysis">
+                    &#128640; Analyze & Reconstruct 3D
+                </button>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section class="progress-section" id="progressSection" aria-label="Analysis progress" aria-live="polite">
+            <div class="progress-header">
+                <h2>Analyzing Your MRI</h2>
+                <p id="progressStatus">Starting analysis...</p>
+            </div>
+
+            <div class="progress-steps">
+                <div class="progress-step" id="step1" data-step="1">
+                    <div class="step-icon">&#128269;</div>
+                    <span class="step-label">Detection</span>
+                </div>
+                <div class="progress-step" id="step2" data-step="2">
+                    <div class="step-icon">&#128293;</div>
+                    <span class="step-label">Heatmap</span>
+                </div>
+                <div class="progress-step" id="step3" data-step="3">
+                    <div class="step-icon">&#128172;</div>
+                    <span class="step-label">Explanation</span>
+                </div>
+                <div class="progress-step" id="step4" data-step="4">
+                    <div class="step-icon">&#127918;</div>
+                    <span class="step-label">3D Model</span>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section class="error-section" id="errorSection" aria-label="Error message" role="alert">
+            <div class="error-header">
+                <span aria-hidden="true">&#9888;</span>
+                <h3>Analysis Failed</h3>
+            </div>
+            <p class="error-message" id="errorMessage"></p>
+            <div class="error-tips">
+                <strong>Troubleshooting tips:</strong>
+                <ul>
+                    <li>Make sure the server is running (python app_complete.py)</li>
+                    <li>Check your browser console (F12) for details</li>
+                    <li>Try uploading a smaller image</li>
+                    <li>Ensure the image is a valid brain MRI scan</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection" aria-label="Analysis results">
+            <!-- Prediction Results -->
+            <div class="result-card animate-in">
+                <h3>&#128269; Tumor Detection Results</h3>
+                <div class="prediction-result">
+                    <div class="prediction-main">
+                        <p class="prediction-label" id="predictionLabel">-</p>
+                        <div class="confidence-meter">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill"></div>
+                            </div>
+                            <span class="confidence-text" id="confidenceText">-</span>
+                        </div>
+                    </div>
+                    <div class="probabilities-grid" id="probabilities"></div>
+                </div>
+            </div>
+
+            <!-- GradCAM Results -->
+            <div class="result-card animate-in">
+                <h3>&#128293; GradCAM Visualization</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.875rem;">
+                    The heatmap highlights regions the AI focused on to make its prediction.
+                    Warmer colors (red/yellow) indicate higher attention.
+                </p>
+                <div class="gradcam-grid">
+                    <div class="gradcam-item">
+                        <h4>Original MRI</h4>
+                        <img id="originalImage" class="gradcam-image" alt="Original MRI scan">
+                    </div>
+                    <div class="gradcam-item">
+                        <h4>GradCAM Heatmap</h4>
+                        <img id="gradcamImage" class="gradcam-image" alt="GradCAM attention heatmap">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explanation -->
+            <div class="result-card animate-in">
+                <h3>&#128172; AI-Generated Explanation</h3>
+                <div class="explanation-box" id="explanationText">
+                    Loading explanation...
+                </div>
+            </div>
+
+            <!-- 3D Viewer -->
+            <div class="result-card animate-in">
+                <h3>&#127918; Interactive 3D Brain Reconstruction</h3>
+                <div class="viewer-container">
+                    <canvas id="viewer3d" aria-label="3D brain model viewer"></canvas>
+
+                    <div class="viewer-controls">
+                        <h4>&#128433; Controls</h4>
+                        <ul>
+                            <li>&#128260; Left Drag: Rotate</li>
+                            <li>&#128269; Scroll: Zoom</li>
+                            <li>&#8596; Right Drag: Pan</li>
+                        </ul>
+                    </div>
+
+                    <div class="viewer-stats" id="viewerStats">
+                        <span>Vertices: <strong id="vertexCount">0</strong></span>
+                        <span>Faces: <strong id="faceCount">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Image -->
+            <div class="result-card animate-in">
+                <h3>&#128202; Reconstruction Overview</h3>
+                <img id="overviewImage" style="width: 100%; border-radius: 8px;" alt="3D reconstruction overview">
+            </div>
+
+            <!-- Downloads -->
+            <div class="result-card animate-in">
+                <h3>&#128229; Download Results</h3>
+                <div class="download-grid">
+                    <button class="btn btn-secondary" id="downloadGradcam">
+                        &#128293; Download Heatmap
+                    </button>
+                    <button class="btn btn-secondary" id="downloadNifti">
+                        &#129504; Download 3D Volume
+                    </button>
+                    <button class="btn btn-primary" onclick="window.location.reload()">
+                        &#128260; Analyze Another Image
+                    </button>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer">
+                <span class="disclaimer-icon" aria-hidden="true">&#9888;</span>
+                <div>
+                    <strong>Research Use Only:</strong> This tool is for educational and research purposes only.
+                    It is not intended for clinical diagnosis or medical decision-making.
+                    Always consult qualified healthcare professionals for medical advice.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-labelledby="helpModalTitle">
+            <div class="modal-header">
+                <h2 id="helpModalTitle">How to Use AutoScanAI</h2>
+                <button class="modal-close" id="closeHelp" aria-label="Close help">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>1. Upload an MRI Image</h3>
+                    <p>Click the upload area or drag and drop a brain MRI image. We support JPG and PNG formats up to 16MB.</p>
+                </div>
+                <div class="help-section">
+                    <h3>2. Automatic Analysis</h3>
+                    <p>Our AI will automatically:</p>
+                    <ul>
+                        <li>Detect and classify any tumors (glioma, meningioma, pituitary, or no tumor)</li>
+                        <li>Generate a GradCAM heatmap showing what the AI focused on</li>
+                        <li>Provide a plain-language explanation of the findings</li>
+                        <li>Create an interactive 3D reconstruction of the brain</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h3>3. Explore Results</h3>
+                    <p>Review the classification results, examine the heatmap, read the AI explanation, and interact with the 3D model using your mouse.</p>
+                </div>
+                <div class="help-section">
+                    <h3>4. Download</h3>
+                    <p>You can download the heatmap image and 3D volume data for further analysis.</p>
+                </div>
+                <div class="help-section">
+                    <h3>Supported Image Types</h3>
+                    <ul>
+                        <li>Brain MRI scans (axial, sagittal, or coronal views)</li>
+                        <li>Grayscale or RGB images</li>
+                        <li>JPG, JPEG, or PNG format</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme management
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+
+        function setTheme(isDark) {
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            themeIcon.textContent = isDark ? '\u2600' : '\uD83C\uDF19';
+            themeText.textContent = isDark ? 'Light' : 'Dark';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        // Check for saved theme or system preference
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            setTheme(!isDark);
+        });
+
+        // Help modal
+        const helpBtn = document.getElementById('helpBtn');
+        const helpModal = document.getElementById('helpModal');
+        const closeHelp = document.getElementById('closeHelp');
+
+        helpBtn.addEventListener('click', () => {
+            helpModal.classList.add('visible');
+            helpModal.setAttribute('aria-hidden', 'false');
+        });
+
+        closeHelp.addEventListener('click', () => {
+            helpModal.classList.remove('visible');
+            helpModal.setAttribute('aria-hidden', 'true');
+        });
+
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                helpModal.classList.remove('visible');
+                helpModal.setAttribute('aria-hidden', 'true');
+            }
+        });
+
+        // File upload handling
+        let selectedFile = null;
+        let scene, camera, renderer, controls, mesh;
+
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFile = document.getElementById('removeFile');
+
+        // Click to upload
+        uploadBox.addEventListener('click', () => fileInput.click());
+        uploadBox.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        // Drag and drop
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                handleFile(fileInput.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            // Validate file type
+            if (!file.type.match(/image\/(jpeg|png)/)) {
+                showError('Please upload a JPG or PNG image.');
+                return;
+            }
+
+            // Validate file size (16MB)
+            if (file.size > 16 * 1024 * 1024) {
+                showError('File size must be less than 16MB.');
+                return;
+            }
+
+            selectedFile = file;
+            uploadBtn.disabled = false;
+            uploadBox.classList.add('has-file');
+
+            // Show preview
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.classList.add('visible');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        removeFile.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            uploadBtn.disabled = true;
+            uploadBox.classList.remove('has-file');
+            previewContainer.classList.remove('visible');
+        });
+
+        // Upload and analyze
+        uploadBtn.addEventListener('click', uploadAndAnalyze);
+
+        async function uploadAndAnalyze() {
+            if (!selectedFile) return;
+
+            // Show progress
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('progressSection').classList.add('visible');
+            document.getElementById('errorSection').classList.remove('visible');
+            document.getElementById('resultsSection').classList.remove('visible');
+
+            // Progress simulation
+            let currentStep = 1;
+            updateProgress(currentStep, 'Detecting tumor patterns...', 10);
+
+            const progressInterval = setInterval(() => {
+                if (currentStep < 4) {
+                    currentStep++;
+                    const messages = {
+                        2: 'Generating attention heatmap...',
+                        3: 'Creating AI explanation...',
+                        4: 'Building 3D reconstruction...'
+                    };
+                    updateProgress(currentStep, messages[currentStep], currentStep * 20);
+                }
+            }, 5000);
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 180000); // 3 min timeout
+
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                clearInterval(progressInterval);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    let errorData;
+                    try {
+                        errorData = JSON.parse(errorText);
+                    } catch {
+                        throw new Error(`Server error: ${response.status}`);
+                    }
+                    throw new Error(errorData.error || 'Upload failed');
+                }
+
+                const data = await response.json();
+
+                // Complete progress
+                updateProgress(4, 'Analysis complete!', 100);
+
+                setTimeout(() => {
+                    document.getElementById('progressSection').classList.remove('visible');
+                    displayResults(data);
+                }, 500);
+
+            } catch (error) {
+                clearInterval(progressInterval);
+                console.error('Upload error:', error);
+
+                document.getElementById('progressSection').classList.remove('visible');
+
+                let errorMessage = error.message;
+                if (error.name === 'AbortError') {
+                    errorMessage = 'Request timed out. The analysis is taking longer than expected. Please try a smaller image.';
+                } else if (error.message === 'Failed to fetch') {
+                    errorMessage = 'Cannot connect to the server. Make sure the server is running on http://localhost:5001';
+                }
+
+                showError(errorMessage);
+            }
+        }
+
+        function updateProgress(step, message, percent) {
+            document.getElementById('progressStatus').textContent = message;
+            document.getElementById('progressBar').style.width = percent + '%';
+
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById('step' + i);
+                stepEl.classList.remove('active', 'completed');
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                } else if (i === step) {
+                    stepEl.classList.add('active');
+                }
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorSection').classList.add('visible');
+            document.getElementById('uploadSection').style.display = 'block';
+        }
+
+        function displayResults(data) {
+            document.getElementById('resultsSection').classList.add('visible');
+
+            // Prediction
+            document.getElementById('predictionLabel').textContent = data.prediction.toUpperCase();
+            document.getElementById('confidenceText').textContent = (data.confidence * 100).toFixed(1) + '%';
+            document.getElementById('confidenceFill').style.width = (data.confidence * 100) + '%';
+
+            // Probabilities
+            const probsContainer = document.getElementById('probabilities');
+            probsContainer.innerHTML = '';
+            for (const [className, prob] of Object.entries(data.probabilities)) {
+                const item = document.createElement('div');
+                item.className = 'prob-item';
+                item.innerHTML = `
+                    <div class="prob-label">${className}</div>
+                    <div class="prob-bar">
+                        <div class="prob-fill" style="width: ${prob * 100}%"></div>
+                    </div>
+                    <div class="prob-value">${(prob * 100).toFixed(1)}%</div>
+                `;
+                probsContainer.appendChild(item);
+            }
+
+            // Images
+            const originalUrl = URL.createObjectURL(selectedFile);
+            document.getElementById('originalImage').src = originalUrl;
+            document.getElementById('gradcamImage').src = data.gradcam_image;
+            document.getElementById('overviewImage').src = data.overview_image;
+
+            // Explanation
+            document.getElementById('explanationText').textContent = data.explanation;
+
+            // Download buttons
+            document.getElementById('downloadGradcam').onclick = () => {
+                const a = document.createElement('a');
+                a.href = data.gradcam_image;
+                a.download = 'gradcam_heatmap.png';
+                a.click();
+            };
+
+            document.getElementById('downloadNifti').onclick = () => {
+                const a = document.createElement('a');
+                a.href = data.nifti_file;
+                a.download = 'brain_3d.nii.gz';
+                a.click();
+            };
+
+            // Initialize 3D viewer
+            init3DViewer(data.mesh);
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function init3DViewer(meshData) {
+            const canvas = document.getElementById('viewer3d');
+            const container = canvas.parentElement;
+
+            // Check if mesh data is valid (new format with brain/tumor or old format)
+            const hasBrainMesh = meshData && meshData.brain && meshData.brain.vertices;
+            const hasOldFormat = meshData && meshData.vertices && meshData.faces;
+
+            if (!hasBrainMesh && !hasOldFormat) {
+                console.error('Invalid mesh data:', meshData);
+                document.getElementById('vertexCount').textContent = 'Error';
+                document.getElementById('faceCount').textContent = 'No mesh';
+                return;
+            }
+
+            console.log('Initializing 3D viewer with', meshData.vertex_count, 'vertices and', meshData.face_count, 'faces');
+            if (meshData.tumor) {
+                console.log('Tumor mesh detected:', meshData.tumor.vertex_count, 'vertices');
+            }
+
+            // Clear any existing scene
+            if (renderer) {
+                renderer.dispose();
+            }
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a1a);
+
+            camera = new THREE.PerspectiveCamera(
+                55,
+                container.clientWidth / container.clientHeight,
+                0.01,
+                100
+            );
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.8;
+            controls.minDistance = 1.5;
+            controls.maxDistance = 10;
+
+            // Enhanced lighting for better depth perception
+            const ambientLight = new THREE.AmbientLight(0x404060, 0.4);
+            scene.add(ambientLight);
+
+            // Main key light (warm)
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            keyLight.position.set(5, 8, 5);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            // Fill light (cool blue)
+            const fillLight = new THREE.DirectionalLight(0x8080ff, 0.4);
+            fillLight.position.set(-5, 2, -5);
+            scene.add(fillLight);
+
+            // Rim light (back light for depth)
+            const rimLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            rimLight.position.set(0, -3, -8);
+            scene.add(rimLight);
+
+            // Top light
+            const topLight = new THREE.DirectionalLight(0xffffee, 0.5);
+            topLight.position.set(0, 10, 0);
+            scene.add(topLight);
+
+            // Helper function to create mesh from data
+            function createMeshGeometry(data) {
+                const geometry = new THREE.BufferGeometry();
+
+                const flatVertices = [];
+                for (let i = 0; i < data.vertices.length; i++) {
+                    const v = data.vertices[i];
+                    flatVertices.push(v[0], v[1], v[2]);
+                }
+
+                const flatFaces = [];
+                for (let i = 0; i < data.faces.length; i++) {
+                    const f = data.faces[i];
+                    flatFaces.push(f[0], f[1], f[2]);
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(flatVertices), 3));
+                geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(flatFaces), 1));
+                geometry.computeVertexNormals();
+
+                return geometry;
+            }
+
+            try {
+                // Determine which data format we have
+                const brainData = hasBrainMesh ? meshData.brain : meshData;
+
+                // Create brain geometry
+                const brainGeometry = createMeshGeometry(brainData);
+
+                // Center and scale all geometry together
+                brainGeometry.computeBoundingBox();
+                const center = new THREE.Vector3();
+                brainGeometry.boundingBox.getCenter(center);
+
+                const size = new THREE.Vector3();
+                brainGeometry.boundingBox.getSize(size);
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const scaleFactor = maxDim > 0 ? 2.5 / maxDim : 1;
+
+                brainGeometry.translate(-center.x, -center.y, -center.z);
+                brainGeometry.scale(scaleFactor, scaleFactor, scaleFactor);
+
+                // Brain material - realistic pinkish-gray with subsurface scattering look
+                const brainMaterial = new THREE.MeshStandardMaterial({
+                    color: 0xdeb8a0,
+                    roughness: 0.7,
+                    metalness: 0.05,
+                    side: THREE.DoubleSide,
+                });
+
+                const brainMesh = new THREE.Mesh(brainGeometry, brainMaterial);
+                brainMesh.castShadow = true;
+                brainMesh.receiveShadow = true;
+                scene.add(brainMesh);
+
+                // Create tumor mesh if available (RED color, slightly glowing)
+                if (meshData.tumor && meshData.tumor.vertices && meshData.tumor.vertices.length > 0) {
+                    const tumorGeometry = createMeshGeometry(meshData.tumor);
+
+                    // Apply same transform as brain
+                    tumorGeometry.translate(-center.x, -center.y, -center.z);
+                    tumorGeometry.scale(scaleFactor, scaleFactor, scaleFactor);
+
+                    // Tumor material - bright red, slightly emissive
+                    const tumorMaterial = new THREE.MeshStandardMaterial({
+                        color: 0xff2222,
+                        roughness: 0.3,
+                        metalness: 0.1,
+                        emissive: 0x441111,
+                        emissiveIntensity: 0.3,
+                        side: THREE.DoubleSide,
+                    });
+
+                    const tumorMesh = new THREE.Mesh(tumorGeometry, tumorMaterial);
+                    tumorMesh.castShadow = true;
+                    scene.add(tumorMesh);
+
+                    console.log('Tumor mesh added (red)');
+                }
+
+                // Position camera
+                camera.position.set(0, 0.5, 4);
+                camera.lookAt(0, 0, 0);
+                controls.target.set(0, 0, 0);
+
+                // Update stats
+                document.getElementById('vertexCount').textContent = meshData.vertex_count.toLocaleString();
+                document.getElementById('faceCount').textContent = meshData.face_count.toLocaleString();
+
+                console.log('3D visualization created successfully');
+
+            } catch (error) {
+                console.error('Error creating 3D mesh:', error);
+                document.getElementById('vertexCount').textContent = 'Error';
+                document.getElementById('faceCount').textContent = error.message;
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Handle resize
+            const resizeObserver = new ResizeObserver(() => {
+                if (container.clientWidth > 0 && container.clientHeight > 0) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+            resizeObserver.observe(container);
+        }
+
+        // Keyboard navigation for modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && helpModal.classList.contains('visible')) {
+                helpModal.classList.remove('visible');
+                helpModal.setAttribute('aria-hidden', 'true');
+            }
+        });
+    </script>
+</body>
+</html>

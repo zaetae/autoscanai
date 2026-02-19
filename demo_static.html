@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AutoScanAI - Static Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; margin: 0; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #667eea; text-align: center; }
+        .badge { display: inline-block; padding: 8px 20px; border-radius: 20px; font-weight: bold; margin: 10px 0; }
+        .badge-high { background: #28a745; color: white; }
+        .badge-medium { background: #ffc107; color: #333; }
+        .badge-low { background: #dc3545; color: white; }
+        .result { background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 15px 0; }
+        .images { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .images img { max-width: 300px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .prob-bar { background: #e9ecef; border-radius: 5px; height: 25px; margin: 5px 0; overflow: hidden; }
+        .prob-fill { height: 100%; border-radius: 5px; display: flex; align-items: center; padding: 0 10px; color: white; font-size: 12px; }
+        .success { text-align: center; color: #28a745; font-size: 24px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 AutoScanAI - Demo Result</h1>
+        <p class="success">✓ Server is working! This is a static snapshot.</p>
+        
+        <div class="result">
+            <h2>Prediction: NOTUMOR</h2>
+            <p><strong>Confidence:</strong> 99.7%</p>
+            <p><strong>Entropy:</strong> 0.0242</p>
+            <span class="badge badge-high">High Reliability</span>
+        </div>
+        
+        <div class="result">
+            <h3>Class Probabilities</h3>
+            
+            <div>
+                <strong>glioma:</strong> 0.2%
+                <div class="prob-bar">
+                    <div class="prob-fill" style="width: 0.2227517543360591%; background: #adb5bd;">
+                        0.2%
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <strong>meningioma:</strong> 0.1%
+                <div class="prob-bar">
+                    <div class="prob-fill" style="width: 0.07617517258040607%; background: #adb5bd;">
+                        0.1%
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <strong>notumor:</strong> 99.7%
+                <div class="prob-bar">
+                    <div class="prob-fill" style="width: 99.6777355670929%; background: #667eea;">
+                        99.7%
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <strong>pituitary:</strong> 0.0%
+                <div class="prob-bar">
+                    <div class="prob-fill" style="width: 0.02333323791390285%; background: #adb5bd;">
+                        0.0%
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div class="result">
+            <h3>Visualizations</h3>
+            <div class="images">
+                
+                
+            </div>
+        </div>
+        
+        <div class="result">
+            <h3>Server Status</h3>
+            <p>✓ Flask server running on port 8080</p>
+            <p>✓ API responding correctly</p>
+            <p>Case: Te-no_0010</p>
+        </div>
+    </div>
+</body>
+</html>

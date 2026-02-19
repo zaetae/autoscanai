@@ -1,0 +1,24 @@
+{
+  "skull_edge_dilation_px": 10,
+  "skull_overlap_warning": 0.27,
+  "skull_overlap_critical": 0.54,
+  "tumor_area_min_ratio": 0.035,
+  "tumor_area_max_warning": 0.5600000000000003,
+  "tumor_area_max_critical": 0.7100000000000003,
+  "frag_warning": 3,
+  "frag_critical": 6,
+  "cam_threshold": 0.5,
+  "tuning_meta": {
+    "max_false_flag_constraint": 0.15,
+    "min_catch_target": 0.7,
+    "achieved_catch_rate": 0.38235294117647056,
+    "achieved_false_flag_rate": 0.14808510638297873,
+    "target_met": false,
+    "n_total": 1311,
+    "n_errors": 136,
+    "n_correct": 1175,
+    "combos_searched": 6552,
+    "old_catch_rate": 0.8308823529411765,
+    "old_false_flag_rate": 0.737872340425532
+  }
+}

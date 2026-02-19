@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "created": "2026-02-13",
+  "description": "AutoScanAI Model Manifest - Single source of truth for production models",
+
+  "production": {
+    "classifier_resnet18": {
+      "filename": "autoscanai_resnet18_maxwell_aug_ft_calibrated.pth",
+      "backbone": "resnet18",
+      "num_classes": 4,
+      "in_channels": 1,
+      "task": "tumor_4class",
+      "classes": ["glioma", "meningioma", "notumor", "pituitary"],
+      "calibrated": true,
+      "training_dataset": "maxwell_aug",
+      "sha256": "3b58756f6ee8428553175c2cb93387ddd3ebaa46f9db1c885662c65ea28b336b",
+      "notes": "Primary production classifier, temperature-scaled"
+    },
+    "classifier_resnet50": {
+      "filename": "autoscanai_resnet50_multidomain_aug_ft_calibrated.pth",
+      "backbone": "resnet50",
+      "num_classes": 4,
+      "in_channels": 1,
+      "task": "tumor_4class",
+      "classes": ["glioma", "meningioma", "notumor", "pituitary"],
+      "calibrated": true,
+      "training_dataset": "multidomain_aug",
+      "sha256": "0622825750fc0c2618885e82ca5d803bca5248cb83b891046cbd9a94fc024640",
+      "notes": "Higher capacity alternative, use for ensemble"
+    }
+  },
+
+  "experimental": {
+    "classifier_improved": {
+      "filename": "autoscanai_resnet18_improved.pth",
+      "backbone": "resnet18",
+      "num_classes": 4,
+      "task": "tumor_4class",
+      "notes": "Improved training pipeline, not yet validated"
+    },
+    "classifier_unified": {
+      "filename": "autoscanai_resnet18_unified_ft.pth",
+      "backbone": "resnet18",
+      "num_classes": 4,
+      "task": "tumor_4class",
+      "notes": "Unified fine-tuning across domains"
+    },
+    "idh_predictor": {
+      "filename": "idh_tcga_resnet18.pth",
+      "backbone": "resnet18",
+      "num_classes": 2,
+      "task": "idh_2class",
+      "notes": "IDH mutation prediction (radiogenomics)"
+    }
+  },
+
+  "defaults": {
+    "classifier": "classifier_resnet18",
+    "ensemble": ["classifier_resnet18", "classifier_resnet50"],
+    "ensemble_weights": [0.6, 0.4]
+  },
+
+  "reproducibility": {
+    "default_seed": 42,
+    "deterministic": true,
+    "notes": "Set AUTOSCANAI_SEED env var to override default seed"
+  }
+}

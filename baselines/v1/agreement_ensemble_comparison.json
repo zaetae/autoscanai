@@ -1,0 +1,26 @@
+{
+  "single_pass": {
+    "accuracy": 0.8962623951182304,
+    "confident_accuracy": 0.8962623951182304,
+    "abstention_rate": 0.0,
+    "total": 1311,
+    "abstained": 0,
+    "confident_total": 1311
+  },
+  "entropy_weighted": {
+    "accuracy": 0.9031273836765827,
+    "confident_accuracy": 0.9031273836765827,
+    "abstention_rate": 0.0,
+    "total": 1311,
+    "abstained": 0,
+    "confident_total": 1311
+  },
+  "agreement": {
+    "accuracy": 0.8924485125858124,
+    "confident_accuracy": 0.9,
+    "abstention_rate": 0.008390541571319604,
+    "total": 1311,
+    "abstained": 11,
+    "confident_total": 1300
+  }
+}

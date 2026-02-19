@@ -1,0 +1,262 @@
+{
+  "method": "Progressive Domain Training",
+  "config": {
+    "lambda_cam": 0.1,
+    "cam_edge_width": 12
+  },
+  "stages": {
+    "stage3": {
+      "name": "Diverse Domain Fine-tuning",
+      "data": "/data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/diverse, /data/users/zaineb/projects/AutoScanAI2/AutoScanAI/data/diverse_training/train",
+      "epochs": 15,
+      "encoder_lr": 1e-05,
+      "fc_lr": 5e-05,
+      "lambda_cam": 0.1,
+      "augmentation": "standard (diverse data already varied)",
+      "val_accuracy": 0.918552036199095,
+      "val_per_class": {
+        "glioma": 0.8826530612244898,
+        "meningioma": 0.8775510204081632,
+        "notumor": 0.9763513513513513,
+        "pituitary": 0.9081632653061225
+      },
+      "val_ece": 0.022681406079643956,
+      "temperature": 1.5773869752883911,
+      "time_seconds": 298.93263363838196,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.6284363998007451,
+          "ce_loss": 0.42069140359826757,
+          "cam_loss": 2.077449925884402,
+          "train_acc": 0.8503959276018099,
+          "val_acc": 0.8653846153846154,
+          "cam_entropy": 0.9575049763890953,
+          "cam_edge": 0.15744034568378829,
+          "cam_compactness": 0.9625045934953301,
+          "discard_rate": 0.12273755656108597,
+          "kept_accuracy": 0.8910380399742102,
+          "discarded_accuracy": 0.5599078341013825
+        },
+        {
+          "epoch": 2,
+          "loss": 0.4539833923810208,
+          "ce_loss": 0.24484124516739564,
+          "cam_loss": 2.0914214261516726,
+          "train_acc": 0.8707579185520362,
+          "val_acc": 0.8857466063348416,
+          "cam_entropy": 0.9649126953129316,
+          "cam_edge": 0.15799442048256213,
+          "cam_compactness": 0.968514338877406,
+          "discard_rate": 0.12641402714932126,
+          "kept_accuracy": 0.9174490126254451,
+          "discarded_accuracy": 0.5480984340044742
+        },
+        {
+          "epoch": 3,
+          "loss": 0.39980146248416126,
+          "ce_loss": 0.1916138296483329,
+          "cam_loss": 2.08187630165756,
+          "train_acc": 0.8882918552036199,
+          "val_acc": 0.8902714932126696,
+          "cam_entropy": 0.9656006893421191,
+          "cam_edge": 0.15626629910587725,
+          "cam_compactness": 0.9600093059949746,
+          "discard_rate": 0.12867647058823528,
+          "kept_accuracy": 0.9331385913664395,
+          "discarded_accuracy": 0.5846153846153846
+        },
+        {
+          "epoch": 4,
+          "loss": 0.3877235788565416,
+          "ce_loss": 0.1804874103802901,
+          "cam_loss": 2.0723616418795348,
+          "train_acc": 0.8953619909502263,
+          "val_acc": 0.8981900452488688,
+          "cam_entropy": 0.9649469739171714,
+          "cam_edge": 0.15557193365032318,
+          "cam_compactness": 0.9518427274345812,
+          "discard_rate": 0.1255656108597285,
+          "kept_accuracy": 0.9362871927554981,
+          "discarded_accuracy": 0.6103603603603603
+        },
+        {
+          "epoch": 5,
+          "loss": 0.36867096278462475,
+          "ce_loss": 0.16195501144385446,
+          "cam_loss": 2.067159484414493,
+          "train_acc": 0.9001696832579186,
+          "val_acc": 0.9027149321266968,
+          "cam_entropy": 0.9650211193982292,
+          "cam_edge": 0.15579411576236535,
+          "cam_compactness": 0.9463442590981047,
+          "discard_rate": 0.12528280542986425,
+          "kept_accuracy": 0.9430973165211769,
+          "discarded_accuracy": 0.600451467268623
+        },
+        {
+          "epoch": 6,
+          "loss": 0.34445388257773213,
+          "ce_loss": 0.13875558792836795,
+          "cam_loss": 2.0569829239564785,
+          "train_acc": 0.9111990950226244,
+          "val_acc": 0.9061085972850679,
+          "cam_entropy": 0.9643840145201704,
+          "cam_edge": 0.15400008317841662,
+          "cam_compactness": 0.9385988221449011,
+          "discard_rate": 0.12867647058823528,
+          "kept_accuracy": 0.9529373580006492,
+          "discarded_accuracy": 0.6285714285714286
+        },
+        {
+          "epoch": 7,
+          "loss": 0.3586151274890382,
+          "ce_loss": 0.15380173894614654,
+          "cam_loss": 2.048133856570559,
+          "train_acc": 0.9109162895927602,
+          "val_acc": 0.9128959276018099,
+          "cam_entropy": 0.963592185963333,
+          "cam_edge": 0.15348968624529255,
+          "cam_compactness": 0.9310519981168514,
+          "discard_rate": 0.1255656108597285,
+          "kept_accuracy": 0.9489003880983182,
+          "discarded_accuracy": 0.6463963963963963
+        },
+        {
+          "epoch": 8,
+          "loss": 0.32942159089567435,
+          "ce_loss": 0.12461199692336682,
+          "cam_loss": 2.0480958919179924,
+          "train_acc": 0.918552036199095,
+          "val_acc": 0.9117647058823529,
+          "cam_entropy": 0.9641533450842983,
+          "cam_edge": 0.15371397164612335,
+          "cam_compactness": 0.9302285820650299,
+          "discard_rate": 0.12245475113122171,
+          "kept_accuracy": 0.9571382533032549,
+          "discarded_accuracy": 0.6420323325635104
+        },
+        {
+          "epoch": 9,
+          "loss": 0.3393127388274508,
+          "ce_loss": 0.13539016995225017,
+          "cam_loss": 2.039225662455839,
+          "train_acc": 0.9123303167420814,
+          "val_acc": 0.918552036199095,
+          "cam_entropy": 0.9635973575428061,
+          "cam_edge": 0.15264160041086275,
+          "cam_compactness": 0.9229866918934956,
+          "discard_rate": 0.1346153846153846,
+          "kept_accuracy": 0.9516339869281045,
+          "discarded_accuracy": 0.6596638655462185
+        },
+        {
+          "epoch": 10,
+          "loss": 0.3349894255534556,
+          "ce_loss": 0.13167392668141498,
+          "cam_loss": 2.033154979550461,
+          "train_acc": 0.917420814479638,
+          "val_acc": 0.9128959276018099,
+          "cam_entropy": 0.963304478118862,
+          "cam_edge": 0.15112861620085272,
+          "cam_compactness": 0.9187218959514911,
+          "discard_rate": 0.13207013574660634,
+          "kept_accuracy": 0.9550342130987293,
+          "discarded_accuracy": 0.6702355460385439
+        },
+        {
+          "epoch": 11,
+          "loss": 0.3310799854912909,
+          "ce_loss": 0.1279238456379774,
+          "cam_loss": 2.0315613789795752,
+          "train_acc": 0.9157239819004525,
+          "val_acc": 0.915158371040724,
+          "cam_entropy": 0.9628681640279778,
+          "cam_edge": 0.15197520888499005,
+          "cam_compactness": 0.9167180153039786,
+          "discard_rate": 0.12726244343891402,
+          "kept_accuracy": 0.9556059624108879,
+          "discarded_accuracy": 0.6422222222222222
+        },
+        {
+          "epoch": 12,
+          "loss": 0.32947591527015374,
+          "ce_loss": 0.12689422355855212,
+          "cam_loss": 2.025816868872664,
+          "train_acc": 0.919683257918552,
+          "val_acc": 0.915158371040724,
+          "cam_entropy": 0.9629987205854907,
+          "cam_edge": 0.15004214556778178,
+          "cam_compactness": 0.9127759973927321,
+          "discard_rate": 0.1329185520361991,
+          "kept_accuracy": 0.95662100456621,
+          "discarded_accuracy": 0.6787234042553192
+        },
+        {
+          "epoch": 13,
+          "loss": 0.32368548625734594,
+          "ce_loss": 0.12119135803361823,
+          "cam_loss": 2.0249412566827973,
+          "train_acc": 0.9213800904977375,
+          "val_acc": 0.915158371040724,
+          "cam_entropy": 0.9629004271321706,
+          "cam_edge": 0.15051001323833724,
+          "cam_compactness": 0.9115308258867911,
+          "discard_rate": 0.12584841628959276,
+          "kept_accuracy": 0.9582659333549013,
+          "discarded_accuracy": 0.6651685393258427
+        },
+        {
+          "epoch": 14,
+          "loss": 0.32329239861458137,
+          "ce_loss": 0.12085202396994803,
+          "cam_loss": 2.024403709092291,
+          "train_acc": 0.9179864253393665,
+          "val_acc": 0.9140271493212669,
+          "cam_entropy": 0.9628490312067093,
+          "cam_edge": 0.14990985757624942,
+          "cam_compactness": 0.9116448288050173,
+          "discard_rate": 0.12669683257918551,
+          "kept_accuracy": 0.9575777202072538,
+          "discarded_accuracy": 0.6450892857142857
+        },
+        {
+          "epoch": 15,
+          "loss": 0.3251435718924751,
+          "ce_loss": 0.12266524412513319,
+          "cam_loss": 2.0247832488150617,
+          "train_acc": 0.9222285067873304,
+          "val_acc": 0.916289592760181,
+          "cam_entropy": 0.9628118079711948,
+          "cam_edge": 0.15052775782427635,
+          "cam_compactness": 0.9114436941448919,
+          "discard_rate": 0.1255656108597285,
+          "kept_accuracy": 0.9573091849935317,
+          "discarded_accuracy": 0.6779279279279279
+        }
+      ]
+    }
+  },
+  "timestamp": "2026-02-10T16:50:23.326522",
+  "test": {
+    "accuracy": 0.973302822273074,
+    "per_class_accuracy": {
+      "glioma": 0.9733333333333334,
+      "meningioma": 0.934640522875817,
+      "notumor": 0.9925925925925926,
+      "pituitary": 0.9866666666666667
+    },
+    "ece": 0.012842907740085965,
+    "n_samples": 1311
+  },
+  "comparison": {
+    "stage3": {
+      "val_accuracy": 0.918552036199095,
+      "val_ece": 0.022681406079643956
+    },
+    "final_test": {
+      "accuracy": 0.973302822273074,
+      "ece": 0.012842907740085965
+    }
+  }
+}

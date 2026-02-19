@@ -1,0 +1,59 @@
+{
+    "description": "All thresholds used by the v1 inference pipeline",
+
+    "domain_temperature_scaling": {
+        "temp_training": 0.2852,
+        "temp_dicom": 0.2980,
+        "edge_threshold": 35.0,
+        "contrast_threshold": 55.0,
+        "domain_weight_coeffs": {
+            "edge": 0.40,
+            "contrast": 0.35,
+            "laplacian": 0.25
+        },
+        "domain_weight_divisors": {
+            "edge": 50.0,
+            "contrast": 70.0,
+            "laplacian": 1000.0
+        }
+    },
+
+    "reliability_badge": {
+        "HIGH": "all 4 views unanimous",
+        "MEDIUM": "3/4 views agree AND conf >= 0.7",
+        "LOW": "everything else"
+    },
+
+    "medium_conf_threshold": 0.7,
+
+    "safe_override": {
+        "conf_threshold": 0.6,
+        "margin_threshold": 0.08,
+        "rule": "4-view unanimous on C, primary != C, conf < 0.6 OR margin < 0.08 => override to C"
+    },
+
+    "abstention_rules": {
+        "conf_thresh": 0.60,
+        "preproc_thresh": 1,
+        "require_slice": false,
+        "cam_thresh": 0.30,
+        "rule": "abstain if conf < 0.60 OR preproc_agree < 1 OR cam_overlap < 0.30",
+        "max_abstain_rate": 0.12
+    },
+
+    "unified_badge": {
+        "HIGH": "3-slice agree AND 4-preproc unanimous AND CAM IoU >= 0.6",
+        "MEDIUM": "(slice OR preproc agree) AND conf >= 0.7",
+        "LOW": "otherwise",
+        "cam_iou_threshold": 0.6
+    },
+
+    "preprocessing_views": ["original", "histeq", "clahe", "blur0.5"],
+
+    "input_transform": {
+        "resize": [224, 224],
+        "channels": 1,
+        "normalize_mean": [0.5],
+        "normalize_std": [0.5]
+    }
+}

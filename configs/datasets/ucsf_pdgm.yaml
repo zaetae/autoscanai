@@ -1,0 +1,5 @@
+ucsf_pdgm:
+  root: /data/users/zaineb/datasets/ucsf-pdgm_release
+  manifest_csv: data/ucsf_pdgm/ucsf_pdgm_manifest.csv
+  modalities: [T1w, T2w, FLAIR, ce-T1w, SWI, seg]
+  n_subjects_expected: 495

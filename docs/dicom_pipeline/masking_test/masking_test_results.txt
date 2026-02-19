@@ -1,0 +1,175 @@
+BRAIN REGION MASKING TEST RESULTS
+============================================================
+Date: 2026-02-06 13:58:33
+Model: models/autoscanai_resnet18_finetuned.pth
+Confidence threshold: 0.4
+Total samples: 20
+Passed: 0 (0.0%)
+Failed: 20 (100.0%)
+
+------------------------------------------------------------
+DETAILED RESULTS:
+------------------------------------------------------------
+
+Te-gl_0284.jpg:
+  True class: glioma
+  Original: meningioma (45.9%)
+  Masked: notumor (48.4%)
+  Confidence drop: -2.5%
+  Status: FAIL
+
+Te-gl_0290.jpg:
+  True class: glioma
+  Original: glioma (75.6%)
+  Masked: notumor (77.6%)
+  Confidence drop: -2.0%
+  Status: FAIL
+
+Te-gl_0247.jpg:
+  True class: glioma
+  Original: notumor (40.3%)
+  Masked: notumor (88.6%)
+  Confidence drop: -48.3%
+  Status: FAIL
+
+Te-gl_0253.jpg:
+  True class: glioma
+  Original: meningioma (77.7%)
+  Masked: notumor (77.2%)
+  Confidence drop: +0.5%
+  Status: FAIL
+
+Te-gl_0086.jpg:
+  True class: glioma
+  Original: glioma (82.6%)
+  Masked: notumor (97.0%)
+  Confidence drop: -14.4%
+  Status: FAIL
+
+Te-me_0304.jpg:
+  True class: meningioma
+  Original: glioma (62.5%)
+  Masked: pituitary (48.6%)
+  Confidence drop: +13.9%
+  Status: FAIL
+
+Te-me_0106.jpg:
+  True class: meningioma
+  Original: meningioma (93.0%)
+  Masked: notumor (76.2%)
+  Confidence drop: +16.8%
+  Status: FAIL
+
+Te-meTr_0004.jpg:
+  True class: meningioma
+  Original: notumor (99.4%)
+  Masked: notumor (91.2%)
+  Confidence drop: +8.2%
+  Status: FAIL
+
+Te-me_0112.jpg:
+  True class: meningioma
+  Original: meningioma (69.6%)
+  Masked: notumor (70.7%)
+  Confidence drop: -1.2%
+  Status: FAIL
+
+Te-me_0099.jpg:
+  True class: meningioma
+  Original: meningioma (87.8%)
+  Masked: notumor (85.5%)
+  Confidence drop: +2.4%
+  Status: FAIL
+
+Te-no_0051.jpg:
+  True class: notumor
+  Original: notumor (78.8%)
+  Masked: notumor (93.6%)
+  Confidence drop: -14.8%
+  Status: FAIL
+
+Te-no_0045.jpg:
+  True class: notumor
+  Original: pituitary (41.8%)
+  Masked: notumor (88.5%)
+  Confidence drop: -46.8%
+  Status: FAIL
+
+Te-no_0079.jpg:
+  True class: notumor
+  Original: notumor (80.8%)
+  Masked: notumor (87.7%)
+  Confidence drop: -6.9%
+  Status: FAIL
+
+Te-no_0092.jpg:
+  True class: notumor
+  Original: pituitary (53.5%)
+  Masked: notumor (95.3%)
+  Confidence drop: -41.8%
+  Status: FAIL
+
+Te-no_0086.jpg:
+  True class: notumor
+  Original: pituitary (31.7%)
+  Masked: notumor (68.5%)
+  Confidence drop: -36.8%
+  Status: FAIL
+
+Te-pi_0233.jpg:
+  True class: pituitary
+  Original: pituitary (91.9%)
+  Masked: notumor (95.0%)
+  Confidence drop: -3.1%
+  Status: FAIL
+
+Te-pi_0227.jpg:
+  True class: pituitary
+  Original: pituitary (97.4%)
+  Masked: notumor (88.8%)
+  Confidence drop: +8.5%
+  Status: FAIL
+
+Te-pi_0019.jpg:
+  True class: pituitary
+  Original: pituitary (91.7%)
+  Masked: notumor (66.3%)
+  Confidence drop: +25.4%
+  Status: FAIL
+
+Te-pi_0031.jpg:
+  True class: pituitary
+  Original: pituitary (95.0%)
+  Masked: notumor (94.1%)
+  Confidence drop: +0.9%
+  Status: FAIL
+
+Te-pi_0025.jpg:
+  True class: pituitary
+  Original: pituitary (90.6%)
+  Masked: notumor (91.3%)
+  Confidence drop: -0.7%
+  Status: FAIL
+
+============================================================
+FAILURES:
+  - Te-gl_0284.jpg: masked conf = 48.4%
+  - Te-gl_0290.jpg: masked conf = 77.6%
+  - Te-gl_0247.jpg: masked conf = 88.6%
+  - Te-gl_0253.jpg: masked conf = 77.2%
+  - Te-gl_0086.jpg: masked conf = 97.0%
+  - Te-me_0304.jpg: masked conf = 48.6%
+  - Te-me_0106.jpg: masked conf = 76.2%
+  - Te-meTr_0004.jpg: masked conf = 91.2%
+  - Te-me_0112.jpg: masked conf = 70.7%
+  - Te-me_0099.jpg: masked conf = 85.5%
+  - Te-no_0051.jpg: masked conf = 93.6%
+  - Te-no_0045.jpg: masked conf = 88.5%
+  - Te-no_0079.jpg: masked conf = 87.7%
+  - Te-no_0092.jpg: masked conf = 95.3%
+  - Te-no_0086.jpg: masked conf = 68.5%
+  - Te-pi_0233.jpg: masked conf = 95.0%
+  - Te-pi_0227.jpg: masked conf = 88.8%
+  - Te-pi_0019.jpg: masked conf = 66.3%
+  - Te-pi_0031.jpg: masked conf = 94.1%
+  - Te-pi_0025.jpg: masked conf = 91.3%

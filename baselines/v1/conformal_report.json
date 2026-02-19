@@ -1,0 +1,59 @@
+{
+  "method": "RAPS",
+  "alpha": 0.02,
+  "lambda": 0.01,
+  "k_reg": 1,
+  "q_hat": 0.9899407909991493,
+  "posthoc_temperature": 0.2723618090452261,
+  "calibration_set_size": 392,
+  "evaluation_set_size": 919,
+  "calibration_metrics": {
+    "coverage": 0.9872448979591837,
+    "singleton_rate": 0.5025510204081632,
+    "ambiguous_rate": 0.49744897959183676,
+    "empty_rate": 0.0,
+    "singleton_accuracy": 0.9898477157360406,
+    "singleton_error_rate": 0.010152284263959421,
+    "avg_set_size": 1.7040816326530612,
+    "per_class_coverage": {
+      "glioma": 1.0,
+      "meningioma": 1.0,
+      "notumor": 1.0,
+      "pituitary": 0.9444444444444444
+    },
+    "set_size_distribution": {
+      "3": 67,
+      "2": 121,
+      "1": 197,
+      "4": 7
+    },
+    "n_singletons": 197,
+    "n_ambiguous": 195,
+    "n_empty": 0
+  },
+  "evaluation_metrics": {
+    "coverage": 0.9902067464635473,
+    "singleton_rate": 0.5266594124047879,
+    "ambiguous_rate": 0.4733405875952122,
+    "empty_rate": 0.0,
+    "singleton_accuracy": 0.993801652892562,
+    "singleton_error_rate": 0.006198347107438051,
+    "avg_set_size": 1.6452665941240479,
+    "per_class_coverage": {
+      "glioma": 1.0,
+      "meningioma": 0.9813953488372092,
+      "notumor": 1.0,
+      "pituitary": 0.9761904761904762
+    },
+    "set_size_distribution": {
+      "3": 136,
+      "1": 484,
+      "2": 288,
+      "4": 11
+    },
+    "n_singletons": 484,
+    "n_ambiguous": 435,
+    "n_empty": 0
+  },
+  "timestamp": "2026-02-09T18:49:48.536174"
+}

@@ -1,0 +1,40 @@
+{
+  "description": "External validation suite for 3 Kaggle brain MRI datasets",
+  "datasets": [
+    {
+      "tag": "kaggle_brain_tumor_1",
+      "data_root": "/path/to/kaggle/dataset1",
+      "format": "folders",
+      "label_map": {
+        "glioma": "glioma",
+        "meningioma": "meningioma",
+        "pituitary": "pituitary",
+        "notumor": "notumor"
+      }
+    },
+    {
+      "tag": "kaggle_brain_tumor_2",
+      "data_root": "/path/to/kaggle/dataset2",
+      "format": "folders",
+      "label_map": {
+        "Glioma": "glioma",
+        "Meningioma": "meningioma",
+        "Pituitary": "pituitary",
+        "No Tumor": "notumor"
+      }
+    },
+    {
+      "tag": "kaggle_brain_tumor_3",
+      "data_root": "/path/to/kaggle/dataset3",
+      "format": "csv",
+      "csv_path": "/path/to/kaggle/dataset3/labels.csv",
+      "label_map": {
+        "glioma_tumor": "glioma",
+        "meningioma_tumor": "meningioma",
+        "pituitary_tumor": "pituitary",
+        "no_tumor": "notumor",
+        "normal": "notumor"
+      }
+    }
+  ]
+}

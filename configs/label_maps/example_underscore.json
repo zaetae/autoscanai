@@ -1,0 +1,8 @@
+{
+  "glioma_tumor": "glioma",
+  "meningioma_tumor": "meningioma",
+  "pituitary_tumor": "pituitary",
+  "no_tumor": "notumor",
+  "normal": "notumor",
+  "healthy": "notumor"
+}
