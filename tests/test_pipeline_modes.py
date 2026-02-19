@@ -157,7 +157,7 @@ class TestReliabilityFlags:
         )
 
         assert flags.get_badge_color() == "green"
-        assert flags.get_badge_label() == "High Confidence"
+        assert flags.get_badge_label() == "Verified"
 
     def test_badge_color_yellow(self):
         """Test yellow badge for medium reliability."""
@@ -172,7 +172,7 @@ class TestReliabilityFlags:
 
         # Score should be ~0.55 which is between 0.5 and 0.75 = yellow
         assert flags.get_badge_color() == "yellow"
-        assert flags.get_badge_label() == "Review Recommended"
+        assert flags.get_badge_label() == "Partially Verified"
 
     def test_badge_color_red_2d_projection(self):
         """Test red badge for 2D projection."""
@@ -185,7 +185,7 @@ class TestReliabilityFlags:
         )
 
         assert flags.get_badge_color() == "red"
-        assert flags.get_badge_label() == "Low Confidence"
+        assert flags.get_badge_label() == "Unverified"
 
     def test_badge_color_red_no_components(self):
         """Test red badge when no tumor detected."""

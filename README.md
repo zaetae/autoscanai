@@ -294,4 +294,119 @@ All dependencies are already in `requirements.txt`. Key packages:
 
 ---
 
+## Quick Start
+
+### Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run Inference / Demo
+
+**Option 1: Flask Web App**
+```bash
+python app.py
+# Open http://localhost:5001 and upload an MRI image
+```
+
+**Option 2: Streamlit App**
+```bash
+pip install streamlit
+streamlit run app_streamlit.py
+# Opens automatically at http://localhost:8501
+```
+
+**Option 3: Command Line**
+```bash
+# Single image prediction
+python src/predict.py path/to/mri_image.jpg
+
+# With GradCAM visualization
+python src/run_reference_3d_from_2d.py path/to/mri_slice.jpg
+```
+
+### Run Tests
+
+```bash
+# Quick smoke tests (fast validation)
+make test-smoke
+
+# Full unit test suite
+make test
+
+# Specific test suites
+make test-manifest   # Model manifest & integrity
+make test-spatial    # Spatial metadata
+make test-3d         # 3D visualization
+make test-burden     # Tumor burden metrics
+```
+
+### Run Training
+
+```bash
+# Fine-tune on your dataset
+python src/train.py \
+    --data_root /path/to/dataset \
+    --backbone resnet18 \
+    --epochs 50 \
+    --batch_size 32
+
+# With reproducibility (same results every run)
+AUTOSCANAI_SEED=42 python src/train.py --data_root /path/to/dataset
+```
+
+**Dataset format:** ImageFolder structure with class subfolders:
+```
+dataset/
+├── train/
+│   ├── glioma/
+│   ├── meningioma/
+│   ├── notumor/
+│   └── pituitary/
+└── val/
+    └── ... (same structure)
+```
+
+---
+
+## Understanding Explainability Output
+
+AutoScanAI provides several explainability features to help interpret predictions:
+
+### GradCAM Heatmaps
+
+The **Grad-CAM** (Gradient-weighted Class Activation Mapping) overlay shows which regions the model focused on when making its prediction.
+
+- **Red/Yellow areas**: High attention - the model considered these regions most important
+- **Blue/Green areas**: Low attention - less influential to the prediction
+- **Best case**: Heatmap highlights the actual tumor region (if present)
+
+### Reliability Badge
+
+Each prediction includes a reliability assessment:
+
+| Badge | Meaning |
+|-------|---------|
+| 🟢 **Green** | High confidence, consistent attention pattern, single tumor region |
+| 🟡 **Yellow** | Moderate confidence or minor concerns (e.g., multiple attention regions) |
+| 🔴 **Red** | Low confidence, inconsistent patterns, or missing metadata - review carefully |
+
+### Confidence Score
+
+The percentage shown (e.g., "87% Glioma") indicates model certainty:
+- **>90%**: Strong prediction
+- **70-90%**: Moderate confidence
+- **<70%**: Low confidence - consider additional review
+
+### What to Look For
+
+1. **GradCAM aligns with visible abnormality** - Good sign the model found the right region
+2. **High confidence + Green badge** - Most reliable predictions
+3. **Multiple disconnected attention regions** - May indicate uncertainty or multiple findings
+
+**Note:** All outputs are for research/educational purposes. Clinical decisions require qualified medical professionals.
+
+---
+
 ## Core Features: Tumor Detection and Classification

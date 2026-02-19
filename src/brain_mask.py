@@ -3,10 +3,17 @@
 Brain Mask Extraction for MRI Images
 =====================================
 
-Extracts rough brain masks from MRI slices using:
-1. Otsu thresholding or percentile-based thresholding
-2. Morphological operations (opening, closing, hole filling)
-3. Largest connected component selection
+Extracts brain masks from MRI slices using two strategies:
+
+**Primary — MNI Atlas alignment:**
+  1. Load a 2D axial slice from a 3D brain atlas (NIfTI)
+  2. Resize (affine-align) the atlas mask to the input image shape
+  3. Return the aligned binary mask
+
+**Fallback — Otsu + morphology** (if atlas unavailable or alignment fails):
+  1. Otsu / percentile / adaptive thresholding
+  2. Morphological operations (opening, closing, hole filling)
+  3. Largest connected component selection
 
 The brain mask is used to:
 - Multiply CAM heatmaps to remove non-brain activations
@@ -14,17 +21,20 @@ The brain mask is used to:
 - Reduce false positives from skull/background regions
 
 Usage:
-    from brain_mask import extract_brain_mask, apply_brain_mask_to_cam
+    from brain_mask import get_brain_mask, extract_brain_mask
 
-    # Extract brain mask from MRI
+    # Recommended: atlas-first with Otsu fallback
+    brain_mask = get_brain_mask(mri_image)
+
+    # Legacy: Otsu-only
     brain_mask = extract_brain_mask(mri_image)
 
-    # Apply mask to CAM
-    masked_cam = apply_brain_mask_to_cam(cam_heatmap, brain_mask)
-
 Author: AutoScanAI Team
-Date: January 2025
+Date: January 2025 / Updated February 2026
 """
+
+import logging
+from pathlib import Path
 
 import numpy as np
 from typing import Tuple, Optional, Literal, Dict, Any, Union, List
@@ -36,9 +46,212 @@ from skimage.measure import label, regionprops
 from skimage.transform import resize as sk_resize
 import warnings
 
+log = logging.getLogger("brain_mask")
+
+# Default atlas path (relative to project root)
+_DEFAULT_ATLAS_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "results" / "atlas_brain" / "brain_3d_atlas.nii.gz"
+)
+
+# Module-level cache so we only load the atlas once
+_atlas_cache: Dict[str, Any] = {}
+
 
 # =============================================================================
-# BRAIN MASK EXTRACTION
+# MNI / ATLAS BRAIN MASK
+# =============================================================================
+
+
+def load_atlas_brain_mask(
+    atlas_path: Optional[Union[str, Path]] = None,
+    slice_idx: Optional[int] = None,
+    threshold: float = 0.05,
+) -> np.ndarray:
+    """Load a 2D brain mask from a 3D NIfTI brain atlas.
+
+    Extracts an axial slice from the atlas volume and thresholds it to
+    produce a binary mask.  By default the slice with the maximum brain
+    coverage (most non-zero voxels) is selected.
+
+    Parameters
+    ----------
+    atlas_path : path, optional
+        Path to the NIfTI atlas file.  Defaults to the project's
+        ``results/atlas_brain/brain_3d_atlas.nii.gz``.
+    slice_idx : int, optional
+        Axial slice index to extract.  ``None`` → pick the slice with
+        the largest brain area.
+    threshold : float
+        Values above this in the atlas are considered brain tissue.
+
+    Returns
+    -------
+    np.ndarray
+        2-D binary mask (H, W) with ``True`` for brain voxels.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the atlas file does not exist.
+    ImportError
+        If nibabel is not installed.
+    """
+    path = Path(atlas_path) if atlas_path else _DEFAULT_ATLAS_PATH
+    cache_key = str(path)
+
+    # Use cached volume if available
+    if cache_key not in _atlas_cache:
+        try:
+            import nibabel as nib
+        except ImportError:
+            raise ImportError(
+                "nibabel is required for atlas-based brain masking. "
+                "Install with: pip install nibabel"
+            )
+        if not path.exists():
+            raise FileNotFoundError(f"Atlas file not found: {path}")
+
+        nii = nib.load(str(path))
+        volume = nii.get_fdata().astype(np.float32)
+        _atlas_cache[cache_key] = volume
+        log.info("Loaded atlas volume %s  shape=%s", path.name, volume.shape)
+    else:
+        volume = _atlas_cache[cache_key]
+
+    # Pick the best axial slice (axis 2)
+    if slice_idx is None:
+        # Find slice with maximum brain coverage
+        brain_counts = (volume > threshold).sum(axis=(0, 1))
+        slice_idx = int(np.argmax(brain_counts))
+        log.debug("Auto-selected axial slice %d (brain pixels=%d)",
+                  slice_idx, brain_counts[slice_idx])
+
+    atlas_slice = volume[:, :, slice_idx]
+    binary_mask = atlas_slice > threshold
+
+    log.info("Atlas mask: slice=%d, coverage=%.1f%%",
+             slice_idx, 100 * binary_mask.sum() / binary_mask.size)
+    return binary_mask
+
+
+def align_atlas_mask(
+    atlas_mask: np.ndarray,
+    target_shape: Tuple[int, int],
+) -> np.ndarray:
+    """Resize (affine-align) a 2D atlas mask to a target image shape.
+
+    Uses nearest-neighbour interpolation to preserve the binary nature
+    of the mask.
+
+    Parameters
+    ----------
+    atlas_mask : np.ndarray
+        2-D binary atlas mask.
+    target_shape : (int, int)
+        Desired output (H, W).
+
+    Returns
+    -------
+    np.ndarray
+        Resized binary mask with shape ``target_shape``.
+    """
+    if atlas_mask.shape == target_shape:
+        return atlas_mask
+
+    resized = sk_resize(
+        atlas_mask.astype(np.float32),
+        target_shape,
+        order=0,            # nearest-neighbour
+        preserve_range=True,
+        anti_aliasing=False,
+    )
+    return resized > 0.5
+
+
+def get_brain_mask(
+    mri_image: np.ndarray,
+    method: Literal["auto", "atlas", "otsu", "percentile", "adaptive"] = "auto",
+    atlas_path: Optional[Union[str, Path]] = None,
+    atlas_slice_idx: Optional[int] = None,
+    morphology_radius: int = 3,
+    fill_holes: bool = True,
+    keep_largest: bool = True,
+    min_brain_fraction: float = 0.05,
+    max_brain_fraction: float = 0.95,
+) -> np.ndarray:
+    """Get a binary brain mask — atlas-first with Otsu fallback.
+
+    Parameters
+    ----------
+    mri_image : np.ndarray
+        2-D or 3-D MRI image (H, W) or (H, W, C).
+    method : str
+        ``"auto"`` — try atlas first, fall back to Otsu on failure.
+        ``"atlas"`` — use atlas only (raises on failure).
+        ``"otsu"`` / ``"percentile"`` / ``"adaptive"`` — pass through
+        to :func:`extract_brain_mask`.
+    atlas_path : path, optional
+        Override the default atlas NIfTI path.
+    atlas_slice_idx : int, optional
+        Override automatic slice selection.
+    morphology_radius, fill_holes, keep_largest,
+    min_brain_fraction, max_brain_fraction :
+        Forwarded to :func:`extract_brain_mask` when using
+        Otsu/percentile/adaptive methods.
+
+    Returns
+    -------
+    np.ndarray
+        Binary mask (H, W) with ``True`` for brain regions.
+    """
+    # Determine 2-D target shape
+    if mri_image.ndim == 3:
+        target_shape = mri_image.shape[:2]
+    else:
+        target_shape = mri_image.shape
+
+    # ── atlas-based path ──────────────────────────────────────────────
+    if method in ("auto", "atlas"):
+        try:
+            atlas_mask = load_atlas_brain_mask(
+                atlas_path=atlas_path,
+                slice_idx=atlas_slice_idx,
+            )
+            aligned = align_atlas_mask(atlas_mask, target_shape)
+
+            # Validate: mask should cover a reasonable fraction
+            coverage = aligned.sum() / aligned.size
+            if coverage < min_brain_fraction:
+                raise ValueError(
+                    f"Atlas mask coverage too small ({coverage:.1%})"
+                )
+            if coverage > max_brain_fraction:
+                log.warning("Atlas mask coverage %.1f%% is large", 100 * coverage)
+
+            log.info("Using atlas brain mask (coverage=%.1f%%)", 100 * coverage)
+            return aligned.astype(bool)
+
+        except Exception as exc:
+            if method == "atlas":
+                raise  # user explicitly asked for atlas — don't silently fall back
+            log.warning("Atlas brain mask failed (%s), falling back to Otsu", exc)
+
+    # ── Otsu / percentile / adaptive fallback ─────────────────────────
+    otsu_method = method if method in ("otsu", "percentile", "adaptive") else "otsu"
+    return extract_brain_mask(
+        mri_image,
+        method=otsu_method,
+        morphology_radius=morphology_radius,
+        fill_holes=fill_holes,
+        keep_largest=keep_largest,
+        min_brain_fraction=min_brain_fraction,
+        max_brain_fraction=max_brain_fraction,
+    )
+
+
+# =============================================================================
+# BRAIN MASK EXTRACTION (Otsu / percentile / adaptive)
 # =============================================================================
 
 def extract_brain_mask(
@@ -686,7 +899,11 @@ def process_cam_with_brain_mask(
 # =============================================================================
 
 __all__ = [
-    # Core functions
+    # Atlas-based brain mask (primary)
+    'load_atlas_brain_mask',
+    'align_atlas_mask',
+    'get_brain_mask',
+    # Core functions (Otsu/percentile/adaptive)
     'extract_brain_mask',
     'apply_brain_mask_to_cam',
     'get_masked_cam',

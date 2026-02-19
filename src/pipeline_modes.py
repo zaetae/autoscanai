@@ -255,11 +255,44 @@ class ReliabilityFlags:
         """Get human-readable badge label."""
         color = self.get_badge_color()
         labels = {
-            "green": "High Confidence",
-            "yellow": "Review Recommended",
-            "red": "Low Confidence"
+            "green": "Verified",
+            "yellow": "Partially Verified",
+            "red": "Unverified"
         }
         return labels.get(color, "Unknown")
+
+    def get_verifications(self) -> list:
+        """Return three positive verification indicators."""
+        from reliability import VerificationIndicator
+
+        # Anatomy verified: valid segmentation, reasonable ratio, not 2D
+        anatomy_ok = (
+            1 <= self.num_components < 10
+            and (self.tumor_brain_ratio is None or self.tumor_brain_ratio < 0.30)
+            and not self.is_2d_projection
+        )
+        # Consistent across slices: 3D input with known spacing
+        consistent_ok = not self.is_2d_projection and self.spacing_known
+
+        # Stable attention: good CAM quality
+        cam_score = self.cam_quality_score or 0.0
+        cam_max = self.cam_max_activation or 0.0
+        attention_ok = cam_score >= 0.3 or cam_max >= 0.3
+
+        return [
+            VerificationIndicator(
+                name="anatomy_verified", label="Anatomy verified",
+                verified=anatomy_ok,
+                detail="Segmentation checks pass" if anatomy_ok else "Anatomical issues"),
+            VerificationIndicator(
+                name="consistent_slices", label="Consistent across slices",
+                verified=consistent_ok,
+                detail="3D volume with known spacing" if consistent_ok else "2D or unknown spacing"),
+            VerificationIndicator(
+                name="stable_attention", label="Stable attention",
+                verified=attention_ok,
+                detail="Good CAM activation" if attention_ok else "Weak or missing CAM"),
+        ]
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -283,6 +316,7 @@ class ReliabilityFlags:
             "overall_score": self.compute_overall_score(),
             "badge_color": self.get_badge_color(),
             "badge_label": self.get_badge_label(),
+            "verifications": [v.to_dict() for v in self.get_verifications()],
         }
 
 

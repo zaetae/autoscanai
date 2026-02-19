@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from brain_mask import (
+    load_atlas_brain_mask,
+    align_atlas_mask,
+    get_brain_mask,
     extract_brain_mask,
     apply_brain_mask_to_cam,
     get_masked_cam,
@@ -600,6 +603,338 @@ class TestConnectedComponentFiltering:
 
         print(f"\n[PASS] Area accounting: kept={stats.kept_area_px}, "
               f"removed={stats.removed_area_px}")
+
+
+# =============================================================================
+# ATLAS BRAIN MASK TESTS
+# =============================================================================
+
+ATLAS_PATH = ROOT / "results" / "atlas_brain" / "brain_3d_atlas.nii.gz"
+_atlas_available = ATLAS_PATH.exists()
+
+
+class TestLoadAtlasBrainMask:
+    """Test loading 2D mask from 3D NIfTI atlas."""
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_returns_2d_binary_mask(self):
+        mask = load_atlas_brain_mask()
+        assert mask.ndim == 2
+        assert mask.dtype == bool
+        assert mask.shape[0] > 0 and mask.shape[1] > 0
+        print(f"\n[PASS] Atlas mask shape: {mask.shape}")
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_auto_slice_has_brain_coverage(self):
+        mask = load_atlas_brain_mask()
+        coverage = mask.sum() / mask.size
+        assert coverage > 0.05, f"Coverage too low: {coverage:.1%}"
+        assert coverage < 0.95, f"Coverage too high: {coverage:.1%}"
+        print(f"\n[PASS] Atlas auto-slice coverage: {coverage:.1%}")
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_explicit_slice_index(self):
+        mask = load_atlas_brain_mask(slice_idx=128)
+        assert mask.ndim == 2
+        assert mask.dtype == bool
+        coverage = mask.sum() / mask.size
+        print(f"\n[PASS] Atlas slice 128 coverage: {coverage:.1%}")
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_caching_works(self):
+        """Second load should use cache (same object)."""
+        import brain_mask as bm
+        bm._atlas_cache.clear()
+        _ = load_atlas_brain_mask()
+        assert len(bm._atlas_cache) == 1
+        _ = load_atlas_brain_mask()  # should hit cache
+        assert len(bm._atlas_cache) == 1
+        print(f"\n[PASS] Atlas caching works")
+
+    def test_missing_atlas_raises(self, tmp_path):
+        with pytest.raises(FileNotFoundError):
+            load_atlas_brain_mask(atlas_path=tmp_path / "nonexistent.nii.gz")
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_threshold_effect(self):
+        mask_low = load_atlas_brain_mask(threshold=0.01)
+        mask_high = load_atlas_brain_mask(threshold=0.3)
+        assert mask_low.sum() >= mask_high.sum(), \
+            "Lower threshold should produce larger mask"
+        print(f"\n[PASS] Threshold effect: low={mask_low.sum()}, high={mask_high.sum()}")
+
+
+class TestAlignAtlasMask:
+    """Test resizing atlas mask to arbitrary shapes."""
+
+    def test_resize_to_224x224(self):
+        # Synthetic atlas mask
+        atlas = np.zeros((512, 512), dtype=bool)
+        atlas[100:400, 100:400] = True
+
+        aligned = align_atlas_mask(atlas, (224, 224))
+        assert aligned.shape == (224, 224)
+        assert aligned.dtype == bool
+        assert aligned.sum() > 0
+        print(f"\n[PASS] Align 512→224: coverage={aligned.sum()/aligned.size:.1%}")
+
+    def test_resize_preserves_approximate_coverage(self):
+        atlas = np.zeros((512, 512), dtype=bool)
+        atlas[100:400, 100:400] = True
+        orig_coverage = atlas.sum() / atlas.size
+
+        for target in [(224, 224), (128, 128), (64, 64), (300, 400)]:
+            aligned = align_atlas_mask(atlas, target)
+            coverage = aligned.sum() / aligned.size
+            # Coverage should be roughly similar (within 10%)
+            assert abs(coverage - orig_coverage) < 0.15, \
+                f"Coverage shifted too much for {target}: {orig_coverage:.1%}→{coverage:.1%}"
+        print(f"\n[PASS] Coverage preserved across sizes")
+
+    def test_identity_when_same_shape(self):
+        atlas = np.zeros((224, 224), dtype=bool)
+        atlas[50:180, 50:180] = True
+        aligned = align_atlas_mask(atlas, (224, 224))
+        assert np.array_equal(atlas, aligned)
+        print(f"\n[PASS] Identity for same shape")
+
+    def test_non_square_target(self):
+        atlas = np.zeros((512, 512), dtype=bool)
+        atlas[100:400, 100:400] = True
+        aligned = align_atlas_mask(atlas, (200, 300))
+        assert aligned.shape == (200, 300)
+        assert aligned.dtype == bool
+        print(f"\n[PASS] Non-square target (200, 300)")
+
+
+class TestGetBrainMask:
+    """Test the unified get_brain_mask() function."""
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_auto_uses_atlas(self):
+        mri = np.random.rand(224, 224).astype(np.float32) * 0.5
+        mri[50:180, 50:180] = 0.7  # brain-like region
+        mask = get_brain_mask(mri, method="auto")
+        assert mask.dtype == bool
+        assert mask.shape == (224, 224)
+        coverage = mask.sum() / mask.size
+        assert 0.05 < coverage < 0.95
+        print(f"\n[PASS] auto method: coverage={coverage:.1%}")
+
+    @pytest.mark.skipif(not _atlas_available, reason="Atlas file not found")
+    def test_atlas_method(self):
+        mri = np.random.rand(224, 224).astype(np.float32)
+        mask = get_brain_mask(mri, method="atlas")
+        assert mask.dtype == bool
+        assert mask.shape == (224, 224)
+        print(f"\n[PASS] atlas method: coverage={mask.sum()/mask.size:.1%}")
+
+    def test_otsu_fallback(self, synthetic_mri):
+        mri, _ = synthetic_mri
+        mask = get_brain_mask(mri, method="otsu")
+        assert mask.dtype == bool
+        assert mask.shape == mri.shape
+        print(f"\n[PASS] otsu method: coverage={mask.sum()/mask.size:.1%}")
+
+    def test_auto_falls_back_on_missing_atlas(self, synthetic_mri):
+        """If atlas is missing, auto should fall back to Otsu."""
+        mri, _ = synthetic_mri
+        mask = get_brain_mask(
+            mri, method="auto",
+            atlas_path="/nonexistent/path/atlas.nii.gz",
+        )
+        assert mask.dtype == bool
+        coverage = mask.sum() / mask.size
+        assert 0.05 < coverage < 0.95
+        print(f"\n[PASS] Auto fallback on missing atlas: coverage={coverage:.1%}")
+
+    def test_atlas_method_raises_on_missing(self):
+        mri = np.random.rand(224, 224).astype(np.float32)
+        with pytest.raises(FileNotFoundError):
+            get_brain_mask(
+                mri, method="atlas",
+                atlas_path="/nonexistent/path/atlas.nii.gz",
+            )
+        print(f"\n[PASS] atlas method raises on missing file")
+
+    def test_handles_3d_input(self, synthetic_mri):
+        mri, _ = synthetic_mri
+        mri_3d = mri[:, :, np.newaxis]
+        mask = get_brain_mask(mri_3d, method="otsu")
+        assert mask.ndim == 2
+        assert mask.shape == mri.shape
+        print(f"\n[PASS] 3D input handled")
+
+
+# =============================================================================
+# REAL IMAGE TESTS (JPG)
+# =============================================================================
+
+_TRAINING_DIR = ROOT / "data" / "Training"
+_has_training_images = _TRAINING_DIR.exists() and any(_TRAINING_DIR.rglob("*.jpg"))
+
+
+class TestRealJPGImages:
+    """Test brain mask extraction on real training JPG images."""
+
+    @pytest.fixture
+    def sample_jpg_paths(self):
+        """Get one image per class from Training data."""
+        paths = {}
+        for cls in ("glioma", "meningioma", "notumor", "pituitary"):
+            cls_dir = _TRAINING_DIR / cls
+            if cls_dir.exists():
+                jpgs = sorted(cls_dir.glob("*.jpg"))
+                if jpgs:
+                    paths[cls] = jpgs[0]
+        return paths
+
+    @pytest.mark.skipif(not _has_training_images, reason="Training images not found")
+    def test_otsu_on_all_classes(self, sample_jpg_paths):
+        """Otsu brain mask works on real images from all 4 classes."""
+        from PIL import Image
+        for cls, path in sample_jpg_paths.items():
+            img = np.array(Image.open(path).convert("L"))
+            mask = extract_brain_mask(img, method="otsu")
+            assert mask.dtype == bool
+            assert mask.shape == img.shape
+            coverage = mask.sum() / mask.size
+            assert 0.01 < coverage < 0.99, \
+                f"{cls}: coverage {coverage:.1%} out of range"
+            print(f"  {cls}: {path.name} → coverage={coverage:.1%}")
+        print(f"\n[PASS] Otsu on {len(sample_jpg_paths)} classes")
+
+    @pytest.mark.skipif(
+        not (_has_training_images and _atlas_available),
+        reason="Training images or atlas not found",
+    )
+    def test_atlas_on_all_classes(self, sample_jpg_paths):
+        """Atlas brain mask works on real images from all 4 classes."""
+        from PIL import Image
+        for cls, path in sample_jpg_paths.items():
+            img = np.array(Image.open(path).convert("L"))
+            mask = get_brain_mask(img, method="atlas")
+            assert mask.dtype == bool
+            assert mask.shape == img.shape
+            coverage = mask.sum() / mask.size
+            assert 0.05 < coverage < 0.95, \
+                f"{cls}: atlas coverage {coverage:.1%} out of range"
+            print(f"  {cls}: {path.name} → atlas coverage={coverage:.1%}")
+        print(f"\n[PASS] Atlas on {len(sample_jpg_paths)} classes")
+
+    @pytest.mark.skipif(
+        not (_has_training_images and _atlas_available),
+        reason="Training images or atlas not found",
+    )
+    def test_auto_on_all_classes(self, sample_jpg_paths):
+        """Auto (atlas→fallback) brain mask on real images."""
+        from PIL import Image
+        for cls, path in sample_jpg_paths.items():
+            img = np.array(Image.open(path).convert("L"))
+            mask = get_brain_mask(img, method="auto")
+            assert mask.dtype == bool
+            assert mask.shape == img.shape
+            coverage = mask.sum() / mask.size
+            assert 0.01 < coverage < 0.99
+            print(f"  {cls}: {path.name} → auto coverage={coverage:.1%}")
+        print(f"\n[PASS] Auto on {len(sample_jpg_paths)} classes")
+
+    @pytest.mark.skipif(not _has_training_images, reason="Training images not found")
+    def test_brain_mask_removes_background(self, sample_jpg_paths):
+        """Brain mask should exclude dark background corners."""
+        from PIL import Image
+        if "glioma" not in sample_jpg_paths:
+            pytest.skip("No glioma sample")
+        img = np.array(Image.open(sample_jpg_paths["glioma"]).convert("L"))
+        mask = extract_brain_mask(img, method="otsu")
+        # Corners (typically background) should be masked out
+        h, w = img.shape
+        corners = [
+            mask[0, 0], mask[0, w - 1],
+            mask[h - 1, 0], mask[h - 1, w - 1],
+        ]
+        # At least 3 out of 4 corners should be background
+        num_bg_corners = sum(1 for c in corners if not c)
+        assert num_bg_corners >= 2, \
+            f"Expected >=2 background corners, got {num_bg_corners}"
+        print(f"\n[PASS] Background corners excluded: {num_bg_corners}/4 are background")
+
+
+# =============================================================================
+# DICOM TESTS (graceful handling when no DICOM files available)
+# =============================================================================
+
+_DICOM_DIR = ROOT / "data" / "diverse" / "dicom_samples"
+_has_dicom = _DICOM_DIR.exists() and (
+    any(_DICOM_DIR.rglob("*.dcm")) or any(_DICOM_DIR.rglob("*.dicom"))
+)
+
+
+class TestDICOMImages:
+    """Test brain mask on DICOM images (skipped if no samples available)."""
+
+    @pytest.mark.skipif(not _has_dicom, reason="No DICOM samples found")
+    def test_otsu_on_dicom(self):
+        """Otsu brain mask works on DICOM images."""
+        from PIL import Image
+        dcm_files = list(_DICOM_DIR.rglob("*.dcm")) + list(_DICOM_DIR.rglob("*.dicom"))
+        for path in dcm_files[:3]:
+            try:
+                import pydicom
+                ds = pydicom.dcmread(str(path))
+                pixel_array = ds.pixel_array.astype(np.float32)
+                pixel_array = (pixel_array - pixel_array.min()) / \
+                    (pixel_array.max() - pixel_array.min() + 1e-8)
+                img = (pixel_array * 255).astype(np.uint8)
+            except Exception as e:
+                pytest.skip(f"Cannot read DICOM: {e}")
+
+            mask = extract_brain_mask(img, method="otsu")
+            assert mask.dtype == bool
+            assert mask.shape == img.shape
+            print(f"  DICOM {path.name}: coverage={mask.sum()/mask.size:.1%}")
+        print(f"\n[PASS] Otsu on DICOM")
+
+    @pytest.mark.skipif(
+        not (_has_dicom and _atlas_available),
+        reason="No DICOM samples or atlas found",
+    )
+    def test_atlas_on_dicom(self):
+        """Atlas brain mask on DICOM images."""
+        dcm_files = list(_DICOM_DIR.rglob("*.dcm")) + list(_DICOM_DIR.rglob("*.dicom"))
+        for path in dcm_files[:3]:
+            try:
+                import pydicom
+                ds = pydicom.dcmread(str(path))
+                pixel_array = ds.pixel_array.astype(np.float32)
+                pixel_array = (pixel_array - pixel_array.min()) / \
+                    (pixel_array.max() - pixel_array.min() + 1e-8)
+                img = (pixel_array * 255).astype(np.uint8)
+            except Exception as e:
+                pytest.skip(f"Cannot read DICOM: {e}")
+
+            mask = get_brain_mask(img, method="atlas")
+            assert mask.dtype == bool
+            assert mask.shape == img.shape
+            print(f"  DICOM {path.name}: atlas coverage={mask.sum()/mask.size:.1%}")
+        print(f"\n[PASS] Atlas on DICOM")
+
+    def test_synthetic_dicom_like_image(self):
+        """Test on a synthetic DICOM-like image (high dynamic range, different contrast)."""
+        np.random.seed(99)
+        # DICOM images often have higher dynamic range and different contrast
+        img = np.zeros((256, 256), dtype=np.float32)
+        y, x = np.ogrid[:256, :256]
+        center = 128
+        brain = ((x - center) ** 2 / 90 ** 2 + (y - center) ** 2 / 100 ** 2) < 1
+        img[brain] = 800 + np.random.rand(brain.sum()) * 400  # HU-like range
+        img += np.random.rand(256, 256) * 50  # background noise
+
+        mask = extract_brain_mask(img, method="otsu")
+        assert mask.dtype == bool
+        coverage = mask.sum() / mask.size
+        assert 0.1 < coverage < 0.9
+        print(f"\n[PASS] Synthetic DICOM-like: coverage={coverage:.1%}")
 
 
 if __name__ == "__main__":

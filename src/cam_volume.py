@@ -1672,7 +1672,7 @@ class ReliabilityBadge:
     """Overall reliability badge with contributing factors."""
     # Overall badge
     color: str  # "green", "yellow", "red"
-    label: str  # "High Confidence", "Review Recommended", "Low Confidence"
+    label: str  # "Verified", "Partially Verified", "Unverified"
     score: float  # 0.0 to 1.0
 
     # Contributing factors
@@ -1700,13 +1700,12 @@ class ReliabilityBadge:
 
     def format_for_display(self) -> str:
         """Format badge for text display near 3D visualization."""
-        icon = {"green": "🟢", "yellow": "🟡", "red": "🔴"}.get(self.color, "⚪")
         lines = [
-            f"{icon} {self.label} (score: {self.score:.0%})",
+            f"{self.label} (score: {self.score:.0%})",
             "",
         ]
         for reason in self.bullet_reasons:
-            lines.append(f"  • {reason}")
+            lines.append(f"  {reason}")
         return "\n".join(lines)
 
 
@@ -2039,34 +2038,28 @@ def compute_reliability_badge(
     # Determine overall badge color and label
     if fail_count > 0 or score < 0.5:
         color = BADGE_RED
-        label = "Low Confidence"
+        label = "Unverified"
     elif warning_count > 1 or score < 0.75:
         color = BADGE_YELLOW
-        label = "Review Recommended"
+        label = "Partially Verified"
     else:
         color = BADGE_GREEN
-        label = "High Confidence"
+        label = "Verified"
 
-    # Generate bullet reasons (prioritize issues)
+    # Generate bullet reasons (plain text, no warning icons)
     bullet_reasons = []
-
-    # Add failures first
     for f in factors:
         if f.status == "fail":
-            bullet_reasons.append(f"❌ {f.message}")
-
-    # Add warnings
+            bullet_reasons.append(f"FAIL: {f.message}")
     for f in factors:
         if f.status == "warning":
-            bullet_reasons.append(f"⚠️ {f.message}")
-
-    # Add passes (abbreviated if many)
+            bullet_reasons.append(f"WARN: {f.message}")
     passes = [f for f in factors if f.status == "pass"]
     if len(passes) <= 3:
         for f in passes:
-            bullet_reasons.append(f"✓ {f.message}")
+            bullet_reasons.append(f"OK: {f.message}")
     else:
-        bullet_reasons.append(f"✓ {len(passes)} checks passed")
+        bullet_reasons.append(f"OK: {len(passes)} checks passed")
 
     badge = ReliabilityBadge(
         color=color,

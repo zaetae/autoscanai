@@ -22,15 +22,197 @@ Author: AutoScanAI
 """
 
 import os
+import json
+import hashlib
 import logging
+import random
 from pathlib import Path
-from typing import Optional, Tuple, Literal, List, Dict
+from typing import Optional, Tuple, Literal, List, Dict, Any
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torchvision import models
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# REPRODUCIBILITY CONTROLS
+# =============================================================================
+
+def set_seed(seed: Optional[int] = None) -> int:
+    """
+    Set random seeds for reproducibility.
+
+    Args:
+        seed: Random seed. If None, uses AUTOSCANAI_SEED env var or default 42.
+
+    Returns:
+        The seed that was set.
+    """
+    if seed is None:
+        seed = int(os.environ.get('AUTOSCANAI_SEED', '42'))
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
+    # Enable deterministic mode if requested
+    if os.environ.get('AUTOSCANAI_DETERMINISTIC', '').lower() in ('1', 'true', 'yes'):
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        logger.info(f"Deterministic mode enabled (seed={seed})")
+    else:
+        logger.debug(f"Random seed set to {seed}")
+
+    return seed
+
+
+# =============================================================================
+# MANIFEST LOADING
+# =============================================================================
+
+_manifest_cache: Optional[Dict[str, Any]] = None
+
+
+def load_manifest(force_reload: bool = False) -> Dict[str, Any]:
+    """
+    Load the model manifest from models/manifest.json.
+
+    Args:
+        force_reload: Force reload even if cached.
+
+    Returns:
+        Manifest dictionary.
+
+    Raises:
+        FileNotFoundError: If manifest.json doesn't exist.
+        json.JSONDecodeError: If manifest is invalid JSON.
+    """
+    global _manifest_cache
+
+    if _manifest_cache is not None and not force_reload:
+        return _manifest_cache
+
+    manifest_path = Path(__file__).parent.parent / "models" / "manifest.json"
+
+    if not manifest_path.exists():
+        logger.warning(f"Manifest not found at {manifest_path}, using legacy registry")
+        return {}
+
+    with open(manifest_path, 'r') as f:
+        _manifest_cache = json.load(f)
+
+    logger.debug(f"Loaded manifest v{_manifest_cache.get('version', 'unknown')}")
+    return _manifest_cache
+
+
+def get_production_model_info(model_key: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Get production model info from manifest.
+
+    Args:
+        model_key: Model key (e.g., 'classifier_resnet18'). If None, uses default.
+
+    Returns:
+        Model info dictionary with filename, backbone, etc.
+    """
+    manifest = load_manifest()
+
+    if not manifest:
+        # Fallback to legacy behavior
+        return {}
+
+    if model_key is None:
+        model_key = manifest.get('defaults', {}).get('classifier', 'classifier_resnet18')
+
+    production = manifest.get('production', {})
+    if model_key not in production:
+        raise KeyError(f"Model '{model_key}' not found in manifest.production")
+
+    return production[model_key]
+
+
+def get_production_checkpoint_path(model_key: Optional[str] = None) -> Path:
+    """
+    Get the path to a production model checkpoint.
+
+    Args:
+        model_key: Model key from manifest (e.g., 'classifier_resnet18').
+                   If None, uses the default classifier.
+
+    Returns:
+        Path to checkpoint file.
+    """
+    manifest = load_manifest()
+    models_dir = Path(__file__).parent.parent / "models"
+
+    if not manifest:
+        # Fallback to legacy checkpoint registry
+        logger.warning("Using legacy checkpoint registry (no manifest)")
+        return get_checkpoint_path(purpose='tumor_4class', backbone='resnet18')
+
+    if model_key is None:
+        model_key = manifest.get('defaults', {}).get('classifier', 'classifier_resnet18')
+
+    model_info = manifest.get('production', {}).get(model_key)
+    if model_info is None:
+        raise KeyError(f"Model '{model_key}' not found in manifest")
+
+    return models_dir / model_info['filename']
+
+
+def verify_checkpoint_integrity(checkpoint_path: Path, expected_sha256: Optional[str] = None) -> bool:
+    """
+    Verify checkpoint file integrity using SHA256.
+
+    Args:
+        checkpoint_path: Path to checkpoint file.
+        expected_sha256: Expected SHA256 hash. If None, looks up in manifest.
+
+    Returns:
+        True if hash matches, False otherwise.
+    """
+    if not checkpoint_path.exists():
+        logger.error(f"Checkpoint not found: {checkpoint_path}")
+        return False
+
+    # Look up expected hash from manifest if not provided
+    if expected_sha256 is None:
+        manifest = load_manifest()
+        filename = checkpoint_path.name
+
+        # Search production models for matching filename
+        for model_info in manifest.get('production', {}).values():
+            if model_info.get('filename') == filename:
+                expected_sha256 = model_info.get('sha256')
+                break
+
+    if expected_sha256 is None:
+        logger.debug(f"No SHA256 in manifest for {checkpoint_path.name}, skipping verification")
+        return True  # No hash to verify against
+
+    # Compute actual hash
+    sha256_hash = hashlib.sha256()
+    with open(checkpoint_path, 'rb') as f:
+        for chunk in iter(lambda: f.read(8192), b''):
+            sha256_hash.update(chunk)
+
+    actual_hash = sha256_hash.hexdigest()
+
+    if actual_hash != expected_sha256:
+        logger.error(f"Checkpoint integrity check FAILED for {checkpoint_path.name}")
+        logger.error(f"  Expected: {expected_sha256}")
+        logger.error(f"  Actual:   {actual_hash}")
+        return False
+
+    logger.debug(f"Checkpoint integrity verified: {checkpoint_path.name}")
+    return True
 
 # =============================================================================
 # BACKBONE CONFIGURATION
@@ -273,6 +455,7 @@ def load_model(
     backbone: Optional[str] = None,
     device: str = 'cpu',
     strict: bool = True,
+    verify_integrity: bool = False,
 ) -> Tuple[nn.Module, Optional[float], str]:
     """
     Load a model from checkpoint.
@@ -298,6 +481,11 @@ def load_model(
 
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path}")
+
+    # Verify integrity if requested
+    if verify_integrity:
+        if not verify_checkpoint_integrity(checkpoint_path):
+            raise ValueError(f"Checkpoint integrity verification failed: {checkpoint_path}")
 
     # Load checkpoint
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
@@ -689,6 +877,13 @@ def create_default_ensemble(device: str = 'cpu') -> EnsembleClassifier:
 # =============================================================================
 
 __all__ = [
+    # Reproducibility
+    'set_seed',
+    # Manifest
+    'load_manifest',
+    'get_production_model_info',
+    'get_production_checkpoint_path',
+    'verify_checkpoint_integrity',
     # Backbone configuration
     'BACKBONE',
     'PREDICT_BACKBONE',

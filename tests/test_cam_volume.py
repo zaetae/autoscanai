@@ -2089,39 +2089,39 @@ class TestReliabilityBadge:
 
         badge = ReliabilityBadge(
             color=BADGE_GREEN,
-            label="High Confidence",
+            label="Verified",
             score=0.9,
             factors=[factor],
             pass_count=1,
             warning_count=0,
             fail_count=0,
-            bullet_reasons=["✓ OK"],
+            bullet_reasons=["OK: All good"],
         )
 
         d = badge.to_dict()
 
         assert isinstance(d, dict)
         assert d["color"] == "green"
-        assert d["label"] == "High Confidence"
+        assert d["label"] == "Verified"
         assert d["score"] == 0.9
 
     def test_format_for_display(self):
-        """Should format for display."""
+        """Should format for display (no emoji icons)."""
         badge = ReliabilityBadge(
             color=BADGE_GREEN,
-            label="High Confidence",
+            label="Verified",
             score=0.9,
             factors=[],
             pass_count=3,
             warning_count=0,
             fail_count=0,
-            bullet_reasons=["✓ Test passed", "✓ Another check"],
+            bullet_reasons=["OK: Test passed", "OK: Another check"],
         )
 
         display = badge.format_for_display()
 
-        assert "High Confidence" in display
-        assert "🟢" in display
+        assert "Verified" in display
+        assert "🟢" not in display
         assert "Test passed" in display
 
 
@@ -2408,7 +2408,7 @@ class TestComputeReliabilityBadge:
         )
 
         assert badge.color == BADGE_GREEN
-        assert badge.label == "High Confidence"
+        assert badge.label == "Verified"
         assert badge.fail_count == 0
         assert badge.score > 0.8
 
@@ -2423,7 +2423,7 @@ class TestComputeReliabilityBadge:
         )
 
         assert badge.color == BADGE_RED
-        assert badge.label == "Low Confidence"
+        assert badge.label == "Unverified"
         assert badge.fail_count > 0
         assert badge.score < 0.5
 
@@ -2454,8 +2454,8 @@ class TestComputeReliabilityBadge:
             print_output=False,
         )
 
-        # Should have failure bullets
-        failure_bullets = [b for b in badge.bullet_reasons if "❌" in b]
+        # Should have failure bullets (plain text, no icons)
+        failure_bullets = [b for b in badge.bullet_reasons if "FAIL:" in b]
         assert len(failure_bullets) > 0
 
     def test_bullet_reasons_include_passes(self):
@@ -2469,8 +2469,8 @@ class TestComputeReliabilityBadge:
             print_output=False,
         )
 
-        # Should have pass bullets
-        pass_bullets = [b for b in badge.bullet_reasons if "✓" in b]
+        # Should have pass bullets (plain text, no icons)
+        pass_bullets = [b for b in badge.bullet_reasons if "OK:" in b]
         assert len(pass_bullets) > 0
 
     def test_factors_list_complete(self):

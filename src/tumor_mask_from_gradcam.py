@@ -413,7 +413,8 @@ class GradCAMTumorMask:
         image_path,
         debug: bool = True,
         use_guided_upsample: bool = True,
-        cam_method: CAMMethod = 'gradcam'
+        cam_method: CAMMethod = 'gradcam',
+        brain_mask: Optional[np.ndarray] = None,
     ) -> Tuple[Optional[np.ndarray], CAMStatus]:
         """
         Generate CAM heatmap for the predicted class.
@@ -425,6 +426,11 @@ class GradCAMTumorMask:
             debug: Enable detailed debug logging
             use_guided_upsample: Use edge-aware guided upsampling (default: True)
             cam_method: CAM method - 'gradcam', 'gradcampp', or 'layercam' (default: 'gradcam')
+            brain_mask: Optional binary brain mask (H, W) at original image
+                resolution.  If provided, the final heatmap is multiplied
+                by this mask so that activations outside the brain are
+                zeroed.  The mask is resized to match the heatmap if shapes
+                differ.
 
         Returns:
             Tuple of (heatmap, cam_status) where:
@@ -619,6 +625,30 @@ class GradCAMTumorMask:
                 logger.info("=" * 60)
                 logger.info(f"CAM DEBUG: Generation complete (method={cam_method})")
                 logger.info("=" * 60)
+
+            # Apply brain mask: zero out activations outside brain
+            if brain_mask is not None:
+                from skimage.transform import resize as _sk_resize
+                if brain_mask.shape != heatmap.shape:
+                    bm_resized = _sk_resize(
+                        brain_mask.astype(np.float32),
+                        heatmap.shape,
+                        order=0,
+                        preserve_range=True,
+                        anti_aliasing=False,
+                    ) > 0.5
+                else:
+                    bm_resized = brain_mask.astype(bool)
+                pre_mask_sum = float(heatmap.sum())
+                heatmap = heatmap * bm_resized.astype(np.float32)
+                # Re-normalize to [0, 1] after masking
+                if heatmap.max() > 0:
+                    heatmap = heatmap / heatmap.max()
+                post_mask_sum = float(heatmap.sum())
+                if debug:
+                    logger.info(f"[BRAIN_MASK] Applied brain mask to CAM: "
+                               f"sum {pre_mask_sum:.1f} → {post_mask_sum:.1f}, "
+                               f"mask coverage={bm_resized.sum()/bm_resized.size:.1%}")
 
             # Create success status
             cam_status = create_cam_status_ok(
@@ -1130,8 +1160,22 @@ class GradCAMTumorMask:
         """
         from skimage.measure import label as sk_label
 
-        # Generate GradCAM
-        heatmap, cam_status = self.generate_gradcam(image_path, debug=False)
+        # Compute brain mask if requested — passed to generate_gradcam so
+        # the CAM heatmap is zeroed outside the brain region.
+        bm = None
+        if apply_brain_mask:
+            try:
+                from brain_mask import get_brain_mask as _get_brain_mask
+                img_for_mask = np.array(Image.open(image_path).convert('L'))
+                bm = _get_brain_mask(img_for_mask, method="auto")
+                logger.info(f"[BRAIN_MASK] coverage={bm.sum()/bm.size:.1%}")
+            except Exception as exc:
+                logger.warning(f"Brain mask extraction failed: {exc}")
+
+        # Generate GradCAM (with optional brain mask)
+        heatmap, cam_status = self.generate_gradcam(
+            image_path, debug=False, brain_mask=bm,
+        )
 
         if cam_status['status'] != 'ok':
             logger.warning(f"GradCAM generation failed: {cam_status.get('error', 'unknown')}")
@@ -1212,7 +1256,8 @@ class GradCAMTumorMask:
 
     def generate_tumor_mask(self, image_path, output_dir=None,
                            threshold_method='otsu', percentile=85,
-                           save_debug=True):
+                           save_debug=True,
+                           apply_brain_mask: bool = False):
         """
         Complete pipeline: image -> GradCAM -> mask.
 
@@ -1222,6 +1267,7 @@ class GradCAMTumorMask:
             threshold_method: 'otsu' or 'percentile'
             percentile: for percentile thresholding
             save_debug: Save intermediate visualizations
+            apply_brain_mask: Compute brain mask and zero CAM outside brain
 
         Returns:
             dict with:
@@ -1239,9 +1285,22 @@ class GradCAMTumorMask:
         print(f"{'='*60}")
         print(f"Input: {image_path.name}")
 
+        # Optionally compute brain mask
+        bm = None
+        if apply_brain_mask:
+            try:
+                from brain_mask import get_brain_mask as _get_brain_mask
+                img_for_mask = np.array(Image.open(image_path).convert('L'))
+                bm = _get_brain_mask(img_for_mask, method="auto")
+                print(f"  Brain mask: {bm.sum()/bm.size:.1%} coverage")
+            except Exception as exc:
+                print(f"  Brain mask failed: {exc}")
+
         # Generate GradCAM
         print("\n[1/3] Generating GradCAM heatmap...")
-        heatmap, cam_status = self.generate_gradcam(image_path)
+        heatmap, cam_status = self.generate_gradcam(
+            image_path, brain_mask=bm,
+        )
 
         # Check if CAM generation failed
         if cam_status['status'] != 'ok':

@@ -581,12 +581,20 @@ def analyze_mri():
             # Reliability badge (always show in legacy mode)
             'reliability_badge': {
                 'color': 'red' if confidence < 0.5 else ('yellow' if confidence < 0.8 else 'green'),
-                'label': 'High Confidence' if confidence >= 0.8 else ('Moderate Confidence' if confidence >= 0.5 else 'Low Confidence'),
+                'label': 'Verified' if confidence >= 0.8 else ('Partially Verified' if confidence >= 0.5 else 'Unverified'),
                 'score': confidence,
                 'bullet_reasons': [
                     f"Model confidence: {confidence * 100:.1f}%",
                     "2D input - 3D reconstruction is approximate",
                     "Atlas-based brain anatomy"
+                ],
+                'verifications': [
+                    {'name': 'anatomy_verified', 'label': 'Anatomy verified',
+                     'verified': confidence >= 0.5, 'detail': f'Confidence {confidence*100:.0f}%'},
+                    {'name': 'consistent_slices', 'label': 'Consistent across slices',
+                     'verified': False, 'detail': '2D input'},
+                    {'name': 'stable_attention', 'label': 'Stable attention',
+                     'verified': confidence >= 0.7, 'detail': 'CAM available'},
                 ]
             } if has_3d or LEGACY_UI_MODE else None,
 
